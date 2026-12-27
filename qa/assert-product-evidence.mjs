@@ -1,5 +1,8 @@
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { cases, invalidCase } from './vertical/cases.mjs';
+import { observe, unchangedFighters } from './vertical/observe.mjs';
 import { pathToFileURL } from 'node:url';
 
 const journey = 'camp, battle and formation round trip';
@@ -62,7 +65,36 @@ export function assertProductEvidence(root = 'out') {
   }
   if (!isFile(join(root,'product-report','index.html'))) throw Error('Missing product offline report');
 }
+// Keep API evidence independent of browser coverage: one set per build, not
+// one per viewport. Validate real attachment bytes, not just manifest names.
+export function assertVerticalEvidence(root = 'out') {
+  const dir = join(root, 'product-allure-results');
+  const results = readdirSync(dir).filter(n=>n.endsWith('-result.json'))
+    .map(n=>JSON.parse(readFileSync(join(dir,n),'utf8')))
+    .filter(r=>r.labels?.some(l=>l.name==='parentSuite' && l.value==='battle-api'));
+  assert.deepEqual(results.map(r=>r.name).sort(),[...cases.map(c=>c.name),invalidCase].sort());
+  const {encounters} = JSON.parse(readFileSync(new URL('../content/catalog/v1/roster.json',import.meta.url)));
+  const encounter = encounters.find(e=>e.encounterId==='sluice-echo');
+  const teams = [];
+  for (const row of results) {
+    if (['broken','failed'].includes(row.status) && row.statusDetails?.message) continue;
+    assert.equal(row.status,'passed','skipped/undocumented API result: '+row.name);
+    const bytes = key => JSON.parse(attachmentBytes(dir,allAttachments(row),key,['application/json']));
+    if (row.name === invalidCase) {
+      assert.deepEqual(bytes('rejected-formation'),{error:{code:'invalid_formation'}});
+    } else {
+      const c = cases.find(c=>c.name===row.name);
+      const selection = bytes('selection'), replay = bytes('public-replay-v2');
+      assert.deepEqual(selection,{encounterId:encounter.encounterId, formation:encounter[c.key]});
+      assert.deepEqual(bytes('observed-battle'),observe(replay,selection.formation,encounter,'spillway'));
+      assert.equal(replay.outcome,c.outcome);
+      teams.push(unchangedFighters(replay));
+    }
+  }
+  if (teams.length===2) assert.deepEqual(teams[0],teams[1],'changing slots changed combatant identity/stats');
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   assertProductEvidence();
+  assertVerticalEvidence();
   console.log('Verified both product viewports, real PNGs, audits, trace ZIPs, measured budgets and offline Allure HTML.');
 }
