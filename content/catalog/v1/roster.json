@@ -1,0 +1,527 @@
+{
+  "catalogVersion": "roster.v1",
+  "tickMs": 50,
+  "heroes": [
+    {
+      "heroId": "orra",
+      "name": "Орра",
+      "title": "Носильщица печи",
+      "school": "kiln",
+      "role": "anchor",
+      "silhouette": "Арка переносной печи и тяжёлая рукавица",
+      "baseStats": {
+        "hp": 1500,
+        "attack": 70,
+        "defense": 95,
+        "resistance": 34,
+        "intervalTicks": 32,
+        "rangeBands": 1
+      },
+      "signature": {
+        "id": "kiln-brace",
+        "display": "Печная заслонка",
+        "effect": "guard",
+        "target": "front-ally",
+        "design": "Прикрывает наиболее раненого союзника переднего ряда; одиночные тяжёлые попадания тратят защиту эффективнее мелкой дроби.",
+        "attackBps": 22000,
+        "windupTicks": 7,
+        "recoveryTicks": 10,
+        "motionCue": "Печь и плечи оседают вместе, створка хлопает; короткая арка на прикрытом союзнике."
+      },
+      "partner": "iven",
+      "counter": "neme",
+      "basicStyle": "contact"
+    },
+    {
+      "heroId": "iven",
+      "name": "Ивен",
+      "title": "Кантор прилива",
+      "school": "tide",
+      "role": "mender",
+      "silhouette": "Струнный полумесяц и длинный складчатый подол",
+      "baseStats": {
+        "hp": 830,
+        "attack": 92,
+        "defense": 32,
+        "resistance": 70,
+        "intervalTicks": 28,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "return-note",
+        "display": "Обратная нота",
+        "effect": "heal",
+        "target": "wounded-ally",
+        "design": "Разовым импульсом восстанавливает наиболее раненого союзника. Спасает одного носильщика лучше, чем целый ряд.",
+        "attackBps": 22500,
+        "windupTicks": 8,
+        "recoveryTicks": 8,
+        "motionCue": "Пальцы растягивают пустой полумесяц; отпущенная струна выводит дугу к раненому."
+      },
+      "partner": "orra",
+      "counter": "tovrin",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "vey",
+      "name": "Вей",
+      "title": "Курьер снежных складок",
+      "school": "fold",
+      "role": "raider",
+      "silhouette": "Сложенный змей над плечом, низкая беговая поза",
+      "baseStats": {
+        "hp": 890,
+        "attack": 100,
+        "defense": 38,
+        "resistance": 38,
+        "intervalTicks": 22,
+        "rangeBands": 3
+      },
+      "signature": {
+        "id": "kite-line",
+        "display": "Воздушная почта",
+        "effect": "physical",
+        "target": "opposite-rear",
+        "design": "Тянет шнур к задней позиции напротив своего края; перестановкой меняют адресата, не характеристики.",
+        "attackBps": 15500,
+        "windupTicks": 4,
+        "recoveryTicks": 6,
+        "motionCue": "Змей заходит выше головы, натягивает шнур, курьер пятится; адресат виден на конце ленты."
+      },
+      "partner": "kirsa",
+      "counter": "brannoc",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "tovrin",
+      "name": "Товрин",
+      "title": "Настройщик ливневых труб",
+      "school": "tide",
+      "role": "sweeper",
+      "silhouette": "Веер из трёх разновысоких труб",
+      "baseStats": {
+        "hp": 1080,
+        "attack": 114,
+        "defense": 52,
+        "resistance": 45,
+        "intervalTicks": 38,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "spillway",
+        "display": "Водосброс",
+        "effect": "arcane",
+        "target": "enemy-front-row",
+        "design": "Посылает широкий тяжёлый всплеск по переднему ряду. Два крепких фронтовика выдержат его лучше пары стрелков.",
+        "attackBps": 10000,
+        "windupTicks": 12,
+        "recoveryTicks": 13,
+        "motionCue": "Три трубы наклоняются каскадом; передний ряд накрывают два раздельных всплеска."
+      },
+      "partner": "drost",
+      "counter": "saeli",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "saeli",
+      "name": "Саэли",
+      "title": "Штопальщица швов",
+      "school": "fold",
+      "role": "row-mender",
+      "silhouette": "Рама для плетения с двумя раздельными челноками",
+      "baseStats": {
+        "hp": 950,
+        "attack": 78,
+        "defense": 43,
+        "resistance": 60,
+        "intervalTicks": 31,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "double-weft",
+        "display": "Двойной уток",
+        "effect": "heal",
+        "target": "own-front-row",
+        "design": "Лечит обоих стоящих впереди одним слабым импульсом; если ранен только один, второй импульс пропадает.",
+        "attackBps": 14000,
+        "windupTicks": 8,
+        "recoveryTicks": 9,
+        "motionCue": "Челноки разъезжаются от рамы и касаются двух отдельных силуэтов впереди."
+      },
+      "partner": "brannoc",
+      "counter": "elun",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "brannoc",
+      "name": "Браннок",
+      "title": "Смотритель шлюзов",
+      "school": "tide",
+      "role": "bulwark",
+      "silhouette": "Как противовес, над левым плечом висит запорная гиря",
+      "baseStats": {
+        "hp": 1380,
+        "attack": 76,
+        "defense": 62,
+        "resistance": 93,
+        "intervalTicks": 30,
+        "rangeBands": 1
+      },
+      "signature": {
+        "id": "sluice-seal",
+        "display": "Пломба шлюза",
+        "effect": "guard",
+        "target": "single-ally-rear",
+        "design": "Запирает самый наружный живой слот тыла своего края от следующего попадания. Хорош против одного рейдера, хуже против давления на оба края.",
+        "attackBps": 20500,
+        "windupTicks": 6,
+        "recoveryTicks": 10,
+        "motionCue": "Смотритель опускает плечевую гирю: короткая квадратная скоба на защищённом краю."
+      },
+      "partner": "drost",
+      "counter": "tovrin",
+      "basicStyle": "contact"
+    },
+    {
+      "heroId": "neme",
+      "name": "Нэме",
+      "title": "Сборщица оконного жара",
+      "school": "kiln",
+      "role": "piercer",
+      "silhouette": "Зубчатая рама с откидным полупрозрачным окном",
+      "baseStats": {
+        "hp": 860,
+        "attack": 119,
+        "defense": 30,
+        "resistance": 52,
+        "intervalTicks": 34,
+        "rangeBands": 3
+      },
+      "signature": {
+        "id": "afterglass",
+        "display": "Послесвет",
+        "effect": "arcane",
+        "target": "enemy-front",
+        "design": "Тепловой отпечаток проверяет сопротивление вместо брони; крепкий латник и хранитель шлюзов реагируют по-разному.",
+        "attackBps": 20000,
+        "windupTicks": 10,
+        "recoveryTicks": 8,
+        "motionCue": "Рама разворачивается ребром и открывает яркое окно, узкий отсвет соединяет две позиции."
+      },
+      "partner": "orra",
+      "counter": "brannoc",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "kirsa",
+      "name": "Кирса",
+      "title": "Разметчица перевалов",
+      "school": "fold",
+      "role": "disruptor",
+      "silhouette": "Пара отвесов с короткими яркими лентами",
+      "baseStats": {
+        "hp": 910,
+        "attack": 86,
+        "defense": 40,
+        "resistance": 49,
+        "intervalTicks": 25,
+        "rangeBands": 3
+      },
+      "signature": {
+        "id": "plumb-mark",
+        "display": "Резкая риска",
+        "effect": "drain",
+        "target": "opposite-rear",
+        "design": "Передвинутый отвес отнимает энергию у крайнего тылового адресата; рядом с Веем давит на ту же линию, не оглушает весь ряд.",
+        "energyPoints": 25,
+        "windupTicks": 5,
+        "recoveryTicks": 6,
+        "motionCue": "Отвесы меняются высотой, зарубка на дальнем шнуре гасит часть шкалы цели."
+      },
+      "partner": "vey",
+      "counter": "brannoc",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "elun",
+      "name": "Элун",
+      "title": "Сортировщик окалины",
+      "school": "kiln",
+      "role": "finisher",
+      "silhouette": "Наклонное сито с одной крупной ячейкой",
+      "baseStats": {
+        "hp": 940,
+        "attack": 110,
+        "defense": 46,
+        "resistance": 36,
+        "intervalTicks": 26,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "last-cinder",
+        "display": "Крупное зерно",
+        "effect": "physical",
+        "target": "weak-enemy",
+        "design": "Пропускает последнюю тяжёлую искру к врагу с наименьшей долей здоровья. Узкое исцеление ломает добивание.",
+        "attackBps": 17500,
+        "windupTicks": 5,
+        "recoveryTicks": 9,
+        "motionCue": "Сито коротко отскакивает от бедра; крупная искра уходит из одной широкой ячейки."
+      },
+      "partner": "tovrin",
+      "counter": "iven",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "drost",
+      "name": "Дрост",
+      "title": "Хранитель мехов",
+      "school": "kiln",
+      "role": "battery",
+      "silhouette": "Боковые кожаные мехи и медный выпускной язык",
+      "baseStats": {
+        "hp": 1040,
+        "attack": 81,
+        "defense": 55,
+        "resistance": 47,
+        "intervalTicks": 29,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "bellows-pull",
+        "display": "Ход мехов",
+        "effect": "energize",
+        "target": "ready-ally",
+        "design": "Даёт энергию одному союзнику, ближайшему к полной шкале, но не себе. Ускоряет тяжёлый первый каст; без союзника ход теряется.",
+        "energyPoints": 27,
+        "windupTicks": 7,
+        "recoveryTicks": 8,
+        "motionCue": "Мехи сжимаются, язык прогибается; одиночный импульс переносится к союзнику."
+      },
+      "partner": "tovrin",
+      "counter": "kirsa",
+      "basicStyle": "projected"
+    }
+  ],
+  "encounters": [
+    {
+      "encounterId": "sluice-echo",
+      "name": "Эхо водосброса",
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "elun"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "tovrin"
+        }
+      ],
+      "baseline": [
+        {
+          "slot": 1,
+          "heroId": "iven"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "counterFormation": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "vey"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "threat": "Товрин накрывает оба передних места; у вынесенного вперёд кантора мало HP.",
+      "response": "Увести Ивен из зоны первого всплеска; поддержка должна дожить до первого лечения.",
+      "observe": "Первая цель и HP Ивен после первого spillway; число успешных исцелений до первого поражения."
+    },
+    {
+      "encounterId": "kite-crossing",
+      "name": "Перевал бумажных змеев",
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "baseline": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "counterFormation": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "elun"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "threat": "Вей с левого края и Кирса с правого помечают наружные тыловые позиции; один гард не прикрывает обе.",
+      "response": "Поставить кантора в центральную позицию 4: прямое давление краёв теперь приходится на других.",
+      "observe": "Адресаты первого kite-line и plumb-mark; доживает ли Ивен до return-note."
+    },
+    {
+      "encounterId": "amber-weir",
+      "name": "Янтарная плотина",
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "neme"
+        },
+        {
+          "slot": 2,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "baseline": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "counterFormation": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "threat": "Нэме в слоте 1 обходит физическую защиту своего визави; Орра имеет больше брони, но слабее против послесвета.",
+      "response": "Поменять двух защитников местами: Браннок в слоте 1 лучше держит магический пакет, не усиливая общую пятёрку.",
+      "observe": "Кто принял первый afterglass, его потеря HP и время первого поражения переднего ряда."
+    }
+  ]
+}
