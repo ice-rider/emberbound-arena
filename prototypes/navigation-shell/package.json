@@ -1,0 +1,16 @@
+{
+  "name": "emberbound-navigation-shell",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:unit": "npm run build && node --test tests/engine.test.mjs",
+    "test:e2e": "npm run build && node --test tests/navigation.test.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "playwright": "1.57.0",
+    "typescript": "5.9.3"
+  }
+}
