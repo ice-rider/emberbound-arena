@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc"><title id="title">Orra, the Kiln Porter</title><desc id="desc">A wide, hunched porter wears an arched brick kiln on her back; one gauntlet shuts its glowing vent.</desc><g stroke="#252932" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><g id="kiln"><path fill="#272e34" d="M41 154 33 122 39 80Q43 48 67 34L88 26 98 32 89 47 112 57 124 89 119 133 105 165Z"/>
+<path fill="#a65942" d="M43 121Q33 74 61 48L78 37 84 39 67 61Q48 81 49 116L60 126Z"/>
+<path fill="#4d7074" d="M62 112 63 84Q66 67 77 63L87 64 96 81 93 111 78 120Z"/>
+<path fill="#e1ae62" d="M70 104 73 85 80 77 86 82 88 100 81 110Z"/>
+<path fill="#272e34" d="M72 99 84 96 84 101 73 104Z" stroke-width="1"/>
+<path fill="#a65942" d="M41 128 66 138 89 133 103 146 84 161 49 148Z"/></g>
+<g id="boots"><path fill="#303a44" d="M76 155 108 158 111 178 98 202 103 209Q99 215 61 214L59 209 71 199 73 177Z"/>
+<path fill="#4d7074" d="M68 204 91 199 100 207 94 211 63 211Z"/>
+<path fill="#272e34" d="M119 157 157 155 167 177 162 198 180 206 182 213 143 215 134 206 138 190 123 180Z"/>
+<path fill="#4d7074" d="M141 201 161 199 174 207 168 209 147 209Z"/></g>
+<g id="apron"><path fill="#4d7074" d="M81 93 113 77 151 86 171 116 157 144 168 169 143 179 110 169 88 182 61 171 73 143 66 120Z"/>
+<path fill="#91aba2" d="M81 111 94 102 119 106 108 128 85 130Z"/>
+<path fill="#a65942" d="M88 128 114 132 140 123 147 145 146 166 119 158 92 164 83 152Z"/>
+<path fill="#e1ae62" d="M76 134 96 140 135 137 151 129 153 136 136 144 91 147 76 142Z"/>
+<path fill="#272e34" d="M99 142 110 141 109 148 99 149Z" stroke-width="1.3"/></g>
+<g id="head"><path fill="#303a44" d="M103 88 100 70 107 49 124 40 146 43 159 56 160 71 151 86 137 100 118 99Z"/>
+<path fill="#e1ae62" d="M102 63 111 48 129 44 145 48 158 60 136 58 116 66Z"/>
+<path fill="#ac6850" d="M116 66 133 59 147 61 150 69 159 75 153 79 150 89 137 94 126 86 117 83Z"/>
+<path fill="#f6dbac" d="M122 67 132 64 130 69 123 71Z" stroke-width="1.4"/>
+<path fill="#303a44" d="M139 67 148 66 147 69 140 70Z" stroke-width="1.3"/>
+<path fill="#91aba2" d="M117 75 128 83 139 85 148 80 145 89 137 97 128 93 123 98 117 88Z"/>
+<path fill="#e1ae62" d="M111 73 118 75 119 86 114 91 109 86Z"/></g>
+<g id="door-hand"><path fill="#303a44" d="M138 103 156 89 171 89 184 102 184 117 178 127 160 129 143 122Z"/>
+<path fill="#91aba2" d="M147 105 161 95 171 95 181 104 179 112 165 114Z"/>
+<path fill="#4d7074" d="M156 118 181 110 197 119 204 139 199 153 177 158 160 147Z"/>
+<path fill="#e1ae62" d="M171 126 193 120 197 127 178 133Z"/>
+<path fill="#303a44" d="M170 143 200 135 205 146 197 157 179 162 170 157Z"/>
+<path fill="#a65942" d="M65 107 76 109 89 122 84 137 70 143 54 133 52 120Z"/>
+<path fill="#f1ca94" d="M56 120 65 113 73 116 76 121 66 125Z"/>
+<path fill="#272e34" d="M62 134 82 129 91 136 87 145 71 150 60 143Z"/></g><g id="kiln-makers-marks" fill="none" stroke="#674338" stroke-width="1.25"><path d="M47 103l6 2m-5-13 6 2m-3-13 6 3m-2-12 5 4m1-12 4 4"/><path stroke="#e6c793" d="M91 153q8 6 18-1m4-1 6-2m61-15 13-4"/><path stroke="#693e34" d="m142 77 5-1m-15-5 2 3"/></g></g></svg>
