@@ -1,11 +1,12 @@
 import { requireElement } from "../shared/element.js";
 import { readRoute } from "../shared/routes.js";
 import { camp } from "../pages/camp/index.js";
-import { battle } from "../pages/battle/index.js";
+import { battle, launchBattle } from "../pages/battle/index.js";
 import { formation, renderFormation } from "../pages/formation/index.js";
 import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
 import { renderEntry } from "../widgets/atlas/index.js";
+
 const entries = { camp, battle, formation };
 const stage = requireElement<HTMLElement>(document, "#stage");
 const announcer = document.createElement("div");
@@ -14,9 +15,16 @@ announcer.setAttribute("role", "status");
 document.body.append(announcer);
 let generation = 0;
 let art: ReturnType<typeof loadFrames> | undefined;
+let controller: AbortController | undefined;
+let mountedBattle: Awaited<ReturnType<typeof launchBattle>> | undefined;
 async function draw(focusHeading: boolean) {
   const version = ++generation,
     route = readRoute(location.hash);
+  controller?.abort();
+  mountedBattle?.dispose();
+  mountedBattle = undefined;
+  controller = new AbortController();
+  const { signal } = controller;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("nav a")) {
     if (link.getAttribute("href") === "#" + route)
       link.setAttribute("aria-current", "page");
@@ -31,31 +39,59 @@ async function draw(focusHeading: boolean) {
         (art ??= loadFrames()),
       ]);
       if (version !== generation) return;
-      renderFormation(
-        stage,
-        state.squad,
-        state.catalog.heroes,
-        frames,
-        (message) => {
-          announcer.textContent = message;
-        },
-      );
+      renderFormation(stage, state.squad, state.catalog, frames, (message) => {
+        announcer.textContent = message;
+      });
     } catch {
       art = undefined;
       if (version !== generation) return;
-      stage.innerHTML =
-        '<section><h1 id="screen-title" tabindex="-1">Каталог недоступен</h1><button id="action">Повторить загрузку</button></section>';
-      stage
-        .querySelector("button")!
-        .addEventListener("click", () => void draw(true));
+      errorScreen("Каталог недоступен");
+    }
+  } else if (route === "battle") {
+    stage.innerHTML =
+      '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Отряд выходит на поле…</h1></section>';
+    try {
+      const { catalog, squad } = await getPartySession();
+      signal.throwIfAborted();
+      const encounter = squad.encounter();
+      const next = await launchBattle(
+        stage,
+        { encounterId: encounter.encounterId, formation: squad.payload() },
+        {
+          signal,
+          arenaName: encounter.name,
+          heroNames: Object.fromEntries(
+            catalog.heroes.map((h) => [h.heroId, h.name]),
+          ),
+        },
+      );
+      if (signal.aborted) {
+        next.dispose();
+        return;
+      }
+      mountedBattle = next;
+      const title = stage.querySelector<HTMLHeadingElement>("h1")!;
+      title.id = "screen-title";
+      title.tabIndex = -1;
+    } catch (error) {
+      if (signal.aborted) return;
+      errorScreen(error instanceof Error ? error.message : "Бой недоступен");
     }
   } else {
-    renderEntry(stage, entries[route]);
+    renderEntry(stage, camp);
     stage.querySelector("#action")!.addEventListener("click", () => {
-      location.hash = route === "camp" ? "battle" : "formation";
+      location.hash = "formation";
     });
   }
   if (focusHeading) stage.querySelector<HTMLElement>("#screen-title")?.focus();
+}
+function errorScreen(message: string) {
+  stage.innerHTML =
+    '<section class="eb-loading" role="alert"><h1 id="screen-title" tabindex="-1">Не удалось загрузить</h1><p></p><button id="action" type="button">Повторить попытку</button></section>';
+  stage.querySelector("p")!.textContent = message;
+  stage
+    .querySelector("button")!
+    .addEventListener("click", () => void draw(true));
 }
 requireElement<HTMLAnchorElement>(document, ".skip").addEventListener(
   "click",

@@ -22,7 +22,7 @@ body {
   margin: auto;
   padding: clamp(12px, 4vw, 48px);
 }
-header {
+.frame > header {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -36,7 +36,7 @@ header {
     serif;
   color: #e5ba75;
 }
-header strong {
+.frame > header strong {
   letter-spacing: 0.18em;
   font:
     600 16px Georgia,
@@ -238,7 +238,7 @@ h1:focus-visible {
   .frame {
     padding: 38px;
   }
-  header {
+  .frame > header {
     margin-bottom: 20px;
   }
   .plate img {

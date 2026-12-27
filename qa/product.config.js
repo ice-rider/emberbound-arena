@@ -8,7 +8,10 @@ export default defineConfig({
   testDir: './product-specs', workers: 1, retries: 0, forbidOnly: true,
   outputDir: './out/product-playwright',
   webServer: {
-    command: 'python3 -m http.server 4189 --bind 127.0.0.1 --directory ../frontend/dist',
+    command: 'mkdir -p ../qa/out && go build -mod=readonly -trimpath -o ../qa/out/product-server ./cmd/api && exec ../qa/out/product-server',
+    cwd: '../backend',
+    env: { HTTP_ADDR: '127.0.0.1:4189', FRONTEND_DIST:'../frontend/dist', BATTLE_CATALOG_PATH:'../content/catalog/v1/roster.json', DATABASE_URL:'postgres://qa:qa@127.0.0.1:5432/qa?sslmode=disable' },
+    timeout: 120000,
     url: 'http://127.0.0.1:4189', reuseExistingServer: false,
   },
   reporter: [['list'], ['allure-playwright', { resultsDir:'out/product-allure-results' }]],

@@ -8,18 +8,29 @@ import {
 /** Slot 0/1 is the vanguard, 2/3/4 the rear. The caller never sees mutable state. */
 export function createFormation(catalog: Roster) {
   const byId = new Map(catalog.heroes.map((h) => [h.heroId, h]));
-  const slots = [...(catalog.encounters[0]?.baseline ?? [])].sort(
-    (a, b) => a.slot - b.slot,
-  );
-  if (
-    slots.length !== 5 ||
-    slots.some((p, i) => p.slot !== i + 1 || !byId.has(p.heroId)) ||
-    new Set(slots.map((p) => p.heroId)).size !== 5
-  )
-    throw Error("Некорректный исходный строй");
+  const encounters = new Map(catalog.encounters.map((e) => [e.encounterId, e]));
+  function baseline(id: string) {
+    const slots = [...(encounters.get(id)?.baseline ?? [])].sort(
+      (a, b) => a.slot - b.slot,
+    );
+    if (
+      slots.length !== 5 ||
+      slots.some((p, i) => p.slot !== i + 1 || !byId.has(p.heroId)) ||
+      new Set(slots.map((p) => p.heroId)).size !== 5
+    )
+      throw Error("Некорректный исходный строй");
+    return slots.map((p) => p.heroId);
+  }
+  let encounterId = catalog.encounters[0]?.encounterId ?? "";
   const owned = new Set(byId.keys());
-  let members: readonly string[] = slots.map((p) => p.heroId);
+  let members: readonly string[] = baseline(encounterId);
   return {
+    encounter: () => encounters.get(encounterId)!,
+    reset: (id = encounterId) => {
+      const next = baseline(id);
+      encounterId = id;
+      members = next;
+    },
     members: (): readonly Hero[] => members.map((id) => byId.get(id)!),
     deploy: (id: string, target: number): boolean => {
       const next = deployHero(members, owned, id, target);

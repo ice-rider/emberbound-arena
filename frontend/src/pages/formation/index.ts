@@ -3,6 +3,7 @@ import {
   roles,
   schools,
   type Hero,
+  type Roster,
 } from "../../entities/party/index.js";
 import type { Formation } from "../../features/formation/index.js";
 import type { AtlasEntry } from "../../shared/page.js";
@@ -32,21 +33,44 @@ function node<K extends keyof HTMLElementTagNameMap>(
 export function renderFormation(
   host: HTMLElement,
   squad: Formation,
-  heroes: readonly Hero[],
+  catalog: Roster,
   art: ArtFrames,
   announce: (message: string) => void,
 ) {
+  const heroes = catalog.heroes;
   let chosen: string | null = null,
     current =
       heroes.find((h) => h.heroId === squad.members()[1]?.heroId) ?? heroes[0]!,
     filter = "";
   host.innerHTML =
-    '<section class="muster" aria-labelledby="screen-title"><div class="muster-head"><div><p>КАМПАНИЯ &nbsp; / &nbsp; I · ВОДОСБРОС</p><h1 id="screen-title" tabindex="-1">Боевой строй</h1></div><div class="muster-count"><strong>05<span>/05</span></strong><small>В СТРОЮ</small></div></div><div class="muster-grid"><div class="muster-field"><div class="muster-ranks" aria-hidden="true"><span>ТЫЛ · III</span><span>ФРОНТ · II ▸</span></div><div class="muster-lines" aria-hidden="true"></div><div class="muster-slots" role="group" aria-label="Пять позиций отряда"></div></div><div class="muster-controls"><div class="muster-detail"></div><div class="muster-library"><div class="muster-library-head"><h2>Герои</h2><select aria-label="Фильтр по роли"><option value="">Все роли</option></select></div><div class="muster-bench" role="group" aria-label="Каталог героев"></div></div><p class="muster-hint"></p><button id="action" type="button" class="muster-action">В бой <span aria-hidden="true">→</span></button></div></div></section>';
+    '<section class="muster" aria-labelledby="screen-title"><div class="muster-head"><div><select class="muster-encounter" aria-label="Столкновение"></select><h1 id="screen-title" tabindex="-1">Боевой строй</h1></div><div class="muster-count"><strong>05<span>/05</span></strong><small>В СТРОЮ</small></div></div><div class="muster-grid"><div class="muster-field"><div class="muster-ranks" aria-hidden="true"><span>ТЫЛ · III</span><span>ФРОНТ · II ▸</span></div><div class="muster-lines" aria-hidden="true"></div><div class="muster-slots" role="group" aria-label="Пять позиций отряда"></div></div><div class="muster-controls"><div class="muster-detail"></div><div class="muster-library"><div class="muster-library-head"><h2>Герои</h2><button class="muster-reset" aria-label="Сбросить строй" type="button">Сбросить строй</button><select aria-label="Фильтр по роли"><option value="">Все роли</option></select></div><div class="muster-bench" role="group" aria-label="Каталог героев"></div></div><p class="muster-hint"></p><button id="action" type="button" class="muster-action">В бой <span aria-hidden="true">→</span></button></div></div></section>';
   const slots = host.querySelector<HTMLElement>(".muster-slots")!,
     bench = host.querySelector<HTMLElement>(".muster-bench")!,
     detail = host.querySelector<HTMLElement>(".muster-detail")!,
     hint = host.querySelector<HTMLElement>(".muster-hint")!,
-    select = host.querySelector("select")!;
+    select = host.querySelector<HTMLSelectElement>(
+      '[aria-label="Фильтр по роли"]',
+    )!,
+    encounter = host.querySelector<HTMLSelectElement>(".muster-encounter")!;
+  for (const entry of catalog.encounters) {
+    const opt = node("option", "", entry.name);
+    opt.value = entry.encounterId;
+    opt.selected = entry.encounterId === squad.encounter().encounterId;
+    encounter.append(opt);
+  }
+  function reset() {
+    squad.reset(encounter.value);
+    current = squad.members()[1]!;
+    chosen = null;
+    filter = "";
+    select.querySelector("option")!.selected = true;
+    update();
+    announce(
+      "Исходный строй восстановлен для боя «" + squad.encounter().name + "».",
+    );
+  }
+  encounter.addEventListener("change", reset);
+  host.querySelector(".muster-reset")!.addEventListener("click", reset);
   for (const category of new Set(
     heroes.map((h) => groups[h.role]).filter((s): s is string => !!s),
   )) {

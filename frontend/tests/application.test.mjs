@@ -59,10 +59,6 @@ it("mounts the shipped HTML, follows its primary actions, and deploys the select
   document.querySelector(".skip").click();
   expect(focus).toHaveBeenCalledOnce();
   action();
-  expect(location.hash).toBe("#battle");
-  hashChange();
-  expect(current()).toBe("#battle");
-  action();
   expect(location.hash).toBe("#formation");
   hashChange();
   expect(current()).toBe("#formation");

@@ -422,3 +422,79 @@
     }
   }
 }
+.muster-encounter {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: #24312b;
+  color: #efd3a1;
+  font:
+    650 11px/1.2 system-ui,
+    sans-serif;
+}
+.muster-reset,
+.muster-reset:hover {
+  display: block;
+  min-height: 44px;
+  width: auto;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: #e7ce99;
+  font:
+    600 11px/1.2 system-ui,
+    sans-serif;
+}
+.muster-library-head {
+  gap: 3px;
+}
+.muster-library-head select {
+  max-width: 48%;
+}
+.eb-loading {
+  padding: 24px;
+  color: #faeccd;
+}
+.eb-loading h1 {
+  font-size: clamp(28px, 5vw, 47px);
+}
+.eb-loading button {
+  margin-top: 14px;
+}
+#stage:has(.eb-arena),
+#stage:has(.eb-loading) {
+  display: block;
+}
+.frame:has(.eb-arena) {
+  width: min(100%, 1080px);
+  padding: 10px;
+}
+.frame:has(.eb-arena) > header {
+  margin-bottom: 5px;
+  padding: 0 8px 4px;
+  min-height: 28px;
+}
+.frame:has(.eb-arena) > header .crest {
+  font-size: 21px;
+}
+#stage .eb-arena {
+  height: min(75svh, 620px);
+  min-height: 350px;
+}
+@media (max-width: 759px) {
+  .muster-field {
+    height: clamp(215px, 32svh, 310px);
+  }
+  .muster-head {
+    padding: 7px 12px 9px;
+  }
+  .frame:has(.eb-arena) {
+    padding: 6px;
+    max-width: 540px;
+  }
+  #stage .eb-arena {
+    height: calc(100svh - 113px);
+    min-height: 275px;
+  }
+}

@@ -19,108 +19,154 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
         await page.keyboard.press("Enter");
       }
     };
-    for (const screen of ["camp", "battle", "formation"]) {
-      await test.step(screen, async () => {
-        await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute(
-          "href",
-          "#" + screen,
-        );
-        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-        if (screen === "formation") {
-          await expect(page.locator("[data-slot]")).toHaveCount(5);
-          await expect(page.locator(".muster-pick")).toHaveCount(10);
-        } else
-          await page.locator(".plate img").evaluate((image) => image.decode());
-        const layout = await page.evaluate(() => ({
-          width: document.documentElement.scrollWidth,
-          actionBottom: document
-            .querySelector("#action")
-            .getBoundingClientRect().bottom,
-          navBottom: document.querySelector("nav").getBoundingClientRect()
-            .bottom,
-          motion: getComputedStyle(document.querySelector(".leaf,.muster"))
-            .animationName,
-          targets: [...document.querySelectorAll("nav a,button,select")].map(
-            (el) => el.getBoundingClientRect().height,
-          ),
-        }));
-        expect(layout.width).toBe(viewport.width);
-        expect(
-          Math.max(layout.actionBottom, layout.navBottom),
-        ).toBeLessThanOrEqual(viewport.height);
-        expect(layout.targets.every((h) => h >= 44)).toBeTruthy();
-        expect(layout.motion).toBe("none");
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-          .analyze();
-        await info.attach(screen + "-audit", {
-          body: JSON.stringify({ layout, rules: violations.map((v) => v.id) }),
-          contentType: "application/json",
-        });
-        await info.attach(screen + "-screen", {
-          body: await page.screenshot(),
-          contentType: "image/png",
-        });
-        expect(violations.map((v) => v.id)).toEqual([]);
-        if (screen === "formation") {
-          const slot = (n) => page.locator('[data-slot="' + n + '"]'),
-            ids = () =>
-              page
-                .locator("[data-slot]")
-                .evaluateAll((list) => list.map((el) => el.dataset.hero));
-          const before = await ids();
-          await use(slot(0));
-          await use(slot(1));
-          expect((await ids()).slice(0, 2)).toEqual([before[1], before[0]]);
-          await use(slot(1));
-          await use(slot(1));
-          expect(new Set(await ids()).size).toBe(5);
-          const reserve = page.locator(".muster-pick[data-hero=drost]");
-          await use(reserve);
-          await use(slot(2));
-          await expect(slot(2)).toHaveAttribute("data-hero", "drost");
-          const dragSource = page.locator(".muster-pick[data-hero=neme]");
-          if (mobile) {
-            const center = async (locator) => {
-              const rect = await locator.boundingBox();
-              return {
-                x: Math.round(rect.x + rect.width / 2),
-                y: Math.round(rect.y + rect.height / 2),
-              };
-            };
-            const cdp = await page.context().newCDPSession(page),
-              from = await center(dragSource),
-              to = await center(slot(3));
-            await cdp.send("Input.dispatchTouchEvent", {
-              type: "touchStart",
-              touchPoints: [from],
-            });
-            await cdp.send("Input.dispatchTouchEvent", {
-              type: "touchMove",
-              touchPoints: [to],
-            });
-            await cdp.send("Input.dispatchTouchEvent", {
-              type: "touchEnd",
-              touchPoints: [],
-            });
-            await cdp.detach();
-          } else await dragSource.dragTo(slot(3));
-          await expect(slot(3)).toHaveAttribute("data-hero", "neme");
-          await page.getByLabel("Фильтр по роли").selectOption("Поддержка");
-          await expect(reserve).toBeVisible();
-          await expect(
-            page.locator(".muster-pick[data-hero=orra]"),
-          ).toHaveCount(0);
-        }
-        await use(page.locator("#action"));
+    async function audit(screen) {
+      await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute(
+        "href",
+        "#" + screen,
+      );
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const layout = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        actionBottom: document
+          .querySelector("#action,.eb-controls button")
+          .getBoundingClientRect().bottom,
+        navBottom: document.querySelector("nav").getBoundingClientRect().bottom,
+        motion: getComputedStyle(
+          document.querySelector(".leaf,.muster,.eb-arena"),
+        ).animationName,
+        targets: [...document.querySelectorAll("nav a,button,select")].map(
+          (el) => el.getBoundingClientRect().height,
+        ),
+      }));
+      expect(layout.width).toBe(viewport.width);
+      expect(
+        Math.max(layout.actionBottom, layout.navBottom),
+      ).toBeLessThanOrEqual(viewport.height);
+      expect(layout.targets.every((h) => h >= 44)).toBeTruthy();
+      expect(layout.motion).toBe("none");
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      await info.attach(screen + "-audit", {
+        body: JSON.stringify({ layout, rules: violations.map((v) => v.id) }),
+        contentType: "application/json",
       });
+      await info.attach(screen + "-screen", {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
+      expect(violations.map((v) => v.id)).toEqual([]);
     }
-    await page.waitForURL("**/#battle");
-    await page.goBack();
-    await expect(page.locator('[data-slot="2"]')).toHaveAttribute(
-      "data-hero",
-      "drost",
-    );
+    await test.step("camp", async () => {
+      await page.locator(".plate img").evaluate((image) => image.decode());
+      await audit("camp");
+      await use(page.locator("#action"));
+    });
+    const slot = (n) => page.locator('[data-slot="' + n + '"]'),
+      ids = () =>
+        page
+          .locator("[data-slot]")
+          .evaluateAll((list) => list.map((el) => el.dataset.hero));
+    let expectedFormation;
+    await test.step("formation", async () => {
+      await expect(page.locator("[data-slot]")).toHaveCount(5);
+      await expect(page.locator(".muster-pick")).toHaveCount(10);
+      await audit("formation");
+      const initial = await ids(),
+        encounter = page.getByLabel("Столкновение");
+      await expect(encounter.locator("option")).toHaveCount(3);
+      await encounter.selectOption("kite-crossing");
+      expect(await ids()).not.toEqual(initial);
+      await encounter.selectOption("sluice-echo");
+      expect(await ids()).toEqual(initial);
+      await use(slot(0));
+      await use(slot(1));
+      expect((await ids()).slice(0, 2)).toEqual([initial[1], initial[0]]);
+      await use(page.getByLabel("Сбросить строй"));
+      expect(await ids()).toEqual(initial);
+      await use(slot(1));
+      await use(slot(1));
+      expect(new Set(await ids()).size).toBe(5);
+      const reserve = page.locator(".muster-pick[data-hero=drost]");
+      await use(reserve);
+      await use(slot(2));
+      await expect(slot(2)).toHaveAttribute("data-hero", "drost");
+      const source = page.locator(".muster-pick[data-hero=neme]");
+      if (mobile) {
+        const center = async (locator) => {
+          const r = await locator.boundingBox();
+          return {
+            x: Math.round(r.x + r.width / 2),
+            y: Math.round(r.y + r.height / 2),
+          };
+        };
+        const cdp = await page.context().newCDPSession(page),
+          from = await center(source),
+          to = await center(slot(3));
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [from],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [to],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await cdp.detach();
+      } else await source.dragTo(slot(3));
+      await expect(slot(3)).toHaveAttribute("data-hero", "neme");
+      await page.getByLabel("Фильтр по роли").selectOption("Поддержка");
+      await expect(reserve).toBeVisible();
+      await expect(page.locator(".muster-pick[data-hero=orra]")).toHaveCount(0);
+      expectedFormation = (await ids()).map((heroId, i) => ({
+        slot: i + 1,
+        heroId,
+      }));
+    });
+    await test.step("battle from server", async () => {
+      const responsePromise = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/api/v1/battles/simulate") &&
+          r.request().method() === "POST",
+      );
+      await use(page.locator("#action"));
+      const response = await responsePromise;
+      expect(response.status()).toBe(200);
+      expect(response.request().postDataJSON()).toEqual({
+        encounterId: "sluice-echo",
+        formation: expectedFormation,
+      });
+      const result = await response.json();
+      expect(result.contractVersion).toBe("battle.v2");
+      expect(result.initialFighters).toHaveLength(10);
+      expect(
+        result.initialFighters.filter((f) => f.side === "defender"),
+      ).toHaveLength(5);
+      expect(
+        result.initialFighters
+          .filter((f) => f.side === "attacker")
+          .map(({ slot, heroId }) => ({ slot, heroId }))
+          .sort((a, b) => a.slot - b.slot),
+      ).toEqual(expectedFormation);
+      expect(result.events.length).toBeGreaterThan(0);
+      await info.attach("server-result", {
+        body: JSON.stringify(result),
+        contentType: "application/json",
+      });
+      await expect(page.locator(".eb-arena canvas")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Эхо водосброса",
+      );
+      await expect(page.locator(".eb-kicker")).not.toContainText("ТЕСТОВАЯ");
+      await expect(page.locator(".eb-armies")).toContainText("Союзники");
+      await audit("battle");
+      await use(page.getByRole("link", { name: /Состав/ }));
+      await expect(slot(2)).toHaveAttribute("data-hero", "drost");
+      expect(await ids()).toEqual(expectedFormation.map((p) => p.heroId));
+    });
     await use(page.getByRole("link", { name: /Лагерь/ }));
     await page.waitForURL("**/#camp");
     expect(errors).toEqual([]);

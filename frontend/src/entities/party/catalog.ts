@@ -9,7 +9,7 @@ export interface Hero {
     readonly attack: number;
     readonly defense: number;
   };
-  readonly signature: { readonly display: string };
+  readonly signature: { readonly id: string; readonly display: string };
 }
 export interface Roster {
   heroes: readonly Hero[];
