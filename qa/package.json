@@ -6,9 +6,11 @@
   "scripts": {
     "test": "playwright test",
     "report": "allure generate --clean --single-file out/allure-results -o out/report",
-    "summary": "node summary.mjs"
+    "summary": "node summary.mjs",
+    "pretest": "node clean-results.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.1",
     "allure-commandline": "2.46.2",
     "allure-playwright": "3.16.0"

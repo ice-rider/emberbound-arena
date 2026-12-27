@@ -9,6 +9,19 @@ concurrency:
   group: qa-evidence-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  readiness:
+    name: Detect product quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      go: ${{ steps.scope.outputs.go }}
+      ts: ${{ steps.scope.outputs.ts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: scope
+        run: node qa/product-readiness.mjs
   verify:
     name: Browser evidence and product coverage
     runs-on: ubuntu-latest
@@ -24,6 +37,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --prefix qa --ignore-scripts --no-audit --no-fund
+      - name: Verify the coverage reporter
+        run: node --test qa/summary.test.mjs
       - name: Install Chromium
         working-directory: qa
         run: npx --no-install playwright install --with-deps --only-shell chromium
@@ -38,7 +53,7 @@ jobs:
         if: ${{ !cancelled() && hashFiles('backend/go.mod') != '' }}
         uses: actions/setup-go@v5
         with:
-          go-version-file: backend/go.mod
+          go-version: '1.26.12'
           cache: false
       - name: Product Go statement coverage
         if: ${{ !cancelled() && hashFiles('backend/go.mod') != '' }}
@@ -85,3 +100,88 @@ jobs:
           if [[ -n "$ARTIFACT_URL" ]]; then
             printf '\n[Download QA evidence: offline Allure, traces, and coverage](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
           fi
+  go-quality:
+    name: Go quality, vulnerability scan and build
+    needs: readiness
+    if: needs.readiness.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.12'
+          cache-dependency-path: backend/go.sum
+      - name: Formatting
+        run: |
+          files="$(gofmt -l .)"
+          if [[ -n "$files" ]]; then printf '%s\n' "$files"; exit 1; fi
+      - run: go vet -mod=readonly ./...
+      - name: golangci-lint including staticcheck
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+          working-directory: backend
+      - name: Vulnerability scan
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          "$(go env GOPATH)/bin/govulncheck" ./...
+      - run: go build -mod=readonly -trimpath ./...
+  web-quality:
+    name: TypeScript, FSD, accessibility and performance
+    needs: readiness
+    if: needs.readiness.outputs.ts == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run lint:fsd
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Install browser and accessibility tools outside the product bundle
+        working-directory: qa
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps --only-shell chromium
+      - name: Product user journeys (frontend-owned entrypoint)
+        run: npm run test:e2e
+      - name: Built shell accessibility and JS transfer budget
+        working-directory: qa
+        run: npx --no-install playwright test -c product.config.js
+      - name: Render product Allure
+        if: ${{ !cancelled() && hashFiles('qa/out/product-allure-results/*-result.json') != '' }}
+        working-directory: qa
+        run: npx --no-install allure generate --clean --single-file out/product-allure-results -o out/product-report
+      - name: Upload product evidence
+        if: ${{ !cancelled() && hashFiles('qa/out/product-allure-results/*-result.json') != '' }}
+        id: product
+        uses: actions/upload-artifact@v4
+        with:
+          name: product-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          path: |
+            qa/out/product-allure-results/
+            qa/out/product-report/
+            qa/out/product-playwright/**/trace.zip
+            qa/out/product-playwright/**/*.png
+      - name: Link product report
+        if: ${{ !cancelled() && steps.product.outputs.artifact-url != '' }}
+        env:
+          ARTIFACT_URL: ${{ steps.product.outputs.artifact-url }}
+        run: printf '[Product accessibility and bundle evidence](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
