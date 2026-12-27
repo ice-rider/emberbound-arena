@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BattleResult v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "battleId",
+    "rulesVersion",
+    "catalogVersion",
+    "snapshotId",
+    "tickMs",
+    "endTick",
+    "initialFighters",
+    "events",
+    "outcome",
+    "reason"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "battle.v1"
+    },
+    "battleId": {
+      "$ref": "#/$defs/id"
+    },
+    "rulesVersion": {
+      "$ref": "#/$defs/id"
+    },
+    "catalogVersion": {
+      "$ref": "#/$defs/id"
+    },
+    "snapshotId": {
+      "$ref": "#/$defs/id"
+    },
+    "tickMs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "endTick": {
+      "$ref": "#/$defs/uint"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 100000,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "outcome": {
+      "enum": [
+        "attacker_win",
+        "defender_win",
+        "draw"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "elimination",
+        "time_limit"
+      ]
+    },
+    "initialFighters": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/initialFighter"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+    },
+    "uint": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "seq",
+            "tick",
+            "actor",
+            "target",
+            "skill",
+            "amount"
+          ],
+          "properties": {
+            "kind": {
+              "const": "damage"
+            },
+            "seq": {
+              "$ref": "#/$defs/uint"
+            },
+            "tick": {
+              "$ref": "#/$defs/uint"
+            },
+            "actor": {
+              "$ref": "#/$defs/id"
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            },
+            "skill": {
+              "$ref": "#/$defs/id"
+            },
+            "amount": {
+              "$ref": "#/$defs/positive"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "seq",
+            "tick",
+            "actor",
+            "target",
+            "skill",
+            "amount"
+          ],
+          "properties": {
+            "kind": {
+              "const": "heal"
+            },
+            "seq": {
+              "$ref": "#/$defs/uint"
+            },
+            "tick": {
+              "$ref": "#/$defs/uint"
+            },
+            "actor": {
+              "$ref": "#/$defs/id"
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            },
+            "skill": {
+              "$ref": "#/$defs/id"
+            },
+            "amount": {
+              "$ref": "#/$defs/positive"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "seq",
+            "tick",
+            "target"
+          ],
+          "properties": {
+            "kind": {
+              "const": "defeat"
+            },
+            "seq": {
+              "$ref": "#/$defs/uint"
+            },
+            "tick": {
+              "$ref": "#/$defs/uint"
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "seq",
+            "tick",
+            "actor",
+            "skill",
+            "targets"
+          ],
+          "properties": {
+            "kind": {
+              "const": "cast"
+            },
+            "seq": {
+              "$ref": "#/$defs/uint"
+            },
+            "tick": {
+              "$ref": "#/$defs/uint"
+            },
+            "actor": {
+              "$ref": "#/$defs/id"
+            },
+            "skill": {
+              "$ref": "#/$defs/id"
+            },
+            "targets": {
+              "type": "array",
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "seq",
+            "tick",
+            "target",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "energy"
+            },
+            "seq": {
+              "$ref": "#/$defs/uint"
+            },
+            "tick": {
+              "$ref": "#/$defs/uint"
+            },
+            "target": {
+              "$ref": "#/$defs/id"
+            },
+            "value": {
+              "$ref": "#/$defs/uint"
+            }
+          }
+        }
+      ]
+    },
+    "initialFighter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fighterId",
+        "side",
+        "slot",
+        "heroId",
+        "maxHp",
+        "hp",
+        "maxEnergy",
+        "energy"
+      ],
+      "properties": {
+        "fighterId": {
+          "$ref": "#/$defs/id"
+        },
+        "side": {
+          "enum": [
+            "attacker",
+            "defender"
+          ]
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "heroId": {
+          "$ref": "#/$defs/id"
+        },
+        "maxHp": {
+          "$ref": "#/$defs/positive"
+        },
+        "hp": {
+          "$ref": "#/$defs/positive"
+        },
+        "maxEnergy": {
+          "$ref": "#/$defs/positive"
+        },
+        "energy": {
+          "$ref": "#/$defs/uint"
+        }
+      }
+    }
+  }
+}
