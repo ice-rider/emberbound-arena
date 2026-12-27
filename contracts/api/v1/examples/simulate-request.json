@@ -1,0 +1,25 @@
+{
+  "encounterId": "sluice-echo",
+  "formation": [
+    {
+      "slot": 1,
+      "heroId": "iven"
+    },
+    {
+      "slot": 2,
+      "heroId": "orra"
+    },
+    {
+      "slot": 3,
+      "heroId": "vey"
+    },
+    {
+      "slot": 4,
+      "heroId": "saeli"
+    },
+    {
+      "slot": 5,
+      "heroId": "kirsa"
+    }
+  ]
+}

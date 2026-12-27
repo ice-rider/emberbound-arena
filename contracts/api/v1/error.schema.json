@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["error"],
+  "properties": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "enum": ["invalid_request", "unknown_hero", "invalid_formation", "unknown_encounter", "method_not_allowed", "unsupported_media_type", "request_too_large", "simulation_busy", "simulation_unavailable", "simulation_failed"] }
+      }
+    }
+  }
+}

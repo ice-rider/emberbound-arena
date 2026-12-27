@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"errors"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -11,7 +13,12 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ice-rider/emberbound-arena/backend/internal/api"
+	"github.com/ice-rider/emberbound-arena/backend/internal/battle"
 	"github.com/ice-rider/emberbound-arena/backend/internal/health"
+	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
+	"github.com/ice-rider/emberbound-arena/backend/internal/trialcatalog"
+	"github.com/ice-rider/emberbound-arena/backend/internal/trialengine"
 	_ "github.com/lib/pq"
 )
 
@@ -35,8 +42,30 @@ func serve() error {
 	if addr == "" {
 		addr = ":8080"
 	}
-	handler := health.Handler(func(ctx context.Context) error { return health.Schema(ctx, db) })
-	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
+	catalogPath := os.Getenv("BATTLE_CATALOG_PATH")
+	if catalogPath == "" {
+		catalogPath = "../content/catalog/v1/roster.json"
+	}
+	catalogFile, err := os.Open(catalogPath)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = catalogFile.Close() }()
+	catalog, err := trialcatalog.Load(catalogFile)
+	if err != nil {
+		return err
+	}
+	service := trial.Service[battle.ResultV2]{Catalog: catalog, Entropy: rand.Reader, Engine: trialengine.Engine{Catalog: catalog}}
+	var dist fs.FS
+	if dir := os.Getenv("FRONTEND_DIST"); dir != "" {
+		dist = os.DirFS(dir)
+		if _, err := fs.Stat(dist, "index.html"); err != nil {
+			return err
+		}
+	}
+	readiness := health.Handler(func(ctx context.Context) error { return health.Schema(ctx, db) })
+	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), dist)
+	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	done := make(chan error, 1)

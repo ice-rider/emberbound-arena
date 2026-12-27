@@ -69,8 +69,20 @@ func allowedRole(role string) bool {
 
 // Simulate accepts exactly five legal slots on each side and never changes inputs.
 func Simulate(in Request, refs Refs, loadouts []Loadout) (CombatResult, error) {
+	w, snap, err := newCombatWorld(refs, loadouts)
+	if err != nil {
+		return CombatResult{}, err
+	}
+	t, err := Run(in, snap, w)
+	if err != nil {
+		return CombatResult{}, err
+	}
+	return CombatResult{Timeline: t, Outcome: w.outcome()}, nil
+}
+
+func newCombatWorld(refs Refs, loadouts []Loadout) (*combatWorld, Snapshot, error) {
 	if len(loadouts) != 2*teamSize {
-		return CombatResult{}, fmt.Errorf("battle: expected ten resolved loadouts")
+		return nil, Snapshot{}, fmt.Errorf("battle: expected ten resolved loadouts")
 	}
 	w := &combatWorld{units: make([]combatant, len(loadouts)), byID: make(map[string]*combatant, len(loadouts))}
 	snap := Snapshot{Refs: refs, Fighters: make([]Fighter, len(loadouts))}
@@ -79,17 +91,13 @@ func Simulate(in Request, refs Refs, loadouts []Loadout) (CombatResult, error) {
 		if l.Slot < 1 || l.Slot > 5 || l.Side > Defender || !validID.MatchString(l.HeroID) || !allowedRole(l.Role) ||
 			s.HP < 1 || s.HP > 1000000 || s.Attack < 1 || s.Attack > 1000000 || s.Defense < 0 || s.Defense > 1000000 || s.Resistance < 0 || s.Resistance > 1000000 ||
 			s.IntervalTicks < 4 || s.IntervalTicks > 1800 || s.RangeBands < 1 || s.RangeBands > 3 {
-			return CombatResult{}, fmt.Errorf("battle: invalid resolved loadout %q", l.ID)
+			return nil, Snapshot{}, fmt.Errorf("battle: invalid resolved loadout %q", l.ID)
 		}
 		snap.Fighters[i] = l.Fighter
 		w.units[i] = combatant{Loadout: l, pos: origin(l.Fighter), hp: s.HP}
 		w.byID[l.ID] = &w.units[i]
 	}
-	t, err := Run(in, snap, w)
-	if err != nil {
-		return CombatResult{}, err
-	}
-	return CombatResult{Timeline: t, Outcome: w.outcome()}, nil
+	return w, snap, nil
 }
 
 // Defense and coefficient are applied with a single truncation, using bounded
