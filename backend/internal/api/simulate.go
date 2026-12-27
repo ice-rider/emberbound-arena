@@ -109,14 +109,14 @@ func decodeSelection(buf []byte) (trial.Selection, error) {
 	var q trial.Selection
 	d := json.NewDecoder(bytes.NewReader(buf))
 	err := object(d, map[string]func() error{
-		"encounterId": func() error { return d.Decode(&q.EncounterID) },
+		"encounterId": scalar(d, &q.EncounterID),
 		"formation": func() error {
 			if !delim(d, '[') {
 				return errJSON
 			}
 			for d.More() {
 				var p trial.Pick
-				if err := object(d, map[string]func() error{"slot": func() error { return d.Decode(&p.Slot) }, "heroId": func() error { return d.Decode(&p.HeroID) }}); err != nil {
+				if err := object(d, map[string]func() error{"slot": scalar(d, &p.Slot), "heroId": scalar(d, &p.HeroID)}); err != nil {
 					return err
 				}
 				q.Formation = append(q.Formation, p)
@@ -134,6 +134,22 @@ func decodeSelection(buf []byte) (trial.Selection, error) {
 		return q, errJSON
 	}
 	return q, nil
+}
+
+// A JSON null does not assign to a plain Go scalar. Reject it as malformed,
+// rather than treating null as an empty ID or slot zero.
+func scalar[T string | int](d *json.Decoder, dst *T) func() error {
+	return func() error {
+		var value *T
+		if err := d.Decode(&value); err != nil {
+			return err
+		}
+		if value == nil {
+			return errJSON
+		}
+		*dst = *value
+		return nil
+	}
 }
 
 func object(d *json.Decoder, fields map[string]func() error) error {
