@@ -45,7 +45,7 @@ export async function mountBattlefield(
   screen.className = "eb-arena";
   screen.setAttribute("aria-label", "Поле боя");
   screen.innerHTML = `<canvas role="img" tabindex="0" aria-label="Поле боя. Касание или стрелки выбирают бойца. Escape снимает выбор."></canvas><header class="eb-arena-heading"><span class="eb-kicker"></span><h1></h1><div class="eb-armies"><span data-army="attacker"></span><i>◆</i><span data-army="defender"></span></div><span class="eb-inspect" aria-live="off"></span></header>
-  <div class="eb-transport"><output></output><div class="eb-timeline"><i></i></div><div class="eb-controls"><button type="button" data-do="pause">Пауза</button><button type="button" data-do="speed" aria-label="Скорость воспроизведения">1×</button><button type="button" data-do="restart">Сначала</button></div><strong role="status" aria-live="polite"></strong></div>`;
+  <div class="eb-transport"><output></output><div class="eb-timeline"><i></i></div><div class="eb-controls"><button type="button" data-do="pause">Пауза</button><button type="button" data-do="speed" aria-label="Скорость воспроизведения 1×">1×</button><button type="button" data-do="restart">Сначала</button></div><strong role="status" aria-live="polite"></strong></div>`;
   function el<T extends Element = HTMLElement>(s: string) {
     return screen.querySelector<T>(s)!;
   }
@@ -206,6 +206,10 @@ export async function mountBattlefield(
     speed = speed === 1 ? 2 : 1;
     previous = null;
     speedButton.textContent = speed + "×";
+    speedButton.setAttribute(
+      "aria-label",
+      "Скорость воспроизведения " + speed + "×",
+    );
   };
   el<HTMLButtonElement>('[data-do="restart"]').onclick = restart;
   const visibility = () => {
