@@ -1,0 +1,35 @@
+name: Navigation shell
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: navigation-shell-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: prototypes/navigation-shell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: prototypes/navigation-shell/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm run test:unit
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navigation-shell-browser-evidence
+          path: prototypes/navigation-shell/test-results/
+          retention-days: 7
+          if-no-files-found: warn

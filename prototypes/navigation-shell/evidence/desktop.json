@@ -1,0 +1,33 @@
+{
+  "browser": "151.0.7922.34",
+  "viewport": [
+    1366,
+    768
+  ],
+  "report": [
+    {
+      "route": "camp",
+      "documentWidth": 1366,
+      "actionBottom": 541,
+      "navBottom": 642,
+      "testedRules": 21,
+      "violations": 0
+    },
+    {
+      "route": "battle",
+      "documentWidth": 1366,
+      "actionBottom": 514,
+      "navBottom": 627,
+      "testedRules": 21,
+      "violations": 0
+    },
+    {
+      "route": "formation",
+      "documentWidth": 1366,
+      "actionBottom": 560,
+      "navBottom": 661,
+      "testedRules": 23,
+      "violations": 0
+    }
+  ]
+}
