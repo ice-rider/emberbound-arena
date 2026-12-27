@@ -1,0 +1,38 @@
+{
+  "contractVersion": "battle.v1",
+  "battleId": "demo-005",
+  "rulesVersion": "rules-fixture-v1",
+  "catalogVersion": "catalog-fixture-v1",
+  "snapshotId": "snapshot-005",
+  "tickMs": 50,
+  "endTick": 40,
+  "events": [
+    {
+      "kind": "cast",
+      "seq": 0,
+      "tick": 20,
+      "actor": "a1",
+      "skill": "iron-chime"
+    },
+    {
+      "kind": "damage",
+      "seq": 1,
+      "tick": 20,
+      "actor": "a1",
+      "target": "d1",
+      "skill": "iron-chime",
+      "amount": 18
+    },
+    {
+      "kind": "heal",
+      "seq": 2,
+      "tick": 34,
+      "actor": "d3",
+      "target": "d1",
+      "skill": "clear-brook",
+      "amount": 7
+    }
+  ],
+  "outcome": "draw",
+  "reason": "time_limit"
+}

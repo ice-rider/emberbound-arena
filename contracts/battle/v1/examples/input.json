@@ -1,0 +1,72 @@
+{
+  "contractVersion": "battle.v1",
+  "battleId": "demo-005",
+  "rulesVersion": "rules-fixture-v1",
+  "catalogVersion": "catalog-fixture-v1",
+  "snapshotId": "snapshot-005",
+  "seed": "0123456789abcdef",
+  "attacker": [
+    {
+      "fighterId": "a1",
+      "heroId": "kiln-sentinel",
+      "loadoutId": "a1-build",
+      "slot": 1
+    },
+    {
+      "fighterId": "a2",
+      "heroId": "mossbinder",
+      "loadoutId": "a2-build",
+      "slot": 2
+    },
+    {
+      "fighterId": "a3",
+      "heroId": "glimmer-moth",
+      "loadoutId": "a3-build",
+      "slot": 3
+    },
+    {
+      "fighterId": "a4",
+      "heroId": "agate-keeper",
+      "loadoutId": "a4-build",
+      "slot": 4
+    },
+    {
+      "fighterId": "a5",
+      "heroId": "windmiller",
+      "loadoutId": "a5-build",
+      "slot": 5
+    }
+  ],
+  "defender": [
+    {
+      "fighterId": "d1",
+      "heroId": "waxguard",
+      "loadoutId": "d1-build",
+      "slot": 1
+    },
+    {
+      "fighterId": "d2",
+      "heroId": "pearl-watcher",
+      "loadoutId": "d2-build",
+      "slot": 2
+    },
+    {
+      "fighterId": "d3",
+      "heroId": "flint-herald",
+      "loadoutId": "d3-build",
+      "slot": 3
+    },
+    {
+      "fighterId": "d4",
+      "heroId": "lake-scribe",
+      "loadoutId": "d4-build",
+      "slot": 4
+    },
+    {
+      "fighterId": "d5",
+      "heroId": "opal-sworn",
+      "loadoutId": "d5-build",
+      "slot": 5
+    }
+  ]
+}
