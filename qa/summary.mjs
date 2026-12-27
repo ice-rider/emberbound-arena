@@ -6,12 +6,19 @@ const metrics = [];
 const go = 'out/coverage/go.profile';
 if (existsSync(go)) {
   let total = 0, hit = 0;
+  const blocks = new Map();
   for (const line of read(go).trim().split('\n').slice(1)) {
-    const match = / (\d+) (\d+)$/.exec(line);
+    const match = /^(.+:\d+\.\d+,\d+\.\d+) (\d+) (\d+)$/.exec(line);
     if (!match) throw Error('Malformed Go coverage record');
-    const statements = Number(match[1]);
+    const [, location, count, hits] = match;
+    const statements = Number(count);
+    const previous = blocks.get(location);
+    if (previous && previous.statements !== statements) throw Error('Contradictory Go coverage record');
+    blocks.set(location, { statements, covered: previous?.covered || Number(hits) > 0 });
+  }
+  for (const { statements, covered } of blocks.values()) {
     total += statements;
-    if (Number(match[2]) > 0) hit += statements;
+    if (covered) hit += statements;
   }
   metrics.push(['Go · statements', pct(hit, total), hit + '/' + total]);
 } else metrics.push(['Go · statements', 'N/A', 'No profile produced']);

@@ -96,7 +96,7 @@ jobs:
           ARTIFACT_URL: ${{ steps.evidence.outputs.artifact-url }}
         working-directory: qa
         run: |
-          node summary.mjs >> "$GITHUB_STEP_SUMMARY"
+          node summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"
           if [[ -n "$ARTIFACT_URL" ]]; then
             printf '\n[Download QA evidence: offline Allure, traces, and coverage](%s)\n' "$ARTIFACT_URL" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -121,17 +121,21 @@ jobs:
         run: |
           files="$(gofmt -l .)"
           if [[ -n "$files" ]]; then printf '%s\n' "$files"; exit 1; fi
-      - run: go vet -mod=readonly ./...
+      - if: ${{ !cancelled() }}
+        run: go vet -mod=readonly ./...
       - name: golangci-lint including staticcheck
+        if: ${{ !cancelled() }}
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
           working-directory: backend
       - name: Vulnerability scan
+        if: ${{ !cancelled() }}
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
           "$(go env GOPATH)/bin/govulncheck" ./...
-      - run: go build -mod=readonly -trimpath ./...
+      - if: ${{ !cancelled() }}
+        run: go build -mod=readonly -trimpath ./...
   web-quality:
     name: TypeScript, FSD, accessibility and performance
     needs: readiness
