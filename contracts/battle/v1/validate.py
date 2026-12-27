@@ -139,6 +139,19 @@ def validate_result(data, battle_input=None, *, resolved_initial=None):
     if defeated != {key for key, value in hp.items() if value == 0}:
         raise ContractError("MISSING_DEFEAT", "/events", "zero HP requires a defeat event")
 
+    # Elimination is a verifiable public invariant; other win conditions at a time
+    # limit belong to the versioned authoritative rules, not this wire validator.
+    if data["reason"] == "elimination":
+        surviving_sides = {
+            fighter["side"] for key, fighter in roster.items() if hp[key] > 0
+        }
+        if len(surviving_sides) == 2:
+            raise ContractError("INVALID_ELIMINATION", "/reason", "neither side is exhausted")
+        expected = ("draw" if not surviving_sides else next(iter(surviving_sides)) + "_win")
+        if data["outcome"] != expected:
+            raise ContractError("OUTCOME_MISMATCH", "/outcome", f"expected {expected} for elimination")
+
+
 
 if __name__ == "__main__":
     import argparse

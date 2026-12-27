@@ -135,6 +135,47 @@ class BattleContract(unittest.TestCase):
         result["events"][-1]["target"] = "d2"
         self.rejects("INVALID_DEFEAT", validate_result, result)
 
+    def test_elimination_requires_exhausted_side(self):
+        fixture = read("examples/invalid-elimination-result.json")
+        self.rejects("INVALID_ELIMINATION", validate_result, fixture, self.input)
+
+    def test_elimination_winner_is_consistent_with_public_hp(self):
+        for exhausted, outcome in (
+            ({"attacker"}, "defender_win"),
+            ({"defender"}, "attacker_win"),
+            ({"attacker", "defender"}, "draw"),
+        ):
+            with self.subTest(exhausted=exhausted):
+                result = deepcopy(self.result)
+                result["events"] = []
+                for fighter in result["initialFighters"]:
+                    if fighter["side"] not in exhausted:
+                        continue
+                    target = fighter["fighterId"]
+                    actor = "d1" if fighter["side"] == "attacker" else "a1"
+                    result["events"].append({
+                        "kind": "damage", "seq": len(result["events"]), "tick": 20,
+                        "target": target, "actor": actor, "skill": "fixture",
+                        "amount": fighter["hp"],
+                    })
+                    result["events"].append({
+                        "kind": "defeat", "seq": len(result["events"]), "tick": 20,
+                        "target": target,
+                    })
+                result["reason"] = "elimination"
+                result["outcome"] = outcome
+                validate_result(result, self.input)
+                for incorrect in {"attacker_win", "defender_win", "draw"} - {outcome}:
+                    result["outcome"] = incorrect
+                    self.rejects("OUTCOME_MISMATCH", validate_result, result, self.input)
+
+    def test_time_limit_outcome_is_governed_by_rules_version(self):
+        for outcome in ("attacker_win", "defender_win", "draw"):
+            with self.subTest(outcome=outcome):
+                self.result["outcome"] = outcome
+                validate_result(self.result, self.input)
+
+
 
 if __name__ == "__main__":
     unittest.main()
