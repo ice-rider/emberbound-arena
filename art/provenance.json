@@ -1,0 +1,41 @@
+{
+  "set": "Emberbound Arena / Field Notes 01",
+  "agent": "ART-07",
+  "method": "Original concept, composition, geometry, SVG paths and role motifs authored in this work. No external drawings, traces, sprites, font outlines, image generation models or reference-game assets are embedded in hero sources.",
+  "assets": [
+    {
+      "source": "art/heroes/orra.svg",
+      "character": "Kiln Porter",
+      "motif": "Portable arched kiln, shingle marks and glove",
+      "author": "ART-07",
+      "third_party_inputs": []
+    },
+    {
+      "source": "art/heroes/iven.svg",
+      "character": "Tide Cantor",
+      "motif": "Negative-space crescent instrument and pleated robe",
+      "author": "ART-07",
+      "third_party_inputs": []
+    },
+    {
+      "source": "art/heroes/vey.svg",
+      "character": "Snowfold Courier",
+      "motif": "Folded kite, broken diagonal stride and wind score",
+      "author": "ART-07",
+      "third_party_inputs": []
+    }
+  ],
+  "derivatives": [
+    {
+      "path": "art/previews/role-proof.png",
+      "builder": "art/tools/render_proof.py",
+      "sources": [
+        "art/heroes/orra.svg",
+        "art/heroes/iven.svg",
+        "art/heroes/vey.svg"
+      ],
+      "fonts": "DejaVu Sans, Sans Mono and Serif, installed locally for raster proof labels. No font software is distributed."
+    }
+  ],
+  "rights": "No third-party character design licenses claimed. Apply repository licensing policy; this manifest is provenance, not legal clearance."
+}

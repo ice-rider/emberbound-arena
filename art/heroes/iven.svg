@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc"><title id="title">Iven, Tide Cantor</title><desc id="desc">A reed cantor carries a crescent-shaped instrument strung like a sail. Her robe falls in one long, straight pleat.</desc><g stroke="#252932" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><g id="crescent-lyre"><path fill="#77504e" d="M63 157Q25 123 31 88 37 44 87 27L103 26Q57 54 54 86 47 118 75 140Z"/>
+<path fill="#d2ac70" d="M42 110Q29 68 75 39 44 67 48 101L62 130Z"/>
+<path fill="#89b9aa" d="M49 85Q49 60 79 42L90 41 71 59 59 82Z"/>
+<path fill="none" d="M67 58 76 129M60 67 69 121M54 77 63 110" stroke-width="1.3"/>
+<path fill="#f0ce84" d="M29 96 37 89 43 97 36 109Z"/></g>
+<g id="mantle-back"><path fill="#393b50" d="M112 89Q124 71 137 77 156 85 154 112L166 143 157 139 168 159 154 155 145 146 139 160 122 149Z"/>
+<path fill="#52796d" d="M139 84Q157 99 147 119L158 142 144 128Z"/></g>
+<g id="robe"><path fill="#3f6660" d="M104 101 123 97 136 109 132 131 140 161 149 194 160 209 143 211 137 205 130 215 107 209 91 215 76 209 84 190 96 158 101 134Z"/>
+<path fill="#87ad92" d="M111 111 123 112 118 138 122 171 118 205 107 200 102 205 109 168 104 141Z"/>
+<path fill="#d7ad72" d="M126 136 130 143 140 186 147 204 141 201 131 171Z"/>
+<path fill="#476e64" d="M99 151 102 162 95 190 87 202 86 198Z"/>
+<path fill="#e2bf7e" d="M101 127Q115 133 131 123L132 129Q116 139 100 133Z"/></g>
+<g id="face-and-crown"><path fill="#343b42" d="M102 91 97 81 96 64 105 53 119 50 132 57 138 71 134 99 124 105 122 83Z"/>
+<path fill="#963f43" d="M104 58 99 47 100 27 107 22 107 37 117 49 127 49 132 33 132 19 140 32 141 48 131 61Z"/>
+<path fill="#d4ad6c" d="M99 49 103 42 110 50 120 54 132 49 135 55 122 62 108 61Z"/>
+<path fill="#b3795c" d="M101 64 116 60 128 65 127 79 119 84 119 94 110 99 106 86 100 84 98 77 94 75 101 70Z"/>
+<path fill="#f3d09a" d="M101 66 109 65 108 68 100 69Z" stroke-width="1.1"/>
+<path fill="#3d4c50" d="M119 62 130 65 130 78 124 83 126 71Z"/>
+<path fill="#d4ad6c" d="M124 78 127 80 125 89 121 91 121 86Z" stroke-width="1.2"/>
+<path fill="#ede3b9" d="M104 98 114 91 125 90 132 99 125 107 115 110Z"/></g>
+<g id="fingertips"><path fill="#648978" d="M106 99 103 122 87 134 69 129 64 120 73 117 85 122 91 111 95 103Z"/>
+<path fill="#d39972" d="M73 122 65 124 58 118 54 107 58 106 63 113 62 102 65 102 70 114 75 116Z"/>
+<path fill="#81ac94" d="M130 102Q141 102 142 117L133 129 114 123 101 114 105 108 121 115 127 115Z"/>
+<path fill="#d8a777" d="M105 109 99 104 94 98 91 98 95 106 85 101 83 103 94 113 102 117Z"/></g><g id="tide-notation" fill="none" stroke="#e6cf9a" stroke-width="1.2"><path d="M108 153q6 5 9 0m-9 10q5 4 9 1m-10 9q5 5 9 3m-11 7q5 5 10 5"/><path stroke="#4e413d" d="m105 77 3 1m3-8-1 3"/></g></g></svg>
