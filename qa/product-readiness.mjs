@@ -1,5 +1,19 @@
 import { existsSync, readFileSync, appendFileSync } from 'node:fs';
-const strict = existsSync('.github/product-ci.required');
+import { execFileSync } from 'node:child_process';
+
+const marker = '.github/product-ci.required';
+const currentMarker = existsSync(marker);
+const base = process.env.QA_BASE_SHA;
+let baseMarker = false;
+if (process.env.GITHUB_EVENT_NAME === 'pull_request' && !base) throw Error('Pull request base SHA unavailable');
+if (base) {
+  if (!/^[a-f0-9]{40,64}$/.test(base)) throw Error('Invalid base commit');
+  // Resolving the commit separately distinguishes a missing checkout from an absent path.
+  execFileSync('git', ['cat-file','-e',base+'^{commit}']);
+  baseMarker = Boolean(execFileSync('git',['ls-tree','--name-only',base,'--',marker],{encoding:'utf8'}).trim());
+}
+if (baseMarker && !currentMarker) throw Error('Cannot remove active product CI marker in a normal PR');
+const strict = baseMarker || currentMarker;
 const go = existsSync('backend/go.mod');
 const manifest = 'frontend/package.json';
 const scripts = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).scripts || {} : {};
