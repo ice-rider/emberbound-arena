@@ -14,7 +14,7 @@ class ReplayContract(unittest.TestCase):
         validate(self.example)
 
     def test_forbidden_changes(self):
-        for label in ("private_seed", "unknown_event", "v1_tag", "bad_seq", "bad_winner", "teleport", "missing_hp", "unknown_effect", "bad_absorption", "wrong_source"):
+        for label in ("private_seed", "unknown_event", "v1_tag", "bad_seq", "bad_winner", "teleport", "missing_hp", "unknown_effect", "bad_absorption", "wrong_source", "empty_cast", "controlled_cast", "defeated_actor"):
             with self.subTest(label=label):
                 r = copy.deepcopy(self.example)
                 if label == "private_seed":
@@ -29,6 +29,17 @@ class ReplayContract(unittest.TestCase):
                     r["outcome"] = "draw"
                 elif label == "teleport":
                     next(e for e in r["events"] if e["kind"] == "move")["to"] = {"x":12,"y":6}
+                elif label == "empty_cast":
+                    next(e for e in r["events"] if e["kind"] == "cast")["targets"] = []
+                elif label == "controlled_cast":
+                    mark = next(e for e in r["events"] if e["kind"] == "effect_applied" and e["effect"] == "control")
+                    i = mark["seq"]+1
+                    r["events"].insert(i, {"kind":"cast","seq":i,"tick":mark["tick"],"actor":mark["target"],"skill":"bad-skill","targets":[mark["actor"]],"windupTicks":1,"recoveryTicks":1})
+                    for seq,e in enumerate(r["events"]): e["seq"]=seq
+                elif label == "defeated_actor":
+                    mark = next(e for e in r["events"] if e["kind"] == "defeat")
+                    impact = next(e for e in r["events"][mark["seq"]+1:] if e["kind"] == "damage")
+                    impact["actor"] = mark["target"]
                 elif label == "bad_absorption":
                     next(e for e in r["events"] if e["kind"] == "shield_absorb")["amount"] = 1000000
                 elif label == "wrong_source":

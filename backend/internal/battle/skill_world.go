@@ -18,14 +18,19 @@ type skillState struct {
 }
 type skillWorld struct {
 	*combatWorld
-	actors map[string]*skillState
+	actors  map[string]*skillState
+	intents []hpIntent
 }
 
 func (w *skillWorld) Step(t Turn, rng *Random) []EventV2 {
 	u := w.byID[t.Fighter.ID]
 	s := w.actors[u.ID]
+	var accumulated []EventV2
+	if t.Phase == Defeats {
+		accumulated = w.flushHP()
+	}
 	if u.defeated {
-		return nil
+		return accumulated
 	}
 	switch t.Phase {
 	case Status:
@@ -94,12 +99,12 @@ func (w *skillWorld) Step(t Turn, rng *Random) []EventV2 {
 		return out
 	case Defeats:
 		if u.hp != 0 {
-			return nil
+			return accumulated
 		}
 		u.defeated = true
 		u.pending = nil
 		s.pending = nil
-		return append(w.endAll(u.ID, "defeated"), EventV2{Kind: "defeat", Target: u.ID})
+		return append(append(accumulated, w.endAll(u.ID, "defeated")...), EventV2{Kind: "defeat", Target: u.ID})
 	}
 	return nil
 }
@@ -146,25 +151,10 @@ func (w *skillWorld) applyEffect(u, v *combatant, skill, kind string, amount int
 }
 
 func (w *skillWorld) hit(u, v *combatant, skill string, raw int) []EventV2 {
-	if v.hp <= 0 {
-		return nil
+	if v.hp > 0 && raw > 0 {
+		w.intents = append(w.intents, hpIntent{u, v, skill, raw, false})
 	}
-	var out []EventV2
-	if guard := w.actors[v.ID].shield; guard != nil {
-		absorbed := min(raw, guard.amount)
-		raw -= absorbed
-		remaining := 0
-		out = append(out, EventV2{Kind: "shield_absorb", Actor: u.ID, Target: v.ID, Skill: skill, Amount: absorbed, Remaining: &remaining}, w.end(v.ID, "shield", "depleted"))
-	}
-	amount := min(v.hp, raw)
-	if amount > 0 {
-		v.hp -= amount
-		out = append(out, EventV2{Kind: "damage", Actor: u.ID, Target: v.ID, Skill: skill, Amount: amount})
-		if v.hp > 0 {
-			out = append(out, w.charge(v.ID, 4)...)
-		}
-	}
-	return out
+	return nil
 }
 
 func (w *skillWorld) applySkill(tick uint32, u, v *combatant, s Signature) []EventV2 {
@@ -179,12 +169,11 @@ func (w *skillWorld) applySkill(tick uint32, u, v *combatant, s Signature) []Eve
 		}
 		return w.hit(u, v, s.ID, hitAmount(u.Stats.Attack, s.AttackBps, def))
 	case "heal":
-		amount := min(v.Stats.HP-v.hp, int(int64(u.Stats.Attack)*int64(s.AttackBps)/10000))
-		if amount == 0 {
-			return nil
+		amount := int(int64(u.Stats.Attack) * int64(s.AttackBps) / 10000)
+		if amount > 0 {
+			w.intents = append(w.intents, hpIntent{u, v, s.ID, amount, true})
 		}
-		v.hp += amount
-		return []EventV2{{Kind: "heal", Actor: u.ID, Target: v.ID, Skill: s.ID, Amount: amount}}
+		return nil
 	case "guard":
 		amount := max(1, int(int64(u.Stats.Attack)*int64(s.AttackBps)/10000))
 		return w.applyEffect(u, v, s.ID, "shield", amount, tick+shieldDuration)

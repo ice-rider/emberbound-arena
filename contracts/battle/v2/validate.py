@@ -46,8 +46,11 @@ def validate(result):
             check(all(p != b for f, p in positions.items() if f != actor and actors[f]["hp"] > 0), "occupied cell")
             positions[actor] = b
         if kind == "cast":
+            check(bool(e["targets"]), "empty cast targets")
+            check(e["skill"] == "basic" or (actor,"control") not in effects, "signature during control")
             check(actors[actor]["hp"] > 0 and all(actors[f]["hp"] > 0 for f in e["targets"]), "dead on declare")
         if kind in ("damage", "heal"):
+            check(actor not in defeated, "impact from previously defeated actor")
             f = actors[target]
             check(f["hp"] > 0, "damage/heal on dead")
             f["hp"] += e["amount"] * (1 if kind == "heal" else -1)

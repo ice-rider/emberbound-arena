@@ -10,7 +10,7 @@ Initialize from ten initialFighters: stats shown to the player plus initial inte
 |---|---|---|
 | move | actor, from, to | Single adjacent-cell move. Visual tween to destination; never choose new destinations on the client. |
 | cast | actor, skill, targets[], windupTicks, recoveryTicks | Locked visual intent. For a basic skill the ID is `basic`; signature IDs come from roster.v1. Effects are never inferred from this event. |
-| damage / heal | actor, target, skill, amount | Effective positive HP change only; overkill and overheal already removed. |
+| damage / heal | actor, target, skill, amount | Effective positive **net** HP change only, after simultaneous damage and healing cancel and bounds apply. Zero net emits neither delta. |
 | energy | target, value | Absolute post-operation resource, including zero on spend. |
 | defeat | target | Once, after all due impact resolutions for tick; no revival. |
 | effect_applied | actor, target, skill, effect, amount, untilTick | New marker. shield amount is a single-hit absorption cap; control amount=1. Expiry is **exclusive**. |
@@ -21,9 +21,11 @@ One shield and one control maximum per recipient. Replacement ends the previous 
 
 ## Versioned rule overlay
 
-Energy starts at 0, cap/cost 100. Gain +7 every 20 ticks after tick zero, +10 on landing a basic, +4 on suffering effective nonlethal HP damage. Full resource, available named target, expired cooldown and no pending action/control permit a signature. Spend once at declaration, lock targets through windup, no retarget/refund when target disappears. Cooldown is 80 ticks from declaration; movement/basic may resume after windup+recovery. Skill power, targets, timing and side relationship are catalog-driven. Damage uses armor for physical, resistance for arcane. No heal can target zero HP. Guard lasts at most 100 ticks, next positive hit consumes it completely, unused capacity included. Hit absorbed in full emits no zero-HP damage event.
+Energy starts at 0, cap/cost 100. Gain +7 every 20 ticks after tick zero, +10 on landing a basic, +4 once per tick for a surviving target whose accumulated HP actually decreases (not per attributed event and not when shield/counter-healing negates loss). Full resource, available named target, expired cooldown and no pending action/control permit a signature. Spend once at declaration, lock targets through windup, no retarget/refund when target disappears. Cooldown is 80 ticks from declaration; movement/basic may resume after windup+recovery. Skill power, targets, timing and side relationship are catalog-driven. Damage uses armor for physical, resistance for arcane. No heal can target zero HP. Guard lasts at most 100 ticks, next positive hit consumes it completely, unused capacity included. Hit absorbed in full emits no zero-HP damage event.
 
 Explicit overlay on the original **plumb-mark** signature only: its -25 energy drain is followed by 20 ticks during which the target cannot **start a new signature**. Does not stop basic movement, attacks, or cancel an already declared action. Refresh ends the prior marker and starts a fresh window. This is a rule of classic-skills-v2 and does not modify frozen roster.v1. There is no global stun and no hidden resource gain.
+
+During Resolve all due actions retain start-of-resolution living target eligibility. Due status applications happen before HP impact accumulation, single-hit shield absorption follows deterministic intent order, and effective damage/heal are summed per target. Final HP is clamp(startHP + totalHeal − unabsorbedDamage, 0, maxHP). Only the net effective delta is projected to the client, attributed in stable intent order among sources of its sign; zero net produces no damage/heal event. Cast and shield events are retained even when HP changes cancel. No target can momentarily reach zero and be healed back; an entity killed last tick is excluded. On the final phase, all HP projections complete before any defeat, including outgoing hits due on the same tick from an actor whose HP reaches zero.
 
 ## Tests
 

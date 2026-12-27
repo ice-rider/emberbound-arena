@@ -47,7 +47,7 @@ func goldenRoster(t *testing.T) []SkillLoadout {
 	c := catalog(t)
 	e := c.Encounters[0]
 	ls := skillsRoster(t, e.Baseline, e.Defenders)
-	// Deliberately short, legal server-resolved loadout for the cross-language fixture.
+	// Minimal defender HP for isolated validation and skill-state tests.
 	for i := range ls {
 		if ls[i].Side == Defender {
 			ls[i].Stats.HP = 1
@@ -145,7 +145,7 @@ func makeSkillWorld(t *testing.T) *skillWorld {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &skillWorld{w, actors}
+	return &skillWorld{combatWorld: w, actors: actors}
 }
 func TestEnergyThresholdAndControlWindow(t *testing.T) {
 	for _, start := range []int{0, 99, 100, 106} {
@@ -196,7 +196,9 @@ func TestShieldDamageHealGoldenChain(t *testing.T) {
 	var ev []EventV2
 	ev = append(ev, w.applySkill(10, guard, guard, Signature{ID: "brace", Effect: "guard", AttackBps: 10000})...)
 	ev = append(ev, w.hit(striker, guard, "basic", 130)...)
+	ev = append(ev, w.flushHP()...)
 	ev = append(ev, w.applySkill(15, healer, guard, Signature{ID: "mend", Effect: "heal", AttackBps: 10000})...)
+	ev = append(ev, w.flushHP()...)
 	var kinds []string
 	for _, e := range ev {
 		kinds = append(kinds, e.Kind)
@@ -262,5 +264,93 @@ func TestFormationOnlyFlipsOutcome(t *testing.T) {
 	a, b := skillsRun(t, base), skillsRun(t, other)
 	if a.Outcome != "attacker_win" || b.Outcome != "defender_win" {
 		t.Fatalf("formation control: %s vs %s", a.Outcome, b.Outcome)
+	}
+}
+
+func TestAccumulatedHPSameTick(t *testing.T) {
+	// Resolve through Step, deliberately swap ID ordering, not just queue order.
+	for _, tc := range []struct {
+		name                              string
+		start, attack, mend, want, shield int
+	}{
+		{"survives", 40, 60, 40, 20, 0},
+		{"full_hp", 100, 60, 40, 80, 0},
+		{"clamp_high", 80, 10, 40, 100, 0},
+		{"clamp_low", 40, 100, 20, 0, 0},
+		{"zero_net", 40, 70, 70, 40, 0},
+		{"shield_before_net", 40, 60, 40, 40, 20},
+	} {
+		for _, healFirst := range []bool{false, true} {
+			t.Run(tc.name+map[bool]string{true: "_heal_first", false: "_hit_first"}[healFirst], func(t *testing.T) {
+				w := makeSkillWorld(t)
+				v, h, a := &w.units[1], &w.units[0], &w.units[5]
+				// Give casters the canonical relative IDs, then resolve in that order.
+				oldH, oldA := h.ID, a.ID
+				h.ID, a.ID = "b-heal", "a-hit"
+				if healFirst {
+					h.ID, a.ID = "a-heal", "b-hit"
+				}
+				w.byID[h.ID], w.byID[a.ID] = h, a
+				w.actors[h.ID], w.actors[a.ID] = w.actors[oldH], w.actors[oldA]
+				v.Stats.HP, v.hp, v.Stats.Defense = 100, tc.start, 0
+				a.Stats.Attack, h.Stats.Attack = tc.attack, tc.mend
+				a.pos, v.pos = Position{5, 3}, Position{6, 3}
+				a.pending, a.release = v, 10
+				hs := w.actors[h.ID]
+				hs.signature = Signature{ID: "mend", Effect: "heal", AttackBps: 10000}
+				hs.pending, hs.release = []*combatant{v}, 10
+				turns := []*combatant{a, h}
+				if healFirst {
+					turns = []*combatant{h, a}
+				}
+				var events []EventV2
+				for _, u := range turns {
+					events = append(events, w.Step(Turn{Tick: 10, Phase: Resolve, Fighter: u.Fighter}, nil)...)
+				}
+				// Guard resolves after both HP intents, but before their
+				// application, independently of the caster-ID ordering.
+				if tc.shield > 0 {
+					events = append(events, w.applyEffect(h, v, "brace", "shield", tc.shield, 20)...)
+				}
+				if v.hp != tc.start {
+					t.Fatalf("HP mutated before all due actions: %d", v.hp)
+				}
+				events = append(events, w.Step(Turn{Tick: 10, Phase: Defeats, Fighter: v.Fighter}, nil)...)
+				if v.hp != tc.want || v.defeated != (tc.want == 0) {
+					t.Fatalf("HP=%d KO=%v, expected %d", v.hp, v.defeated, tc.want)
+				}
+				projected := tc.start
+				for _, e := range events {
+					if e.Target != v.ID {
+						continue
+					}
+					switch e.Kind {
+					case "damage":
+						projected -= e.Amount
+					case "heal":
+						if projected == 0 {
+							t.Fatal("visible revive")
+						}
+						projected += e.Amount
+					}
+					if projected < 0 || projected > 100 {
+						t.Fatal("impossible projection")
+					}
+				}
+				if projected != tc.want {
+					t.Fatal("replay", projected, tc.want)
+				}
+				if tc.shield > 0 && w.actors[v.ID].shield != nil {
+					t.Fatal("unconsumed shield")
+				}
+				if tc.want == 0 {
+					hs.pending, hs.release = []*combatant{v}, 11
+					w.Step(Turn{Tick: 11, Phase: Resolve, Fighter: h.Fighter}, nil)
+					if e := w.Step(Turn{Tick: 11, Phase: Defeats, Fighter: v.Fighter}, nil); len(e) > 0 || v.hp != 0 {
+						t.Fatal("later resurrection")
+					}
+				}
+			})
+		}
 	}
 }

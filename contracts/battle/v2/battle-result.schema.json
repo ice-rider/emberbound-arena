@@ -218,7 +218,8 @@
               "uniqueItems": true,
               "items": {
                 "$ref": "#/$defs/id"
-              }
+              },
+              "minItems": 1
             },
             "windupTicks": {
               "$ref": "#/$defs/positive"
