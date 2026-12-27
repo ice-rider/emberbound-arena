@@ -1,49 +1,111 @@
 import { requireElement } from "../shared/element.js";
 import { readRoute } from "../shared/routes.js";
 import { camp } from "../pages/camp/index.js";
-import { battle } from "../pages/battle/index.js";
-import { formation } from "../pages/formation/index.js";
-import { createFormation } from "../features/formation/index.js";
-import { renderEntry, renderParty } from "../widgets/atlas/index.js";
+import { battle, launchBattleWithResult } from "../pages/battle/index.js";
+import { formation, renderFormation } from "../pages/formation/index.js";
+import { getPartySession } from "../features/formation/index.js";
+import { loadFrames } from "../entities/hero-art/index.js";
+import { renderEntry } from "../widgets/atlas/index.js";
 
 const entries = { camp, battle, formation };
-const squad = createFormation();
 const stage = requireElement<HTMLElement>(document, "#stage");
 const announcer = document.createElement("div");
 announcer.className = "sr";
 announcer.setAttribute("role", "status");
 document.body.append(announcer);
-
-function draw(focusHeading: boolean) {
-  const route = readRoute(location.hash);
-  renderEntry(stage, entries[route], squad.members());
+let generation = 0;
+let art: ReturnType<typeof loadFrames> | undefined;
+let controller: AbortController | undefined;
+let mountedBattle:
+  Awaited<ReturnType<typeof launchBattleWithResult>> | undefined;
+async function draw(focusHeading: boolean) {
+  const version = ++generation,
+    route = readRoute(location.hash);
+  controller?.abort();
+  mountedBattle?.dispose();
+  mountedBattle = undefined;
+  controller = new AbortController();
+  const { signal } = controller;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("nav a")) {
     if (link.getAttribute("href") === "#" + route)
       link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   document.title = entries[route].title + " · Emberbound";
-  if (focusHeading)
-    document.querySelector<HTMLElement>("#screen-title")?.focus();
-  requireElement<HTMLButtonElement>(stage, "#action").addEventListener(
-    "click",
-    () => {
-      if (route === "formation") {
-        squad.advance();
-        renderParty(stage, squad.members());
-        const leader = squad.members()[0];
-        if (leader)
-          announcer.textContent = "Теперь ведёт отряд: " + leader.name;
-      } else location.hash = route === "camp" ? "battle" : "formation";
-    },
-  );
+  if (route === "formation") {
+    stage.textContent = "Собираем отряд…";
+    try {
+      const [state, frames] = await Promise.all([
+        getPartySession(),
+        (art ??= loadFrames()),
+      ]);
+      if (version !== generation) return;
+      renderFormation(stage, state.squad, state.catalog, frames, (message) => {
+        announcer.textContent = message;
+      });
+    } catch {
+      art = undefined;
+      if (version !== generation) return;
+      errorScreen("Каталог недоступен");
+    }
+  } else if (route === "battle") {
+    stage.innerHTML =
+      '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Отряд выходит на поле…</h1></section>';
+    try {
+      const { catalog, squad } = await getPartySession();
+      signal.throwIfAborted();
+      const encounter = squad.encounter();
+      const next = await launchBattleWithResult(
+        stage,
+        { encounterId: encounter.encounterId, formation: squad.payload() },
+        {
+          signal,
+          arenaName: encounter.name,
+          formation() {
+            location.hash = "formation";
+          },
+          skillNames: Object.fromEntries(
+            catalog.heroes.map((h) => [h.signature.id, h.signature.display]),
+          ),
+          heroNames: Object.fromEntries(
+            catalog.heroes.map((h) => [h.heroId, h.name]),
+          ),
+        },
+      );
+      if (signal.aborted) {
+        next.dispose();
+        return;
+      }
+      mountedBattle = next;
+      const title = stage.querySelector<HTMLHeadingElement>("h1")!;
+      title.id = "screen-title";
+      title.tabIndex = -1;
+    } catch (error) {
+      if (signal.aborted) return;
+      errorScreen(error instanceof Error ? error.message : "Бой недоступен");
+    }
+  } else {
+    renderEntry(stage, camp);
+    stage.querySelector("#action")!.addEventListener("click", () => {
+      location.hash = "formation";
+    });
+  }
+  if (focusHeading) stage.querySelector<HTMLElement>("#screen-title")?.focus();
+}
+function errorScreen(message: string) {
+  stage.innerHTML =
+    '<section class="eb-loading" role="alert"><h1 id="screen-title" tabindex="-1">Не удалось загрузить</h1><p></p><button id="action" type="button">Повторить попытку</button></section>';
+  stage.querySelector("p")!.textContent = message;
+  stage
+    .querySelector("button")!
+    .addEventListener("click", () => void draw(true));
 }
 requireElement<HTMLAnchorElement>(document, ".skip").addEventListener(
   "click",
   (event) => {
     event.preventDefault();
-    document.querySelector<HTMLElement>("#screen-title")?.focus();
+    stage.querySelector<HTMLElement>("#screen-title")?.focus();
   },
 );
-window.addEventListener("hashchange", () => draw(true));
-draw(false);
+window.addEventListener("hashchange", () => void draw(true));
+void draw(false);

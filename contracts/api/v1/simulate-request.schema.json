@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Guest trial battle intent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["encounterId", "formation"],
+  "properties": {
+    "encounterId": { "enum": ["sluice-echo", "kite-crossing", "amber-weir"] },
+    "formation": {
+      "description": "Five distinct slot numbers and distinct hero IDs. Uniqueness by each individual field is enforced by the service.",
+      "type": "array", "minItems": 5, "maxItems": 5, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["slot", "heroId"],
+        "properties": {
+          "slot": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "heroId": { "enum": ["orra", "iven", "vey", "tovrin", "saeli", "brannoc", "neme", "kirsa", "elun", "drost"] }
+        }
+      }
+    }
+  }
+}
