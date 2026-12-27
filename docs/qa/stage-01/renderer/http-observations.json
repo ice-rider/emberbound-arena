@@ -1,0 +1,254 @@
+{
+  "portrait": {
+    "status": 200,
+    "events": 1129,
+    "duration": 47750,
+    "outcome": "attacker_win",
+    "posts": 1,
+    "final": {
+      "time": 47750,
+      "cursor": 1129,
+      "outcome": "attacker_win",
+      "fighters": [
+        {
+          "id": "a.iven",
+          "hp": 0,
+          "energy": 49,
+          "position": {
+            "x": 3,
+            "y": 2
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.kirsa",
+          "hp": 0,
+          "energy": 70,
+          "position": {
+            "x": 0,
+            "y": 5
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.orra",
+          "hp": 0,
+          "energy": 55,
+          "position": {
+            "x": 6,
+            "y": 4
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.saeli",
+          "hp": 0,
+          "energy": 100,
+          "position": {
+            "x": 2,
+            "y": 3
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.vey",
+          "hp": 504,
+          "energy": 10,
+          "position": {
+            "x": 0,
+            "y": 1
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.brannoc",
+          "hp": 0,
+          "energy": 4,
+          "position": {
+            "x": 4,
+            "y": 2
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.drost",
+          "hp": 0,
+          "energy": 81,
+          "position": {
+            "x": 6,
+            "y": 3
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.elun",
+          "hp": 0,
+          "energy": 97,
+          "position": {
+            "x": 8,
+            "y": 1
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.orra",
+          "hp": 0,
+          "energy": 75,
+          "position": {
+            "x": 3,
+            "y": 4
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.tovrin",
+          "hp": 0,
+          "energy": 100,
+          "position": {
+            "x": 6,
+            "y": 5
+          },
+          "effects": {}
+        }
+      ],
+      "defeated": [
+        "d.brannoc",
+        "a.iven",
+        "a.orra",
+        "d.orra",
+        "d.elun",
+        "a.saeli",
+        "a.kirsa",
+        "d.drost",
+        "d.tovrin"
+      ],
+      "finishCalls": 1
+    }
+  },
+  "desktop": {
+    "status": 200,
+    "events": 1129,
+    "duration": 47750,
+    "outcome": "attacker_win",
+    "posts": 1,
+    "final": {
+      "time": 47750,
+      "cursor": 1129,
+      "outcome": "attacker_win",
+      "fighters": [
+        {
+          "id": "a.iven",
+          "hp": 0,
+          "energy": 49,
+          "position": {
+            "x": 3,
+            "y": 2
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.kirsa",
+          "hp": 0,
+          "energy": 70,
+          "position": {
+            "x": 0,
+            "y": 5
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.orra",
+          "hp": 0,
+          "energy": 55,
+          "position": {
+            "x": 6,
+            "y": 4
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.saeli",
+          "hp": 0,
+          "energy": 100,
+          "position": {
+            "x": 2,
+            "y": 3
+          },
+          "effects": {}
+        },
+        {
+          "id": "a.vey",
+          "hp": 504,
+          "energy": 10,
+          "position": {
+            "x": 0,
+            "y": 1
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.brannoc",
+          "hp": 0,
+          "energy": 4,
+          "position": {
+            "x": 4,
+            "y": 2
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.drost",
+          "hp": 0,
+          "energy": 81,
+          "position": {
+            "x": 6,
+            "y": 3
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.elun",
+          "hp": 0,
+          "energy": 97,
+          "position": {
+            "x": 8,
+            "y": 1
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.orra",
+          "hp": 0,
+          "energy": 75,
+          "position": {
+            "x": 3,
+            "y": 4
+          },
+          "effects": {}
+        },
+        {
+          "id": "d.tovrin",
+          "hp": 0,
+          "energy": 100,
+          "position": {
+            "x": 6,
+            "y": 5
+          },
+          "effects": {}
+        }
+      ],
+      "defeated": [
+        "d.brannoc",
+        "a.iven",
+        "a.orra",
+        "d.orra",
+        "d.elun",
+        "a.saeli",
+        "a.kirsa",
+        "d.drost",
+        "d.tovrin"
+      ],
+      "finishCalls": 1
+    }
+  }
+}
