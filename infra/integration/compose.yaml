@@ -29,6 +29,9 @@ services:
       db:
         condition: service_healthy
     environment:
+      BATTLE_CATALOG_PATH: /data/roster.json
       DATABASE_URL: postgres://fixture:local_fixture_only@db:5432/arena?sslmode=disable
+    volumes:
+      - ../../content/catalog/v1/roster.json:/data/roster.json:ro
     ports:
       - "127.0.0.1::8080"
