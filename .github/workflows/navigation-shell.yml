@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.57 supports this explicit runner image
     timeout-minutes: 8
     defaults:
       run:
@@ -24,7 +24,7 @@ jobs:
           cache-dependency-path: prototypes/navigation-shell/package-lock.json
       - run: npm ci --ignore-scripts --no-audit
       - run: npm run test:unit
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
