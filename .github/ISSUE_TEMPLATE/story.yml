@@ -1,0 +1,32 @@
+name: "Sprint story"
+description: "Одна проверяемая поставка с владельцем и критериями готовности."
+title: "[STORY] "
+assignees: [ice-rider]
+body:
+  - type: input
+    id: key
+    attributes: {label: "Story ID", description: "Постоянный ключ из каталога backlog", placeholder: "BE-EXAMPLE"}
+    validations: {required: true}
+  - type: textarea
+    id: objective
+    attributes: {label: "Цель и пользовательская ценность"}
+    validations: {required: true}
+  - type: textarea
+    id: scope
+    attributes: {label: "Входит / не входит"}
+    validations: {required: true}
+  - type: textarea
+    id: requirements
+    attributes: {label: "Функциональные и нефункциональные требования"}
+    validations: {required: true}
+  - type: textarea
+    id: acceptance
+    attributes: {label: "Критерии приёмки и метод проверки", description: "Фикстура/предусловие → действие → наблюдаемый результат. Указать негативные случаи."}
+    validations: {required: true}
+  - type: textarea
+    id: plan
+    attributes: {label: "Планирование", description: "Этап, Sprint, роль, Agent ID, SP из 1/2/3/5/8; ссылки на зависимости. Значения продублировать в полях Projects."}
+    validations: {required: true}
+  - type: textarea
+    id: worklog
+    attributes: {label: "Журнал и передача", description: "Добавлять строки ISO UTC | Agent ID | SHA/PR | действие / риск / результат."}
