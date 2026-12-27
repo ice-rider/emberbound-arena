@@ -105,3 +105,69 @@ it("POSTs only formation intent and does not replace a failed live battle with a
     vi.unstubAllGlobals();
   }
 });
+
+it("projects the actual Go v2 golden timeline, including movement, shield absorption and control expiry, at both playback speeds", () => {
+  const raw = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../contracts/battle/v2/examples/result.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const result = readBattleResult(raw),
+    r = new Replay(result),
+    fast = new Replay(result);
+  const move = result.events.find((e) => e.kind === "move");
+  const t = move.tick * result.tickMs;
+  r.seek(t);
+  expect(r.units.get(move.actor).position).toEqual(move.to);
+  expect(r.displayPosition(move.actor)).toEqual(move.from);
+  r.seek(t + result.tickMs * 2);
+  expect(r.displayPosition(move.actor)).not.toEqual(move.from);
+  const shield = result.events.find(
+      (e) => e.kind === "effect_applied" && e.effect === "shield",
+    ),
+    absorb = result.events.find(
+      (e) =>
+        e.kind === "shield_absorb" &&
+        e.target === shield.target &&
+        e.tick >= shield.tick,
+    );
+  r.seek(shield.tick * result.tickMs);
+  expect(r.effects.get(shield.target)?.shield).toBe(shield.amount);
+  r.seek(absorb.tick * result.tickMs);
+  expect(r.effects.get(shield.target)?.shield).toBeUndefined();
+  const control = result.events.find(
+    (e) => e.kind === "effect_applied" && e.effect === "control",
+  );
+  r.seek(control.tick * result.tickMs);
+  expect(r.effects.get(control.target)?.control).toBe(1);
+  const ended = result.events.find(
+    (e) =>
+      e.kind === "effect_ended" &&
+      e.target === control.target &&
+      e.effect === "control" &&
+      e.tick >= control.tick,
+  );
+  r.seek(ended.tick * result.tickMs);
+  expect(r.effects.get(control.target)?.control).toBeUndefined();
+  r.reset();
+  for (let t = 0; t <= r.duration; t += 16) r.seek(t);
+  r.seek(r.duration);
+  for (let t = 0; t <= fast.duration; t += 32) fast.seek(t);
+  fast.seek(fast.duration);
+  expect(values(r)).toEqual(values(fast));
+  expect([...r.defeated]).toEqual([...fast.defeated]);
+  expect(r.outcome).toBe(result.outcome);
+  expect(
+    [...r.effects.values()].every((value) => Object.keys(value).length === 0),
+  ).toBe(true);
+  expect([...r.defeated]).toEqual(
+    result.events.filter((e) => e.kind === "defeat").map((e) => e.target),
+  );
+  const invalid = structuredClone(raw);
+  invalid.events.find((e) => e.kind === "move").from = { x: 12, y: 6 };
+  expect(() => readBattleResult(invalid)).toThrow(/перемещение/);
+});

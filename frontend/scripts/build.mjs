@@ -18,6 +18,20 @@ execFileSync(process.execPath, [tsc, "-p", "tsconfig.json"], {
   stdio: "inherit",
 });
 await cp(path.join(root, "public"), dist, { recursive: true });
+// The battle screen shares one versioned atlas with the formation editor. Only runtime files ship.
+const battleArt = path.join(root, "../art/battle/v1");
+await mkdir(path.join(dist, "art/battle/v1"), { recursive: true });
+for (const filename of [
+  "manifest.json",
+  "heroes.webp",
+  "portraits.webp",
+  "fx.webp",
+  "arena.webp",
+])
+  await cp(
+    path.join(battleArt, filename),
+    path.join(dist, "art/battle/v1", filename),
+  );
 
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 let total = 0;

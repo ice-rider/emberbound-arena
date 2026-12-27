@@ -1,7 +1,7 @@
 import { Replay, type BattleResult } from "../../engine/battle/replay.js";
 import { readBattleResult } from "../../engine/battle/read-result.js";
 import { loadArt } from "./assets.js";
-import { paintBattle, place } from "./paint.js";
+import { paintBattle, fighterPlace } from "./paint.js";
 
 export interface StageOptions {
   fixture?: boolean;
@@ -91,7 +91,11 @@ export async function mountBattlefield(
         " · энергия " +
         unit.energy +
         "/" +
-        unit.maxEnergy
+        unit.maxEnergy +
+        (replay.effects.get(unit.fighterId)?.shield
+          ? " · щит " + replay.effects.get(unit.fighterId)!.shield
+          : "") +
+        (replay.effects.get(unit.fighterId)?.control ? " · контроль" : "")
       : "";
     if (lastCursor !== replay.cursor) {
       const active = [...replay.units.values()].filter(
@@ -163,7 +167,7 @@ export async function mountBattlefield(
       x = e.clientX - rect.left,
       y = e.clientY - rect.top;
     const match = [...replay.units.values()]
-      .map((f) => ({ f, p: place(f, w, h) }))
+      .map((f) => ({ f, p: fighterPlace(f, w, h, replay) }))
       .filter(
         ({ p }) =>
           Math.abs(p.x - x) < p.size * 0.4 && y > p.y - p.size && y <= p.y + 4,

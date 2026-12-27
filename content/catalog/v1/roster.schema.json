@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Emberbound first-control roster",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "catalogVersion",
+    "tickMs",
+    "heroes",
+    "encounters"
+  ],
+  "properties": {
+    "catalogVersion": {
+      "const": "roster.v1"
+    },
+    "tickMs": {
+      "const": 50
+    },
+    "heroes": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/hero"
+      }
+    },
+    "encounters": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/encounter"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hp",
+        "attack",
+        "defense",
+        "resistance",
+        "intervalTicks",
+        "rangeBands"
+      ],
+      "properties": {
+        "hp": {
+          "type": "integer",
+          "minimum": 700,
+          "maximum": 1600
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 125
+        },
+        "defense": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 105
+        },
+        "resistance": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 105
+        },
+        "intervalTicks": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 42
+        },
+        "rangeBands": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "display",
+        "effect",
+        "target",
+        "design",
+        "windupTicks",
+        "recoveryTicks",
+        "motionCue"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect": {
+          "enum": [
+            "guard",
+            "physical",
+            "arcane",
+            "heal",
+            "energize",
+            "drain"
+          ]
+        },
+        "target": {
+          "enum": [
+            "front-ally",
+            "wounded-ally",
+            "opposite-rear",
+            "enemy-front-row",
+            "own-front-row",
+            "single-ally-rear",
+            "enemy-front",
+            "weak-enemy",
+            "ready-ally"
+          ]
+        },
+        "design": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attackBps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "energyPoints": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "windupTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "recoveryTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "motionCue": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "effect": {
+              "enum": [
+                "guard",
+                "physical",
+                "arcane",
+                "heal"
+              ]
+            }
+          },
+          "required": [
+            "attackBps"
+          ],
+          "not": {
+            "required": [
+              "energyPoints"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "effect": {
+              "enum": [
+                "energize",
+                "drain"
+              ]
+            }
+          },
+          "required": [
+            "energyPoints"
+          ],
+          "not": {
+            "required": [
+              "attackBps"
+            ]
+          }
+        }
+      ]
+    },
+    "hero": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heroId",
+        "name",
+        "title",
+        "school",
+        "role",
+        "silhouette",
+        "baseStats",
+        "signature",
+        "partner",
+        "counter",
+        "basicStyle"
+      ],
+      "properties": {
+        "heroId": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "school": {
+          "enum": [
+            "kiln",
+            "tide",
+            "fold"
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/id"
+        },
+        "silhouette": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseStats": {
+          "$ref": "#/$defs/stats"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        },
+        "partner": {
+          "$ref": "#/$defs/id"
+        },
+        "counter": {
+          "$ref": "#/$defs/id"
+        },
+        "basicStyle": {
+          "enum": [
+            "contact",
+            "projected"
+          ]
+        }
+      }
+    },
+    "formation": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "heroId"
+        ],
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "heroId": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "encounter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encounterId",
+        "name",
+        "defenders",
+        "baseline",
+        "counterFormation",
+        "threat",
+        "response",
+        "observe"
+      ],
+      "properties": {
+        "encounterId": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defenders": {
+          "$ref": "#/$defs/formation"
+        },
+        "baseline": {
+          "$ref": "#/$defs/formation"
+        },
+        "counterFormation": {
+          "$ref": "#/$defs/formation"
+        },
+        "threat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "response": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observe": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
