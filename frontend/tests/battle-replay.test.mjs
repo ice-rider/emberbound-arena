@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { Replay } from "../src/engine/battle/replay.ts";
+
+const battle = JSON.parse(
+  readFileSync(
+    new URL("../../contracts/battle/v1/examples/result.json", import.meta.url),
+    "utf8",
+  ),
+);
+const values = (r) =>
+  [...r.units.values()].map(({ fighterId, hp, energy }) => ({
+    fighterId,
+    hp,
+    energy,
+  }));
+describe("public battle projection", () => {
+  it("uses the immutable roster and only applies damage, healing and energy at their authoritative ticks", () => {
+    const r = new Replay(battle);
+    expect(r.units.size).toBe(10);
+    r.seek(999);
+    expect(r.units.get("d1").hp).toBe(100);
+    r.seek(1000);
+    expect(r.units.get("d1").hp).toBe(82);
+    expect(r.units.get("a1").energy).toBe(1000);
+    r.seek(1700);
+    expect(r.units.get("d1").hp).toBe(89);
+    expect(r.outcome).toBeUndefined();
+    r.seek(r.duration);
+    expect(r.outcome).toBe("draw");
+    expect(r.units.get("a1").energy).toBe(0);
+    r.seek(0);
+    expect(r.units.get("d1").hp).toBe(100);
+    expect(r.cursor).toBe(0);
+    expect(battle.initialFighters.find((f) => f.fighterId === "d1").hp).toBe(
+      100,
+    );
+  });
+  it("projects exactly the same state when paused, doubled, skipped or restarted", () => {
+    const slow = new Replay(battle),
+      fast = new Replay(battle);
+    for (let t = 0; t < slow.duration + 16; t += 16) {
+      slow.seek(t);
+      if (t % 32 === 0) fast.seek(Math.min(fast.duration, t * 2));
+    }
+    fast.seek(fast.duration);
+    expect(values(slow)).toEqual(values(fast));
+    expect(slow.outcome).toBe(fast.outcome);
+    const paused = values(fast);
+    fast.seek(fast.time);
+    expect(values(fast)).toEqual(paused);
+    fast.reset();
+    fast.seek(fast.duration);
+    expect(values(fast)).toEqual(paused);
+  });
+  it("rejects unknown versions rather than presenting imaginary results", () => {
+    expect(
+      () => new Replay({ ...battle, contractVersion: "battle.future" }),
+    ).toThrow(/Версия/);
+  });
+});

@@ -1,0 +1,200 @@
+import {
+  Replay,
+  type Fighter,
+  type BattleEvent,
+} from "../../engine/battle/replay.js";
+import type { Art } from "./assets.js";
+
+interface Place {
+  x: number;
+  y: number;
+  size: number;
+}
+const layout = [
+  [0.35, 0.5],
+  [0.37, 0.7],
+  [0.14, 0.4],
+  [0.17, 0.6],
+  [0.13, 0.8],
+] as const;
+function place(f: Fighter, w: number, h: number): Place {
+  const [col, row] = layout[f.slot - 1]!;
+  // A walkable stage, rather than ten fixed cards. Limit the lateral gap on widescreen.
+  const floorWidth = Math.min(w, h * 1.03);
+  const x =
+    w / 2 + ((f.side === "attacker" ? col : 1 - col) - 0.5) * floorWidth;
+  return {
+    x,
+    y: row * h,
+    size: Math.min(floorWidth * 0.218, h * 0.165) * (0.84 + row * 0.28),
+  };
+}
+function motion(events: BattleEvent[], id: string, r: Replay) {
+  let hit = Infinity,
+    cast = Infinity,
+    ko = Infinity;
+  for (const e of events) {
+    const age = r.time - e.tick * r.result.tickMs;
+    if (e.kind === "cast" && e.actor === id) cast = age;
+    else if (e.kind === "damage" && e.target === id) hit = age;
+    else if (e.kind === "defeat" && e.target === id) ko = age;
+  }
+  return { hit, cast, ko };
+}
+function wash(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  color: string,
+) {
+  const gradient = c.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, "transparent");
+  c.fillStyle = gradient;
+  c.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+}
+function meters(
+  c: CanvasRenderingContext2D,
+  f: Fighter,
+  x: number,
+  y: number,
+  s: number,
+) {
+  const width = Math.max(22, s * 0.48),
+    height = Math.max(3, s * 0.042);
+  c.save();
+  c.translate(Math.round(x - width / 2), Math.round(y));
+  c.fillStyle = "#151922";
+  c.fillRect(-1, -1, width + 2, height + 5);
+  c.fillStyle = f.side === "attacker" ? "#87e2bc" : "#fc8d7f";
+  c.fillRect(0, 0, width * (f.hp / f.maxHp), height);
+  c.fillStyle = "#e7b864";
+  c.fillRect(0, height + 1, width * (f.energy / f.maxEnergy), 2);
+  c.restore();
+}
+export function paintBattle(
+  c: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  r: Replay,
+  a: Art,
+) {
+  const m = a.manifest;
+  const scale = Math.max(w / a.arena.width, h / a.arena.height);
+  c.drawImage(
+    a.arena,
+    (w - a.arena.width * scale) / 2,
+    (h - a.arena.height * scale) * 0.52,
+    a.arena.width * scale,
+    a.arena.height * scale,
+  );
+  const fall = c.createLinearGradient(0, 0, 0, h);
+  fall.addColorStop(0, "#101a2855");
+  fall.addColorStop(0.3, "transparent");
+  fall.addColorStop(0.84, "transparent");
+  fall.addColorStop(1, "#081115df");
+  c.fillStyle = fall;
+  c.fillRect(0, 0, w, h);
+  const recent = r.recent(850);
+  const figures = [...r.units.values()]
+    .map((f) => ({ f, p: place(f, w, h) }))
+    .sort((a, b) => a.p.y - b.p.y);
+  for (const { f, p } of figures) {
+    c.save();
+    c.fillStyle = "#08111779";
+    c.beginPath();
+    c.ellipse(p.x, p.y + 1, p.size * 0.26, p.size * 0.069, 0, 0, 2 * Math.PI);
+    c.fill();
+    c.restore();
+    const sprite = m.heroes[f.heroId];
+    if (!sprite) throw Error("Нет графики героя: " + f.heroId);
+    const dir = f.side === "attacker" ? 1 : -1;
+    const { cast, hit, ko } = motion(recent, f.fighterId, r),
+      dead = r.defeated.has(f.fighterId);
+    const phase = r.time * 0.0033 + f.slot * 1.9 + (dir > 0 ? 0 : 1.3);
+    const pose = dead
+      ? "ko"
+      : hit < 140
+        ? "hit"
+        : cast < 100
+          ? "windup"
+          : cast < 275
+            ? "attack"
+            : cast < 480
+              ? "recover"
+              : Math.sin(phase) > 0
+                ? "breathe"
+                : "idle";
+    const lunge = dead
+      ? 0
+      : cast < 450
+        ? Math.sin(Math.PI * Math.min(1, cast / 450)) ** 2 * p.size * 0.29
+        : 0;
+    const recoil =
+      hit < 160 ? Math.sin((hit / 160) * Math.PI) * p.size * 0.06 : 0;
+    const lift = dead ? 0 : Math.sin(phase) * p.size * 0.009;
+    c.save();
+    c.translate(p.x + dir * (lunge - recoil), p.y + lift);
+    c.scale(dir, 1);
+    c.globalAlpha = dead ? Math.max(0.43, 1 - ko / 510) : 1;
+    const unit = p.size / 96;
+    c.drawImage(
+      a.heroes,
+      m.poses[pose] * 96,
+      sprite.row * 96,
+      96,
+      96,
+      -sprite.pivot[0] * unit,
+      -sprite.pivot[1] * unit,
+      p.size,
+      p.size,
+    );
+    c.restore();
+    if (!dead) meters(c, f, p.x, p.y - p.size * 0.91, p.size);
+  }
+  // FX originate only in protocol events. No correlated event creates imaginary damage/control.
+  for (const e of recent) {
+    if (e.kind !== "damage" && e.kind !== "heal" && e.kind !== "cast") continue;
+    const age = r.time - e.tick * r.result.tickMs,
+      duration = e.kind === "cast" ? 340 : 610;
+    if (age >= duration) continue;
+    const target = r.units.get(e.kind === "cast" ? e.actor : e.target)!;
+    const p = place(target, w, h),
+      t = age / duration,
+      y = p.y - p.size * 0.42;
+    const fxName =
+      e.kind === "damage" ? "impact" : e.kind === "heal" ? "heal" : "magic";
+    const sprite = m.effects[fxName];
+    c.save();
+    if (sprite) {
+      const fxSize = p.size * (0.45 + 0.32 * t);
+      c.globalAlpha = 1 - t;
+      c.drawImage(
+        a.fx,
+        Math.floor(t * sprite.frames) * 64,
+        sprite.row * 64,
+        64,
+        64,
+        p.x - fxSize / 2,
+        y - fxSize / 2,
+        fxSize,
+        fxSize,
+      );
+    }
+    if (e.kind !== "cast") {
+      const heal = e.kind === "heal",
+        txt = (heal ? "+" : "−") + e.amount;
+      c.globalAlpha = Math.min(1, (1 - t) * 3);
+      c.textAlign = "center";
+      c.font = "bold " + Math.max(14, p.size * 0.2) + "px Georgia, serif";
+      c.lineWidth = 3;
+      c.strokeStyle = "#172426";
+      const ty = y - p.size * (0.36 + t * 0.35);
+      c.strokeText(txt, p.x, ty);
+      c.fillStyle = heal ? "#b6f5c2" : "#fff0c3";
+      c.fillText(txt, p.x, ty);
+    } else if (t < 0.5) wash(c, p.x, y, p.size * 0.32, "#fbdc9844");
+    c.restore();
+  }
+}
