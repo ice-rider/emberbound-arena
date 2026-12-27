@@ -78,3 +78,30 @@ it("checks canonical negative fixtures and does not render malformed or private 
   malformed.events[1].amount = 999;
   expect(() => readBattleResult(malformed)).toThrow();
 });
+
+it("POSTs only formation intent and does not replace a failed live battle with a winning fixture", async () => {
+  const { simulateBattle } = await import("../src/shared/api/battle.ts");
+  const { vi } = await import("vitest");
+  const intent = {
+    encounterId: "ford",
+    formation: [{ slot: 1, heroId: "orra", hp: 99999 }],
+  };
+  const transport = vi.fn().mockResolvedValue(
+    new Response(JSON.stringify({ error: { code: "simulation_busy" } }), {
+      status: 503,
+    }),
+  );
+  vi.stubGlobal("fetch", transport);
+  try {
+    await expect(simulateBattle(intent)).rejects.toThrow(/занят/);
+    const [url, options] = transport.mock.calls[0];
+    expect(url).toBe("/api/v1/battles/simulate");
+    expect(JSON.parse(options.body)).toEqual({
+      encounterId: "ford",
+      formation: [{ slot: 1, heroId: "orra" }],
+    });
+    expect(transport).toHaveBeenCalledOnce();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

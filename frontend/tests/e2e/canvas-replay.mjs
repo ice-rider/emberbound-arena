@@ -60,6 +60,8 @@ try {
     recorded.five = await snap();
     assert.match(recorded.five.clock, /0:05/);
     await capture("t5");
+    await page.clock.runFor(175);
+    await capture("action");
     const after = await inspect(0);
     assert.notEqual(after, unitBefore);
     assert.match(after, /энергия [1-9]/);

@@ -26,7 +26,7 @@ export function place(f: Fighter, w: number, h: number): Place {
   return {
     x,
     y: row * h,
-    size: Math.min(floorWidth * 0.218, h * 0.165) * (0.84 + row * 0.28),
+    size: Math.min(floorWidth * 0.246, h * 0.18) * (0.84 + row * 0.28),
   };
 }
 function motion(events: BattleEvent[], id: string, r: Replay) {
@@ -76,6 +76,65 @@ function meters(
   c.fillRect(0, height + 1, width * (f.energy / f.maxEnergy), 2);
   c.restore();
 }
+const scenery = new WeakMap<
+  HTMLImageElement,
+  { w: number; h: number; surface: HTMLCanvasElement }
+>();
+/** Keep the roofline and the fighting floor visible in both orientations. Decorative wings
+ * extend the portrait illustration on desktop, without cropping away its entire skyline. */
+function sceneryLayer(image: HTMLImageElement, width: number, height: number) {
+  const w = Math.ceil(width),
+    h = Math.ceil(height),
+    prior = scenery.get(image);
+  if (prior?.w === w && prior.h === h) return prior.surface;
+  const surface = document.createElement("canvas");
+  surface.width = w;
+  surface.height = h;
+  const c = surface.getContext("2d")!;
+  // At desktop widths prefer a middle crop around the horizon to mirrored margins.
+  // Limit cropping so the aqueduct skyline and the ground both remain in frame.
+  const sourceAspect = image.width / image.height,
+    ratio = w / h;
+  if (ratio > sourceAspect) {
+    const srcH = Math.min(
+      image.height,
+      Math.max(image.width / ratio, image.height * 0.53),
+    );
+    const top = (image.height - srcH) * 0.355;
+    c.drawImage(image, 0, top, image.width, srcH, 0, 0, w, h);
+  } else {
+    const srcW = image.height * ratio;
+    c.drawImage(
+      image,
+      (image.width - srcW) / 2,
+      0,
+      srcW,
+      image.height,
+      0,
+      0,
+      w,
+      h,
+    );
+  }
+  if (ratio > 1) {
+    const sides = c.createLinearGradient(0, 0, w, 0);
+    sides.addColorStop(0, "#101a23a6");
+    sides.addColorStop(0.26, "transparent");
+    sides.addColorStop(0.74, "transparent");
+    sides.addColorStop(1, "#101a23a6");
+    c.fillStyle = sides;
+    c.fillRect(0, 0, w, h);
+  }
+  const shade = c.createLinearGradient(0, 0, 0, h);
+  shade.addColorStop(0, "#101a28ac");
+  shade.addColorStop(0.24, "transparent");
+  shade.addColorStop(0.83, "transparent");
+  shade.addColorStop(1, "#081115e8");
+  c.fillStyle = shade;
+  c.fillRect(0, 0, w, h);
+  scenery.set(image, { w, h, surface });
+  return surface;
+}
 export function paintBattle(
   c: CanvasRenderingContext2D,
   w: number,
@@ -85,21 +144,7 @@ export function paintBattle(
   selected?: string,
 ) {
   const m = a.manifest;
-  const scale = Math.max(w / a.arena.width, h / a.arena.height);
-  c.drawImage(
-    a.arena,
-    (w - a.arena.width * scale) / 2,
-    (h - a.arena.height * scale) * 0.52,
-    a.arena.width * scale,
-    a.arena.height * scale,
-  );
-  const fall = c.createLinearGradient(0, 0, 0, h);
-  fall.addColorStop(0, "#101a2855");
-  fall.addColorStop(0.3, "transparent");
-  fall.addColorStop(0.84, "transparent");
-  fall.addColorStop(1, "#081115df");
-  c.fillStyle = fall;
-  c.fillRect(0, 0, w, h);
+  c.drawImage(sceneryLayer(a.arena, w, h), 0, 0, w, h);
   const recent = r.recent(850);
   const figures = [...r.units.values()]
     .map((f) => ({ f, p: place(f, w, h) }))

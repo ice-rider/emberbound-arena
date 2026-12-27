@@ -25,6 +25,17 @@ export async function mountBattlefield(
 ): Promise<Battlefield> {
   const result = readBattleResult(raw);
   const replay = new Replay(result);
+  const css = new URL("../../battlefield.css", import.meta.url).href;
+  if (
+    ![
+      ...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'),
+    ].some((l) => l.href === css)
+  ) {
+    const sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.href = css;
+    document.head.append(sheet);
+  }
   const art = await loadArt(assetFolder);
   options.signal?.throwIfAborted();
   for (const f of replay.units.values())
