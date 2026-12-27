@@ -134,6 +134,31 @@ func TestRevocationBeforeGrant(t *testing.T) {
 		t.Fatal("revocation created value")
 	}
 }
+func TestRevocationOfMissingSKUIsTerminal(t *testing.T) {
+	f := setup()
+	c := f.s.Catalog.(catalog)
+	delete(c, "ticket-pack")
+	f.state(Revoked)
+	f.check(t, "u1", Revoked, nil)
+	want := Order{Key: f.key, Account: "u1", SKU: "ticket-pack", State: Revoked}
+	if f.db.orders[f.key] != want {
+		t.Fatalf("expected immutable revocation tombstone: %+v", f.db.orders[f.key])
+	}
+	// A delayed verified response cannot grant a purchase after catalog addition.
+	c["ticket-pack"] = Benefit{"ticket", 3}
+	f.state(Verified)
+	f.check(t, "u1", Revoked, nil)
+	if f.db.orders[f.key] != want || len(f.db.ledger) != 0 {
+		t.Fatal("stale verified response resurrected an already revoked purchase")
+	}
+	r := f.provider.receipts[f.key]
+	r.Account = "u2"
+	f.provider.receipts[f.key] = r
+	f.check(t, "u2", "", Collision)
+	if f.db.orders[f.key] != want || len(f.db.ledger) != 0 {
+		t.Fatal("tombstone ownership changed")
+	}
+}
 func TestUntrustedClaims(t *testing.T) {
 	for _, tc := range []struct {
 		name string
