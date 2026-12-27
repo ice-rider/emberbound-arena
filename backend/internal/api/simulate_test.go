@@ -32,6 +32,7 @@ func TestRejectsUntrustedFieldsAndOversizedBody(t *testing.T) {
 		{"stats", strings.Replace(b, "[]", `[{"slot":1,"heroId":"orra","hp":999}]`, 1), 400},
 		{"duplicate", strings.Replace(b, "}", `,"formation":[]}`, 1), 400},
 		{"trailing", b + b, 400}, {"case", strings.Replace(b, "formation", "Formation", 1), 400},
+		{"null typed slot", strings.Replace(b, "[]", `[{"slot":null,"heroId":"orra"}]`, 1), 400},
 		{"too large", strings.Repeat(" ", 4097), 413},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -58,5 +59,37 @@ func TestErrorsAreStableAndNonCacheable(t *testing.T) {
 	}
 	if w.Code != 422 || body.Error.Code != "unknown_hero" || w.Header().Get("Cache-Control") != "no-store" {
 		t.Fatal(w.Result().Status, body)
+	}
+}
+
+type holdingStarter struct{ entered, release chan struct{} }
+
+func (s holdingStarter) Start(ctx context.Context, _ trial.Selection) (string, error) {
+	close(s.entered)
+	select {
+	case <-s.release:
+		return "test", nil
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
+}
+func TestCapacityRejectsExcessSimulationWithoutStartingIt(t *testing.T) {
+	start := holdingStarter{make(chan struct{}), make(chan struct{})}
+	h := Simulation[string](start, 1)
+	attempt := func() *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodPost, Path, strings.NewReader(`{"encounterId":"sluice-echo","formation":[]}`))
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	finished := make(chan *httptest.ResponseRecorder, 1)
+	go func() { finished <- attempt() }()
+	<-start.entered
+	denied := attempt()
+	close(start.release)
+	ok := <-finished
+	if ok.Code != 200 || denied.Code != 503 || denied.Header().Get("Retry-After") != "1" || !strings.Contains(denied.Body.String(), "simulation_busy") {
+		t.Fatalf("first %d; concurrent %d %s", ok.Code, denied.Code, denied.Body.String())
 	}
 }

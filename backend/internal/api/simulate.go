@@ -52,7 +52,7 @@ func Simulation[R any](svc Starter[R], maxConcurrent int) http.Handler {
 			}
 			return
 		}
-		req, err := decodeSelection(buf)
+		req, err := DecodeSelection(buf)
 		if err != nil {
 			fail(w, 400, "invalid_request")
 			return
@@ -103,10 +103,13 @@ func fail(w http.ResponseWriter, status int, code string) {
 
 var errJSON = errors.New("invalid request JSON")
 
-// Token parsing rejects duplicate and case-insensitive keys, which ordinary
+// DecodeSelection accepts only the bounded guest intent. Token parsing rejects duplicate and case-insensitive keys, which ordinary
 // Go struct decoding silently accepts. No arbitrary nested client objects.
-func decodeSelection(buf []byte) (trial.Selection, error) {
+func DecodeSelection(buf []byte) (trial.Selection, error) {
 	var q trial.Selection
+	if len(buf) > maxRequestBytes {
+		return q, errJSON
+	}
 	d := json.NewDecoder(bytes.NewReader(buf))
 	err := object(d, map[string]func() error{
 		"encounterId": scalar(d, &q.EncounterID),

@@ -20,3 +20,26 @@ curl -fsS http://localhost:8080/api/v1/battles/simulate \
 | 500 | simulation_failed | Internal simulation failure; do not fabricate an outcome |
 
 Responses are not cacheable. Errors use `{"error":{"code":"…"}}`. Guest trials are bounded, non-persistent calls, not an online PvP or a production economy service.
+
+## Local reproducibility
+
+Run from the repository root. Start the server using the checked-in canonical roster:
+
+```sh
+cd backend
+BATTLE_CATALOG_PATH=../content/catalog/v1/roster.json HTTP_ADDR=127.0.0.1:8080 go run ./cmd/api
+```
+
+With a built frontend, also set `FRONTEND_DIST=../frontend/dist` to serve game assets and API from one origin. The existing storage readiness route still depends on the configured database. The trial itself does not mutate a database.
+
+For a reproducible local developer replay (not a public request option):
+
+```sh
+cd backend
+go run ./cmd/battle-trial \
+  -request ../contracts/api/v1/examples/simulate-request.json \
+  -battle-id b-000102030405060708090a0b0c0d0e0f \
+  -seed 1011121314151617 > replay.json
+```
+
+Without either local reproducibility flag, CLI uses fresh cryptographic randomness. Both flags must be provided together if reproducing. The server always generates both values internally. Guest snapshots are resolved from the immutable roster per call; they are not yet persisted. The response is the complete public battle.v2 replay; store that replay if you need to watch it later.
