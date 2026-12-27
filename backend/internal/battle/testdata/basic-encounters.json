@@ -3,60 +3,60 @@
     "Match": "sluice-echo",
     "Variant": "baseline",
     "Outcome": "defender",
-    "End": 1104,
-    "Moves": 42,
-    "Casts": 212,
-    "Impacts": 208,
-    "Defeats": 9
+    "End": 793,
+    "Moves": 41,
+    "Casts": 183,
+    "Impacts": 176,
+    "Defeats": 8
   },
   {
     "Match": "sluice-echo",
     "Variant": "counter",
     "Outcome": "defender",
-    "End": 700,
-    "Moves": 43,
-    "Casts": 174,
-    "Impacts": 171,
+    "End": 680,
+    "Moves": 40,
+    "Casts": 172,
+    "Impacts": 166,
     "Defeats": 7
   },
   {
     "Match": "kite-crossing",
     "Variant": "baseline",
     "Outcome": "defender",
-    "End": 757,
-    "Moves": 35,
-    "Casts": 194,
-    "Impacts": 190,
-    "Defeats": 7
-  },
-  {
-    "Match": "kite-crossing",
-    "Variant": "counter",
-    "Outcome": "defender",
-    "End": 713,
-    "Moves": 32,
-    "Casts": 189,
-    "Impacts": 184,
-    "Defeats": 7
-  },
-  {
-    "Match": "amber-weir",
-    "Variant": "baseline",
-    "Outcome": "attacker",
-    "End": 581,
-    "Moves": 30,
-    "Casts": 151,
-    "Impacts": 146,
-    "Defeats": 7
-  },
-  {
-    "Match": "amber-weir",
-    "Variant": "counter",
-    "Outcome": "attacker",
-    "End": 603,
-    "Moves": 30,
-    "Casts": 149,
-    "Impacts": 146,
+    "End": 775,
+    "Moves": 33,
+    "Casts": 195,
+    "Impacts": 194,
     "Defeats": 8
+  },
+  {
+    "Match": "kite-crossing",
+    "Variant": "counter",
+    "Outcome": "defender",
+    "End": 756,
+    "Moves": 33,
+    "Casts": 198,
+    "Impacts": 194,
+    "Defeats": 8
+  },
+  {
+    "Match": "amber-weir",
+    "Variant": "baseline",
+    "Outcome": "attacker",
+    "End": 555,
+    "Moves": 29,
+    "Casts": 147,
+    "Impacts": 144,
+    "Defeats": 7
+  },
+  {
+    "Match": "amber-weir",
+    "Variant": "counter",
+    "Outcome": "attacker",
+    "End": 555,
+    "Moves": 29,
+    "Casts": 147,
+    "Impacts": 142,
+    "Defeats": 7
   }
 ]

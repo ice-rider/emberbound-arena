@@ -157,19 +157,90 @@ func (w *combatWorld) Step(t Turn, _ *Random) []CombatEvent {
 	return nil
 }
 
+// A tactical lane is determined by the immutable formation slot, not the
+// moving unit's instantaneous cell. Center sees either front edge.
+func formationLane(slot uint8) uint8 {
+	switch slot {
+	case 1, 3:
+		return 1
+	case 2, 5:
+		return 2
+	default:
+		return 0
+	}
+}
+
+func directlyOpposite(a, b uint8) bool {
+	return formationLane(a) == 0 || formationLane(a) == formationLane(b)
+}
+
+func (w *combatWorld) edgeIntact(u *combatant) bool {
+	for i := range w.units {
+		v := &w.units[i]
+		if v.Side != u.Side && v.hp > 0 && v.Slot <= 2 && directlyOpposite(u.Slot, v.Slot) {
+			return true
+		}
+	}
+	return false
+}
+
+// Sector rank zero is not a priority target. Band 3 can advance to its
+// corresponding rear lane only after its own edge falls. The center must
+// wait until both edges are gone, and then sees its center rear first.
+func sector(u, v *combatant, edgeIntact bool) int {
+	own := directlyOpposite(u.Slot, v.Slot)
+	if v.Slot <= 2 {
+		if own {
+			return 1
+		}
+		if u.Stats.RangeBands >= 2 {
+			return 2
+		}
+		return 0
+	}
+	if u.Stats.RangeBands == 3 && !edgeIntact && formationLane(u.Slot) == formationLane(v.Slot) {
+		return 1
+	}
+	return 0
+}
+
 func (w *combatWorld) choose(u *combatant) *combatant {
-	var best *combatant
+	intact := w.edgeIntact(u)
+	var best, fallback *combatant
+	bestRank := 0
 	for i := range w.units {
 		v := &w.units[i]
 		if v.Side == u.Side || v.hp == 0 {
 			continue
 		}
-		if best == nil || prefer(u, v, best) {
+		if distance(u.pos, v.pos) > reach(u.Stats.RangeBands) {
+			if _, ok := w.nextStep(u, v); !ok {
+				continue
+			}
+		}
+		if fallback == nil || nearer(u, v, fallback) {
+			fallback = v
+		}
+		rank := sector(u, v, intact)
+		if rank != 0 && (best == nil || rank < bestRank || (rank == bestRank && prefer(u, v, best))) {
 			best = v
+			bestRank = rank
 		}
 	}
-	return best
+	if best != nil {
+		return best
+	}
+	return fallback
 }
+
+func nearer(u, a, b *combatant) bool {
+	ad, bd := distance(u.pos, a.pos), distance(u.pos, b.pos)
+	if ad != bd {
+		return ad < bd
+	}
+	return a.ID < b.ID
+}
+
 func prefer(u, a, b *combatant) bool {
 	if u.Role == "finisher" {
 		left, right := int64(a.hp)*int64(b.Stats.HP), int64(b.hp)*int64(a.Stats.HP)
@@ -177,19 +248,7 @@ func prefer(u, a, b *combatant) bool {
 			return left < right
 		}
 	}
-	if (a.Slot <= 2) != (b.Slot <= 2) {
-		rear := u.Role == "raider" || u.Role == "disruptor"
-		return (a.Slot > 2) == rear
-	}
-	ar, br := absolute(origin(u.Fighter).Y-origin(a.Fighter).Y), absolute(origin(u.Fighter).Y-origin(b.Fighter).Y)
-	if ar != br {
-		return ar < br
-	}
-	ad, bd := distance(u.pos, a.pos), distance(u.pos, b.pos)
-	if ad != bd {
-		return ad < bd
-	}
-	return a.ID < b.ID
+	return nearer(u, a, b)
 }
 
 func (w *combatWorld) survivors() [2]int {

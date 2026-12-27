@@ -73,6 +73,17 @@ func TestDamageMatchesDesignVectors(t *testing.T) {
 
 // A deliberately isolated one-versus-one uses exactly the production phase order
 // and Step implementation; the real public Simulate input still requires 5x5.
+func TestDamageMonotoneBounded(t *testing.T) {
+	for attack := 1; attack <= 1000; attack++ {
+		for defense := 1; defense <= 1000; defense++ {
+			base := hitAmount(attack, 10000, defense)
+			if base < 1 || base > attack || hitAmount(attack+1, 10000, defense) < base || hitAmount(attack, 10000, defense+1) > base {
+				t.Fatalf("damage monotonicity failed attack=%d defense=%d", attack, defense)
+			}
+		}
+	}
+}
+
 func TestDuelSimultaneousKO(t *testing.T) {
 	w := combatWorld{units: make([]combatant, 2), byID: map[string]*combatant{}}
 	for i, id := range []string{"a", "b"} {
@@ -97,36 +108,51 @@ func TestDuelSimultaneousKO(t *testing.T) {
 	}
 }
 
-func TestTargetSelectionAndBlockedMovement(t *testing.T) {
+func TestTacticalBandsAndReachableFallback(t *testing.T) {
 	c := catalog(t)
 	e := c.Encounters[0]
-	units := members(t, c, e.Baseline, e.Defenders)
 	w := combatWorld{}
-	for _, l := range units {
+	for _, l := range members(t, c, e.Baseline, e.Defenders) {
 		w.units = append(w.units, combatant{Loadout: l, pos: origin(l.Fighter), hp: l.Stats.HP})
 	}
 	u := &w.units[0]
 	u.Role = "raider"
-	if target := w.choose(u); target.Slot <= 2 {
-		t.Fatalf("raider target: %v", target.Slot)
+	u.Stats.RangeBands = 3
+	// An intact own flank protects its rear, even from a raider.
+	if target := w.choose(u); target == nil || target.Slot != 1 {
+		t.Fatalf("intact flank: %v", target)
 	}
-	u.Role = "anchor"
-	for i := range w.units {
-		v := &w.units[i]
-		if v.Side != u.Side && v.Slot <= 2 {
-			v.hp = 0
-		}
+	leftFront := &w.units[5]
+	leftFront.hp = 0
+	if target := w.choose(u); target == nil || target.Slot != 3 {
+		t.Fatalf("broken own flank: %v", target)
 	}
-	if target := w.choose(u); target == nil || target.Slot <= 2 {
-		t.Fatal("empty front failed to reveal rear")
+	// Band 2 cannot enter the exposed rear while either front stands.
+	u.Stats.RangeBands = 2
+	if target := w.choose(u); target == nil || target.Slot != 2 {
+		t.Fatalf("band 2 other front: %v", target)
 	}
+	// A band-1 unit without its own front seeks nearest reachable enemy.
+	u.Stats.RangeBands = 1
+	u.pos = Position{9, 3}
+	w.units[6].pos = Position{12, 6}
+	w.units[7].pos = Position{10, 3}
+	if target := w.choose(u); target == nil || target.Slot != 3 {
+		t.Fatalf("band 1 fallback: %v", target)
+	}
+	// Reachable preferred target takes precedence over a closer fallback;
+	// but a cell that cannot be approached at all is never selected.
 	u.Stats.RangeBands = 1
 	u.pos = Position{0, 0}
-	target := w.choose(u)
-	for i, p := range []Position{{1, 0}, {1, 1}, {0, 1}} {
-		w.units[i+1].pos = p
+	leftFront.hp = 50
+	leftFront.pos = Position{12, 6}
+	w.units[6].pos = Position{1, 1}
+	w.units[7].pos = Position{1, 0}
+	w.units[8].pos = Position{0, 1}
+	if target := w.choose(u); target == nil || target.ID != "d.drost" {
+		t.Fatalf("blocked own front should fall back to adjacent enemy: %v", target)
 	}
-	if _, ok := w.nextStep(u, target); ok {
+	if _, ok := w.nextStep(u, leftFront); ok {
 		t.Fatal("moved through occupied cells")
 	}
 }
@@ -251,21 +277,41 @@ func TestCatalogEncountersGolden(t *testing.T) {
 
 // Both sides keep identical IDs, equipment and stats in both runs. Only allied
 // formation slots change. No outcome fixture is fed into the simulator.
-func TestSameHeroesDifferentFormationCanWin(t *testing.T) {
+func TestSameHeroesDifferentFormationChangesWinner(t *testing.T) {
 	c := catalog(t)
-	e := c.Encounters[0]
+	e := c.Encounters[2]
 	in, _ := setup()
 	matrix := []struct {
 		formation []member
 		outcome   string
 	}{
-		{e.Baseline, "defender"},
-		{[]member{{1, "orra"}, {2, "saeli"}, {3, "iven"}, {4, "vey"}, {5, "kirsa"}}, "attacker"},
+		{e.Baseline, "attacker"},
+		{[]member{{1, "vey"}, {2, "iven"}, {3, "orra"}, {4, "brannoc"}, {5, "saeli"}}, "defender"},
 	}
 	for _, row := range matrix {
 		x, err := Simulate(in, in.Refs, members(t, c, row.formation, e.Defenders))
 		if err != nil || x.Outcome != row.outcome {
 			t.Fatalf("formation %v: outcome %s, error %v", row.formation, x.Outcome, err)
 		}
+	}
+}
+
+// IDs, priorities, equipment and slots remain attached to each fighter. Only
+// team labels are swapped. A mirrored combat outcome should follow the team.
+func TestCombatSideSwap(t *testing.T) {
+	c := catalog(t)
+	e := c.Encounters[2]
+	in, _ := setup()
+	u := members(t, c, e.Baseline, e.Defenders)
+	baseline, err := Simulate(in, in.Refs, u)
+	if err != nil || baseline.Outcome != "attacker" {
+		t.Fatalf("baseline: %s %v", baseline.Outcome, err)
+	}
+	for i := range u {
+		u[i].Side = Defender - u[i].Side
+	}
+	mirror, err := Simulate(in, in.Refs, u)
+	if err != nil || mirror.Outcome != "defender" || mirror.EndTick != baseline.EndTick {
+		t.Fatalf("mirrored: %s %d vs %d: %v", mirror.Outcome, mirror.EndTick, baseline.EndTick, err)
 	}
 }
