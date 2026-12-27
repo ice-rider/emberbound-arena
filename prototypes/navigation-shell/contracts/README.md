@@ -1,0 +1,3 @@
+No server endpoint is called by this prototype. The fixture lives in the view model and never represents a server save, currency award, or battle result. Versioned API contracts belong outside the client; a future adapter can map them into the entity model without importing DTOs into the engine.
+
+Battle integration: the server is authoritative. When battle replay is wired, adapt the public initial presentation (side, slot, health and energy) and ordered server event stream into a renderer-facing projection. Do not fetch private statistics, loadouts or simulation inputs for this view. This shell deliberately does not define or depend on an unstable DTO.

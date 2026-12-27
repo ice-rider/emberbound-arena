@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporting fixture · not the game client</title>
+<h1>Formation fixture</h1>
+<button type="button" aria-pressed="false">Ember scout</button>
+<output aria-live="polite">0 selected</output>
+<script>
+  const hero = document.querySelector('button');
+  const count = document.querySelector('output');
+  hero.addEventListener('click', () => {
+    const selected = hero.getAttribute('aria-pressed') !== 'true';
+    hero.setAttribute('aria-pressed', String(selected));
+    count.textContent = selected ? '1 selected' : '0 selected';
+  });
+</script></html>
