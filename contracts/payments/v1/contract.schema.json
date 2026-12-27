@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:emberbound:payments:v1",
+  "title": "Purchase reconciliation v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/reconcileRequest"
+    },
+    {
+      "$ref": "#/$defs/reconcileResult"
+    },
+    {
+      "$ref": "#/$defs/failure"
+    }
+  ],
+  "$defs": {
+    "reconcileRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purchaseId"
+      ],
+      "properties": {
+        "purchaseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f])(?!\\s)(?![\\s\\S]*\\s(?![\\s\\S]))[\\s\\S]+(?![\\s\\S])"
+        }
+      }
+    },
+    "reconcileResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "pending",
+            "verified",
+            "granted",
+            "revoked"
+          ]
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "enum": [
+            "invalid_request",
+            "unverified",
+            "purchase_conflict",
+            "unknown_sku",
+            "provider_unavailable",
+            "storage_unavailable"
+          ]
+        }
+      }
+    }
+  }
+}
