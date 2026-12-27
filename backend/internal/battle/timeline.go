@@ -112,11 +112,15 @@ func turnOrder(fighters []Fighter) ([]Fighter, error) {
 // Run executes one fresh world against a resolved private snapshot. The single
 // stream and total visitation order are part of RulesVersion, not runtime options.
 func Run[E any](in Request, s Snapshot, w World[E]) (Timeline[E], error) {
+	return runVersion(RulesVersion, in, s, w)
+}
+
+func runVersion[E any](version string, in Request, s Snapshot, w World[E]) (Timeline[E], error) {
 	var empty Timeline[E]
 	if w == nil {
 		return empty, errors.New("battle: missing world")
 	}
-	if in.Refs.Rules != RulesVersion || in.Refs != s.Refs || !validID.MatchString(s.Refs.Catalog) || !validID.MatchString(s.Refs.Snapshot) {
+	if in.Refs.Rules != version || in.Refs != s.Refs || !validID.MatchString(s.Refs.Catalog) || !validID.MatchString(s.Refs.Snapshot) {
 		return empty, errors.New("battle: unresolved or unsupported immutable inputs")
 	}
 	rng, err := parseSeed(in.Seed)
