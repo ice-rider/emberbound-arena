@@ -1,57 +1,53 @@
-/** ART-07's atlas order is independent of sorting, role filters and squad slots. */
-const rows = [
-  "orra",
-  "iven",
-  "vey",
-  "tovrin",
-  "saeli",
-  "brannoc",
-  "neme",
-  "kirsa",
-  "elun",
-  "drost",
-];
-async function sheet(
-  file: string,
-  cell: number,
-  orientation: "across" | "down",
-) {
-  const url = "./art/battle/v1/" + file,
+interface Manifest {
+  version: number;
+  heroCell: number;
+  portraitCell: number;
+  poses: { idle: number; breathe: number };
+  heroes: Record<string, { row: number }>;
+}
+const dir = "./art/battle/v1/";
+async function sheet(file: string, cell: number, m: Manifest, isHero: boolean) {
+  const url = dir + file,
     image = new Image();
   image.src = url;
   await image.decode();
   const cols = image.naturalWidth / cell,
-    height = image.naturalHeight / cell;
+    rows = image.naturalHeight / cell;
   if (
     !Number.isInteger(cols) ||
-    !Number.isInteger(height) ||
-    (orientation === "across" ? cols : height) < rows.length
+    !Number.isInteger(rows) ||
+    cols < 1 ||
+    rows < 1
   )
-    throw Error("Слишком маленький атлас: " + file);
-  return (id: string) => {
-    const index = rows.indexOf(id);
-    if (index < 0) throw Error("Нет изображения для " + id);
-    const x = orientation === "across" ? index : 0,
-      y = orientation === "down" ? index : 0;
-    return (
-      "background-image:url(" +
-      url +
-      ");background-size:" +
-      cols * 100 +
-      "% " +
-      height * 100 +
-      "%;background-position:" +
-      (cols > 1 ? (x / (cols - 1)) * 100 : 0) +
-      "% " +
-      (height > 1 ? (y / (height - 1)) * 100 : 0) +
-      "%;"
-    );
+    throw Error("Неверные размеры атласа");
+  const pct = (index: number, total: number) =>
+    total > 1 ? (index / (total - 1)) * 100 : 0;
+  return (hero: string) => {
+    const pos = m.heroes[hero]?.row,
+      x = isHero ? m.poses.idle : pos,
+      y = isHero ? pos : 0;
+    if (
+      x === undefined ||
+      y === undefined ||
+      !Number.isInteger(x) ||
+      !Number.isInteger(y) ||
+      x < 0 ||
+      y < 0 ||
+      x >= cols ||
+      y >= rows
+    )
+      throw Error("Нет изображения для " + hero);
+    return `background-image:url(${url});background-size:${cols * 100}% ${rows * 100}%;background-position:${pct(x, cols)}% ${pct(y, rows)}%;--breath:${pct(m.poses.breathe, cols)}%;`;
   };
 }
 export async function loadFrames() {
+  const response = await fetch(dir + "manifest.json");
+  if (!response.ok) throw Error("Атлас героев недоступен");
+  const m: Manifest = await response.json();
+  if (m.version !== 1) throw Error("Неизвестная версия атласа");
   const [sprite, portrait] = await Promise.all([
-    sheet("heroes.webp", 96, "down"),
-    sheet("portraits.webp", 64, "across"),
+    sheet("heroes.webp", m.heroCell, m, true),
+    sheet("portraits.webp", m.portraitCell, m, false),
   ]);
   return { sprite, portrait };
 }

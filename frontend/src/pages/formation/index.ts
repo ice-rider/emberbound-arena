@@ -181,7 +181,7 @@ export function renderFormation(
       .elementFromPoint(e.clientX, e.clientY)
       ?.closest<HTMLElement>("[data-slot]");
     if (dest && slots.contains(dest))
-      deploy(start.id, Number(dest.dataset.slot));
+      requestAnimationFrame(() => deploy(start.id, Number(dest.dataset.slot)));
   });
   editor.addEventListener("click", (e) => {
     if (suppressClick) {
@@ -225,8 +225,28 @@ export function renderFormation(
     filter = select.value;
     update();
   });
-  host.querySelector("#action")!.addEventListener("click", () => {
+  const action = host.querySelector<HTMLButtonElement>("#action")!;
+  const enterBattle = () => {
     location.hash = "battle";
-  });
+  };
+  action.addEventListener("click", enterBattle);
+  // Mobile Chromium may suppress the compatibility click immediately after dragging.
+  // Leave native click intact for keyboards and assistive technology.
+  action.addEventListener(
+    "touchend",
+    (event) => {
+      const point = event.changedTouches[0];
+      if (
+        !point ||
+        !action.contains(
+          document.elementFromPoint(point.clientX, point.clientY),
+        )
+      )
+        return;
+      event.preventDefault();
+      enterBattle();
+    },
+    { passive: false },
+  );
   update();
 }

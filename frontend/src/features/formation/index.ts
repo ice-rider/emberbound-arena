@@ -1,4 +1,9 @@
-import type { Hero, Roster } from "../../entities/party/index.js";
+import { deployHero } from "../../engine/squad.js";
+import {
+  fetchRoster,
+  type Hero,
+  type Roster,
+} from "../../entities/party/index.js";
 
 /** Slot 0/1 is the vanguard, 2/3/4 the rear. The caller never sees mutable state. */
 export function createFormation(catalog: Roster) {
@@ -12,22 +17,13 @@ export function createFormation(catalog: Roster) {
     new Set(slots.map((p) => p.heroId)).size !== 5
   )
     throw Error("Некорректный исходный строй");
-  let members = slots.map((p) => p.heroId);
+  const owned = new Set(byId.keys());
+  let members: readonly string[] = slots.map((p) => p.heroId);
   return {
     members: (): readonly Hero[] => members.map((id) => byId.get(id)!),
     deploy: (id: string, target: number): boolean => {
-      if (
-        !byId.has(id) ||
-        !Number.isInteger(target) ||
-        target < 0 ||
-        target >= members.length ||
-        members[target] === id
-      )
-        return false;
-      const next = [...members];
-      const old = next.indexOf(id);
-      if (old !== -1) next[old] = next[target]!;
-      next[target] = id;
+      const next = deployHero(members, owned, id, target);
+      if (next === members) return false;
       members = next;
       return true;
     },
@@ -35,3 +31,18 @@ export function createFormation(catalog: Roster) {
   };
 }
 export type Formation = ReturnType<typeof createFormation>;
+
+function startSession() {
+  return fetchRoster().then((catalog) => ({
+    catalog,
+    squad: createFormation(catalog),
+  }));
+}
+let session: ReturnType<typeof startSession> | undefined;
+/** Shared also by battle submission: (await getPartySession()).squad.payload(). */
+export function getPartySession() {
+  return (session ??= startSession().catch((error) => {
+    session = undefined;
+    throw error;
+  }));
+}

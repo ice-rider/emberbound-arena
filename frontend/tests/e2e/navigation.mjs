@@ -79,6 +79,33 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
           await use(reserve);
           await use(slot(2));
           await expect(slot(2)).toHaveAttribute("data-hero", "drost");
+          const dragSource = page.locator(".muster-pick[data-hero=neme]");
+          if (mobile) {
+            const center = async (locator) => {
+              const rect = await locator.boundingBox();
+              return {
+                x: Math.round(rect.x + rect.width / 2),
+                y: Math.round(rect.y + rect.height / 2),
+              };
+            };
+            const cdp = await page.context().newCDPSession(page),
+              from = await center(dragSource),
+              to = await center(slot(3));
+            await cdp.send("Input.dispatchTouchEvent", {
+              type: "touchStart",
+              touchPoints: [from],
+            });
+            await cdp.send("Input.dispatchTouchEvent", {
+              type: "touchMove",
+              touchPoints: [to],
+            });
+            await cdp.send("Input.dispatchTouchEvent", {
+              type: "touchEnd",
+              touchPoints: [],
+            });
+            await cdp.detach();
+          } else await dragSource.dragTo(slot(3));
+          await expect(slot(3)).toHaveAttribute("data-hero", "neme");
           await page.getByLabel("Фильтр по роли").selectOption("Поддержка");
           await expect(reserve).toBeVisible();
           await expect(

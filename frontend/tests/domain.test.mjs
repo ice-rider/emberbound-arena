@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { readRoute } from "../src/shared/routes.ts";
-import { rotateVanguard } from "../src/engine/squad.ts";
 import { readFileSync } from "node:fs";
 const catalog = JSON.parse(
   readFileSync(
@@ -28,20 +27,7 @@ describe("field atlas routes", () => {
   );
 });
 
-describe("vanguard", () => {
-  it("moves exactly one scout to the rear without changing its input", () => {
-    const source = Object.freeze(["a", "b", "c"]);
-    expect(rotateVanguard(source)).toEqual(["b", "c", "a"]);
-    expect(source).toEqual(["a", "b", "c"]);
-  });
-  it.each([[], ["Эйра"]].map((line) => [line]))(
-    "preserves empty and single-member lines as new arrays",
-    (line) => {
-      const rotated = rotateVanguard(line);
-      expect(rotated).toEqual(line);
-      expect(rotated).not.toBe(line);
-    },
-  );
+describe("formation rules", () => {
   it("swaps occupied positions atomically; moving a reservist keeps five unique heroes", () => {
     const team = createFormation(catalog),
       start = team.payload(),

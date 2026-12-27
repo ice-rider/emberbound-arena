@@ -70,8 +70,9 @@
   isolation: isolate;
   overflow: hidden;
   height: clamp(246px, 36svh, 352px);
-  background: #485751 url("./art/muster-terrace.svg") center 46% / cover
-    no-repeat;
+  background:
+    url("./art/battle/v1/arena.webp") center 48% / cover no-repeat,
+    #485751 url("./art/muster-terrace.svg") center 46% / cover no-repeat;
   border-bottom: 1px solid #756549;
 }
 .muster-field::after {
@@ -384,5 +385,40 @@
   }
   .muster-pick .muster-portrait {
     width: 28px;
+  }
+}
+@media (max-width: 759px) {
+  .frame:has(.muster) {
+    padding: 6px;
+    max-width: 540px;
+  }
+  .frame:has(.muster) > header {
+    margin-bottom: 5px;
+    padding: 0 6px 4px;
+    min-height: 28px;
+  }
+  .frame:has(.muster) > header .crest {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .muster-sprite {
+    animation: muster-breathe 2.8s step-end infinite;
+  }
+  .muster-unit:nth-child(2n) .muster-sprite {
+    animation-delay: -0.9s;
+  }
+  .muster-unit:nth-child(3n) .muster-sprite {
+    animation-delay: -1.6s;
+  }
+  @keyframes muster-breathe {
+    0%,
+    72%,
+    100% {
+      background-position-x: 0%;
+    }
+    38% {
+      background-position-x: var(--breath);
+    }
   }
 }

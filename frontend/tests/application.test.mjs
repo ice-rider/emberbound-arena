@@ -24,7 +24,19 @@ it("mounts the shipped HTML, follows its primary actions, and deploys the select
       "utf8",
     ),
   );
-  vi.stubGlobal("fetch", async () => ({ ok: true, json: async () => roster }));
+  const manifest = {
+    version: 1,
+    heroCell: 96,
+    portraitCell: 64,
+    poses: { idle: 0, breathe: 1 },
+    heroes: Object.fromEntries(
+      roster.heroes.map((hero, row) => [hero.heroId, { row }]),
+    ),
+  };
+  vi.stubGlobal("fetch", async (url) => ({
+    ok: true,
+    json: async () => (url.endsWith("manifest.json") ? manifest : roster),
+  }));
   vi.stubGlobal(
     "Image",
     class {
