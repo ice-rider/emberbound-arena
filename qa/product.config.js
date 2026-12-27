@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   projects:[
+    { name:'battle-api', testDir:'./vertical', testMatch:'formation.spec.mjs' },
     { name:'portrait', use:{viewport:{width:360,height:800}, isMobile:true, hasTouch:true} },
     { name:'desktop', use:{viewport:{width:1366,height:768}} },
   ],

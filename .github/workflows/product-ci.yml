@@ -114,6 +114,16 @@ jobs:
         with: { name: product-dist, path: frontend/dist }
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - name: Build isolated real HTTP fixture for vertical acceptance
+        working-directory: backend
+        run: |
+          mkdir -p ../qa/out/bin
+          go build -mod=readonly -trimpath -o ../qa/out/bin/battle-acceptance ./internal/api/testdata/battle_server.go
+          python3 -m venv "$RUNNER_TEMP/vertical-contract"
+          "$RUNNER_TEMP/vertical-contract/bin/pip" install --disable-pip-version-check -r ../contracts/battle/v1/requirements-test.txt
+          echo "QA_CONTRACT_PYTHON=$RUNNER_TEMP/vertical-contract/bin/python" >> "$GITHUB_ENV"
       - name: Product-owned mobile/desktop journeys on built dist
         working-directory: frontend
         run: npm run test:e2e
