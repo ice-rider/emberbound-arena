@@ -1,0 +1,105 @@
+{
+  "bundle": {
+    "index.html": {
+      "bytes": 745,
+      "gzip9Bytes": 516,
+      "sha256": "5da3e646a52b8540efb8aa0cad2ff858dc669392b1527ed7422db24b55c52e5e"
+    },
+    "scene.mjs": {
+      "bytes": 3907,
+      "gzip9Bytes": 1859,
+      "sha256": "83950a95efbae9f51865113f9c5993f1b2453c44ee93d3da3ecee02d1b371cfe"
+    }
+  },
+  "environment": {
+    "availableLogicalCpus": 9,
+    "browser": "151.0.7922.34",
+    "cpu": "AMD EPYC 9V45 96-Core Processor",
+    "gpuFlag": "--disable-gpu",
+    "hostVisibleMemTotal": "10206448 kB",
+    "os": "Linux x86_64",
+    "playwright": "1.62.0"
+  },
+  "runs": [
+    {
+      "backing": [
+        720,
+        1600
+      ],
+      "cold": {
+        "htmlTransferBytes": 1045,
+        "loadEventEndMs": 40.699999999953434,
+        "moduleTransferBytes": 4207
+      },
+      "devicePixelRatio": 3,
+      "drawSubmissionMs": {
+        "p50": 0.1,
+        "p95": 0.3
+      },
+      "elapsed": 30015.4,
+      "frameCount": 1801,
+      "frameIntervalHistogramTenthsMs": {
+        "165": 5,
+        "166": 680,
+        "167": 1039,
+        "168": 77
+      },
+      "intervalMs": {
+        "max": 16.80000000000291,
+        "p50": 16.7,
+        "p95": 16.7
+      },
+      "renderRatio": 2,
+      "sprites": 10,
+      "viewport": [
+        360,
+        800
+      ],
+      "warm": {
+        "htmlTransferBytes": 0,
+        "loadEventEndMs": 18.20000000006985,
+        "moduleTransferBytes": 0
+      }
+    },
+    {
+      "backing": [
+        1366,
+        768
+      ],
+      "cold": {
+        "htmlTransferBytes": 1045,
+        "loadEventEndMs": 19.699999999953434,
+        "moduleTransferBytes": 4207
+      },
+      "devicePixelRatio": 1,
+      "drawSubmissionMs": {
+        "p50": 0.1,
+        "p95": 0.3
+      },
+      "elapsed": 30015.5,
+      "frameCount": 1801,
+      "frameIntervalHistogramTenthsMs": {
+        "165": 12,
+        "166": 668,
+        "167": 1041,
+        "168": 80
+      },
+      "intervalMs": {
+        "max": 16.80000000000291,
+        "p50": 16.7,
+        "p95": 16.7
+      },
+      "renderRatio": 1,
+      "sprites": 10,
+      "viewport": [
+        1366,
+        768
+      ],
+      "warm": {
+        "htmlTransferBytes": 0,
+        "loadEventEndMs": 15.599999999976717,
+        "moduleTransferBytes": 0
+      }
+    }
+  ]
+}
