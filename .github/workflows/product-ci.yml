@@ -94,6 +94,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/contract-env"
           "$RUNNER_TEMP/contract-env/bin/pip" install --disable-pip-version-check -r requirements-test.txt
           "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_contract.py
+      - name: Validate public skill replay and shared TypeScript fixture
+        working-directory: contracts/battle/v2
+        run: |
+          "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_contract.py
+          node --experimental-strip-types --test replay.test.ts
       - name: Validate authored roster and encounter controls
         working-directory: content/catalog/v1
         run: |
@@ -103,7 +108,7 @@ jobs:
     name: Product E2E and Allure
     needs: typescript
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     defaults: { run: { working-directory: qa } }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -114,12 +119,28 @@ jobs:
         with: { name: product-dist, path: frontend/dist }
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - run: npx --no-install playwright install --with-deps webkit
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - name: Build isolated real HTTP fixture for vertical acceptance
+        working-directory: backend
+        run: |
+          mkdir -p ../qa/out/bin
+          go build -mod=readonly -trimpath -o ../qa/out/bin/battle-acceptance ./internal/api/testdata/battle_server.go
+          python3 -m venv "$RUNNER_TEMP/vertical-contract"
+          "$RUNNER_TEMP/vertical-contract/bin/pip" install --disable-pip-version-check -r ../contracts/battle/v1/requirements-test.txt
+          echo "QA_CONTRACT_PYTHON=$RUNNER_TEMP/vertical-contract/bin/python" >> "$GITHUB_ENV"
       - name: Product-owned mobile/desktop journeys on built dist
         working-directory: frontend
         run: npm run test:e2e
       - name: Generate and verify product report and trace evidence
         if: "${{ !cancelled() }}"
         run: npm run report:product && node assert-product-evidence.mjs
+      - name: Play three real server-backed battle journeys (Chromium + WebKit)
+        run: npm run test:battle
+      - name: Generate and verify played battle Allure evidence
+        if: "${{ !cancelled() }}"
+        run: npm run report:battle && node assert-battle-evidence.mjs
       - name: Check synthetic reporter plumbing separately
         if: "${{ !cancelled() }}"
         run: npm test
@@ -144,9 +165,13 @@ jobs:
             qa/out/product-report/
             qa/out/product-playwright/**/trace.zip
             qa/out/product-playwright/**/*.png
+            qa/out/battle-allure-results/
+            qa/out/battle-report/
+            qa/out/battle-playwright/**/trace.zip
+            qa/out/battle-playwright/**/*.png
       - if: "${{ !cancelled() && steps.evidence.outputs.artifact-url != '' }}"
         env: { URL: "${{ steps.evidence.outputs.artifact-url }}" }
-        run: printf '[Product + fixture Allure HTML, screenshots and traces](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
+        run: printf '[Product + played battles + fixture Allure HTML, screenshots and traces](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
   required:
     name: Product CI / required
     if: always()

@@ -1,100 +1,173 @@
-// Product acceptance journeys. The QA package supplies the runner and reporter;
-// no browser-testing dependencies are shipped with the client.
+// The same journey runs with real touch in portrait and a keyboard on desktop.
 export function registerNavigationJourney({ test, expect, AxeBuilder }) {
   test("camp, battle and formation round trip", async ({ page }, info) => {
-    const mobile = info.project.name === "portrait";
-    const viewport = page.viewportSize();
-    const errors = [];
+    const mobile = info.project.name === "portrait",
+      viewport = page.viewportSize(),
+      errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) =>
       new URL(route.request().url()).origin === "http://127.0.0.1:4189"
         ? route.continue()
         : route.abort(),
     );
-    const response = await page.goto("/");
-    expect(response.status()).toBe(200);
-    await expect(page.getByRole("main")).toBeVisible();
-
-    for (const [index, screen] of ["camp", "battle", "formation"].entries()) {
-      await test.step(screen, async () => {
-        await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute(
-          "href",
-          "#" + screen,
-        );
-        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-        await page.locator(".plate img").evaluate((image) => image.decode());
-        const layout = await page.evaluate(() => ({
-          width: document.documentElement.scrollWidth,
-          actionBottom: document
-            .querySelector("#action")
-            .getBoundingClientRect().bottom,
-          navBottom: document.querySelector("nav").getBoundingClientRect()
-            .bottom,
-          motion: getComputedStyle(document.querySelector(".leaf"))
-            .animationName,
-          targets: [...document.querySelectorAll("nav a, button")].map(
-            (e) => e.getBoundingClientRect().height,
-          ),
-        }));
-        expect(layout.width).toBe(viewport.width);
-        expect(
-          Math.max(layout.actionBottom, layout.navBottom),
-        ).toBeLessThanOrEqual(viewport.height);
-        expect(layout.targets.every((h) => h >= 44)).toBeTruthy();
-        expect(layout.motion).toBe("none");
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-          .analyze();
-        await info.attach(screen + "-audit", {
-          body: JSON.stringify({ layout, rules: violations.map((v) => v.id) }),
-          contentType: "application/json",
-        });
-        await info.attach(screen + "-screen", {
-          body: await page.screenshot(),
-          contentType: "image/png",
-        });
-        expect(violations.map((v) => v.id)).toEqual([]);
-        const action = page.getByRole("button");
-        if (mobile) {
-          await action.tap();
-        } else {
-          if (index === 0) {
-            await page.keyboard.press("Tab");
-            await expect(page.locator(":focus")).toHaveClass("skip");
-            await page.keyboard.press("Enter");
-          }
-          await page.keyboard.press("Tab");
-          await expect(action).toBeFocused();
-          expect(
-            await action.evaluate(
-              (el) =>
-                el.matches(":focus-visible") &&
-                getComputedStyle(el).outlineStyle !== "none",
-            ),
-          ).toBe(true);
-          await page.keyboard.press("Enter");
-        }
-        if (index < 2)
-          await page.waitForURL("**/#" + ["battle", "formation"][index]);
-      });
-    }
-    await expect(page.getByRole("status")).toContainText("Ольв");
-    await page.goBack();
-    await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute(
-      "href",
-      "#battle",
-    );
-    const home = page.getByRole("link", { name: /Лагерь/ });
-    if (mobile) await home.tap();
-    else {
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
-      await expect(home).toBeFocused();
-      expect(await home.evaluate((el) => el.matches(":focus-visible"))).toBe(
-        true,
+    expect((await page.goto("/")).status()).toBe(200);
+    const use = async (locator) => {
+      if (mobile) await locator.tap();
+      else {
+        await locator.focus();
+        await expect(locator).toBeFocused();
+        await page.keyboard.press("Enter");
+      }
+    };
+    async function audit(screen) {
+      await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute(
+        "href",
+        "#" + screen,
       );
-      await page.keyboard.press("Enter");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const layout = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        actionBottom: document
+          .querySelector("#action,.eb-controls button")
+          .getBoundingClientRect().bottom,
+        navBottom: document.querySelector("nav").getBoundingClientRect().bottom,
+        motion: getComputedStyle(
+          document.querySelector(".leaf,.muster,.eb-arena"),
+        ).animationName,
+        targets: [...document.querySelectorAll("nav a,button,select")].map(
+          (el) => el.getBoundingClientRect().height,
+        ),
+      }));
+      expect(layout.width).toBe(viewport.width);
+      expect(
+        Math.max(layout.actionBottom, layout.navBottom),
+      ).toBeLessThanOrEqual(viewport.height);
+      expect(layout.targets.every((h) => h >= 44)).toBeTruthy();
+      expect(layout.motion).toBe("none");
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      await info.attach(screen + "-audit", {
+        body: JSON.stringify({ layout, rules: violations.map((v) => v.id) }),
+        contentType: "application/json",
+      });
+      await info.attach(screen + "-screen", {
+        body: await page.screenshot(),
+        contentType: "image/png",
+      });
+      expect(violations.map((v) => v.id)).toEqual([]);
     }
+    await test.step("camp", async () => {
+      await page.locator(".plate img").evaluate((image) => image.decode());
+      await audit("camp");
+      await use(page.locator("#action"));
+    });
+    const slot = (n) => page.locator('[data-slot="' + n + '"]'),
+      ids = () =>
+        page
+          .locator("[data-slot]")
+          .evaluateAll((list) => list.map((el) => el.dataset.hero));
+    let expectedFormation;
+    await test.step("formation", async () => {
+      await expect(page.locator("[data-slot]")).toHaveCount(5);
+      await expect(page.locator(".muster-pick")).toHaveCount(10);
+      await audit("formation");
+      const initial = await ids(),
+        encounter = page.getByLabel("Столкновение");
+      await expect(encounter.locator("option")).toHaveCount(3);
+      await encounter.selectOption("kite-crossing");
+      expect(await ids()).not.toEqual(initial);
+      await encounter.selectOption("sluice-echo");
+      expect(await ids()).toEqual(initial);
+      await use(slot(0));
+      await use(slot(1));
+      expect((await ids()).slice(0, 2)).toEqual([initial[1], initial[0]]);
+      await use(page.getByLabel("Сбросить строй"));
+      expect(await ids()).toEqual(initial);
+      await use(slot(1));
+      await use(slot(1));
+      expect(new Set(await ids()).size).toBe(5);
+      const reserve = page.locator(".muster-pick[data-hero=drost]");
+      await use(reserve);
+      await use(slot(2));
+      await expect(slot(2)).toHaveAttribute("data-hero", "drost");
+      const source = page.locator(".muster-pick[data-hero=neme]");
+      if (mobile) {
+        const center = async (locator) => {
+          const r = await locator.boundingBox();
+          return {
+            x: Math.round(r.x + r.width / 2),
+            y: Math.round(r.y + r.height / 2),
+          };
+        };
+        const cdp = await page.context().newCDPSession(page),
+          from = await center(source),
+          to = await center(slot(3));
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [from],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [to],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await cdp.detach();
+      } else await source.dragTo(slot(3));
+      await expect(slot(3)).toHaveAttribute("data-hero", "neme");
+      await page.getByLabel("Фильтр по роли").selectOption("Поддержка");
+      await expect(reserve).toBeVisible();
+      await expect(page.locator(".muster-pick[data-hero=orra]")).toHaveCount(0);
+      expectedFormation = (await ids()).map((heroId, i) => ({
+        slot: i + 1,
+        heroId,
+      }));
+    });
+    await test.step("battle from server", async () => {
+      const responsePromise = page.waitForResponse(
+        (r) =>
+          r.url().endsWith("/api/v1/battles/simulate") &&
+          r.request().method() === "POST",
+      );
+      await use(page.locator("#action"));
+      const response = await responsePromise;
+      expect(response.status()).toBe(200);
+      expect(response.request().postDataJSON()).toEqual({
+        encounterId: "sluice-echo",
+        formation: expectedFormation,
+      });
+      const result = await response.json();
+      expect(result.contractVersion).toBe("battle.v2");
+      expect(result.initialFighters).toHaveLength(10);
+      expect(
+        result.initialFighters.filter((f) => f.side === "defender"),
+      ).toHaveLength(5);
+      expect(
+        result.initialFighters
+          .filter((f) => f.side === "attacker")
+          .map(({ slot, heroId }) => ({ slot, heroId }))
+          .sort((a, b) => a.slot - b.slot),
+      ).toEqual(expectedFormation);
+      expect(result.events.length).toBeGreaterThan(0);
+      await info.attach("server-result", {
+        body: JSON.stringify(result),
+        contentType: "application/json",
+      });
+      await expect(page.locator(".eb-arena canvas")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Эхо водосброса",
+      );
+      await expect(page.locator(".eb-kicker")).not.toContainText("ТЕСТОВАЯ");
+      await expect(page.locator(".eb-armies")).toContainText("Союзники");
+      await audit("battle");
+      await use(page.getByRole("link", { name: /Состав/ }));
+      await expect(slot(2)).toHaveAttribute("data-hero", "drost");
+      expect(await ids()).toEqual(expectedFormation.map((p) => p.heroId));
+    });
+    await use(page.getByRole("link", { name: /Лагерь/ }));
     await page.waitForURL("**/#camp");
     expect(errors).toEqual([]);
   });

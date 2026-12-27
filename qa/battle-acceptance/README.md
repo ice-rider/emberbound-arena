@@ -5,12 +5,12 @@ Build the real frontend, then run in `qa/`:
 ```sh
 npm ci --ignore-scripts
 npx --no-install playwright install --with-deps chromium webkit
-npx --no-install playwright test -c battle.config.mjs
-npx --no-install allure generate --clean --single-file out/battle-allure-results -o out/battle-report
+npm run test:battle
+npm run report:battle
 node assert-battle-evidence.mjs
 ```
 
-The runner starts the repository's Go HTTP service on loopback and serves the production frontend from that same origin. No network interception, substitute client engine, synthetic replay, remote account, payment or device runner. Start each run with an empty report directory. Tests run once, without retry. A failure is not a pass because a screenshot exists.
+The runner starts the repository's Go HTTP service on loopback and serves the production frontend from that same origin. No network interception, substitute client engine, synthetic replay, remote account, payment or device runner. The npm pretest hook removes only previous battle-report artifacts to prevent stale pass evidence. Tests run once, without retry. A failure is not a pass because a screenshot exists.
 
 * **Chromium, portrait/touch:** play Sluice Echo, change only positions of the same five fighters, play again and see a different outcome.
 * **Chromium, desktop/keyboard:** play Kite Crossing; inspect a fighter, pause and resize, switch to 2× and replay from the outcome without a second POST.

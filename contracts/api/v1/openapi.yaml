@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info:
+  title: Emberbound guest battle
+  version: 1.0.0
+  description: Anonymous trial, not account progression. No inventory or rewards are written.
+paths:
+  /api/v1/battles/simulate:
+    post:
+      operationId: simulateGuestBattle
+      summary: Resolve the selected formation against a curated server-side encounter
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './simulate-request.schema.json' }
+            examples:
+              sluiceEcho: { externalValue: './examples/simulate-request.json' }
+      responses:
+        '200':
+          description: The public replay computed by the server, not a random outcome or a client command. The private seed, loadouts and rewards are absent.
+          content:
+            application/json:
+              schema: { $ref: '../../battle/v2/battle-result.schema.json' }
+        '400': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Error:
+      description: Stable machine-readable diagnostic. No raw fields or internal engine errors are echoed.
+      content:
+        application/json:
+          schema: { $ref: './error.schema.json' }
