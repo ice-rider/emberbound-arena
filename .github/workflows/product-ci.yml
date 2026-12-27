@@ -94,6 +94,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/contract-env"
           "$RUNNER_TEMP/contract-env/bin/pip" install --disable-pip-version-check -r requirements-test.txt
           "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_contract.py
+      - name: Validate authored roster and encounter controls
+        working-directory: content/catalog/v1
+        run: |
+          "$RUNNER_TEMP/contract-env/bin/python" validate.py
+          "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_catalog.py
   browser:
     name: Product E2E and Allure
     needs: typescript
