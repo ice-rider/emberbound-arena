@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readBattleResult } from "../src/engine/battle/read-result.ts";
 import { Replay } from "../src/engine/battle/replay.ts";
 
 const battle = JSON.parse(
@@ -16,7 +17,7 @@ const values = (r) =>
   }));
 describe("public battle projection", () => {
   it("uses the immutable roster and only applies damage, healing and energy at their authoritative ticks", () => {
-    const r = new Replay(battle);
+    const r = new Replay(readBattleResult(battle));
     expect(r.units.size).toBe(10);
     r.seek(999);
     expect(r.units.get("d1").hp).toBe(100);
@@ -58,4 +59,22 @@ describe("public battle projection", () => {
       () => new Replay({ ...battle, contractVersion: "battle.future" }),
     ).toThrow(/Версия/);
   });
+});
+
+it("checks canonical negative fixtures and does not render malformed or private payloads", () => {
+  for (const name of ["invalid-elimination-result", "invalid-private-result"]) {
+    const payload = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../contracts/battle/v1/examples/" + name + ".json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    expect(() => readBattleResult(payload)).toThrow();
+  }
+  const malformed = structuredClone(battle);
+  malformed.events[1].amount = 999;
+  expect(() => readBattleResult(malformed)).toThrow();
 });

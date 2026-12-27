@@ -1,11 +1,15 @@
 import { Replay, type BattleResult } from "../../engine/battle/replay.js";
+import { readBattleResult } from "../../engine/battle/read-result.js";
 import { loadArt } from "./assets.js";
-import { paintBattle } from "./paint.js";
+import { paintBattle, place } from "./paint.js";
 
 export interface StageOptions {
   fixture?: boolean;
   onFinish?: (result: BattleResult) => void;
   arenaName?: string;
+  /** Optional names from the exact versioned catalog used by the server. */
+  heroNames?: Readonly<Record<string, string>>;
+  signal?: AbortSignal;
 }
 export interface Battlefield {
   dispose(): void;
@@ -15,19 +19,21 @@ export interface Battlefield {
 /** Mount after a verified server result has arrived. Caller owns aborting navigation. */
 export async function mountBattlefield(
   host: HTMLElement,
-  result: BattleResult,
+  raw: unknown,
   assetFolder: URL,
   options: StageOptions = {},
 ): Promise<Battlefield> {
+  const result = readBattleResult(raw);
   const replay = new Replay(result);
   const art = await loadArt(assetFolder);
+  options.signal?.throwIfAborted();
   for (const f of replay.units.values())
     if (!Object.hasOwn(art.manifest.heroes, f.heroId))
       throw Error("Нет графики героя: " + f.heroId);
   const screen = document.createElement("section");
   screen.className = "eb-arena";
   screen.setAttribute("aria-label", "Поле боя");
-  screen.innerHTML = `<canvas role="img" aria-label="Поле боя: два отряда по пять героев"></canvas><header class="eb-arena-heading"><span class="eb-kicker"></span><h1></h1><div class="eb-armies"><span data-army="attacker"></span><i>◆</i><span data-army="defender"></span></div></header>
+  screen.innerHTML = `<canvas role="img" tabindex="0" aria-label="Поле боя. Касание или стрелки выбирают бойца. Escape снимает выбор."></canvas><header class="eb-arena-heading"><span class="eb-kicker"></span><h1></h1><div class="eb-armies"><span data-army="attacker"></span><i>◆</i><span data-army="defender"></span></div><span class="eb-inspect" aria-live="off"></span></header>
   <div class="eb-transport"><output></output><div class="eb-timeline"><i></i></div><div class="eb-controls"><button type="button" data-do="pause">Пауза</button><button type="button" data-do="speed" aria-label="Скорость воспроизведения">1×</button><button type="button" data-do="restart">Сначала</button></div><strong role="status" aria-live="polite"></strong></div>`;
   function el<T extends Element = HTMLElement>(s: string) {
     return screen.querySelector<T>(s)!;
@@ -60,8 +66,22 @@ export async function mountBattlefield(
     Math.floor(ms / 60000) +
     ":" +
     String(Math.floor(ms / 1000) % 60).padStart(2, "0");
+  let selected: string | undefined;
+  const inspect = el(".eb-inspect");
   function paint() {
-    paintBattle(ctx!, w, h, replay, art);
+    paintBattle(ctx!, w, h, replay, art, selected);
+    const unit = selected ? replay.units.get(selected) : undefined;
+    inspect.textContent = unit
+      ? (options.heroNames?.[unit.heroId] ?? unit.heroId) +
+        " · HP " +
+        unit.hp +
+        "/" +
+        unit.maxHp +
+        " · энергия " +
+        unit.energy +
+        "/" +
+        unit.maxEnergy
+      : "";
     if (lastCursor !== replay.cursor) {
       const active = [...replay.units.values()].filter(
         (f) => !replay.defeated.has(f.fighterId),
@@ -127,6 +147,40 @@ export async function mountBattlefield(
     ctx!.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
     paint();
   }
+  canvas.addEventListener("pointerdown", (e) => {
+    const rect = canvas.getBoundingClientRect(),
+      x = e.clientX - rect.left,
+      y = e.clientY - rect.top;
+    const match = [...replay.units.values()]
+      .map((f) => ({ f, p: place(f, w, h) }))
+      .filter(
+        ({ p }) =>
+          Math.abs(p.x - x) < p.size * 0.4 && y > p.y - p.size && y <= p.y + 4,
+      )
+      .sort(
+        (a, b) =>
+          Math.hypot(a.p.x - x, a.p.y - a.p.size * 0.45 - y) -
+          Math.hypot(b.p.x - x, b.p.y - b.p.size * 0.45 - y),
+      )[0];
+    selected = match?.f.fighterId;
+    paint();
+  });
+  canvas.onkeydown = (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Escape"].includes(e.key)) return;
+    e.preventDefault();
+    const ids = [...replay.units.keys()];
+    const idx = selected ? ids.indexOf(selected) : -1;
+    selected =
+      e.key === "Escape"
+        ? undefined
+        : ids[
+            (idx + (e.key === "ArrowLeft" ? -1 : 1) + ids.length) % ids.length
+          ];
+    paint();
+    if (selected)
+      canvas.setAttribute("aria-label", inspect.textContent ?? "Поле боя");
+    else canvas.setAttribute("aria-label", "Поле боя. Стрелки выбирают бойца.");
+  };
   button.onclick = () => {
     paused = !paused;
     button.textContent = paused ? "Продолжить" : "Пауза";

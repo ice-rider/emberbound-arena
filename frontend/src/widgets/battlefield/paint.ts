@@ -17,7 +17,7 @@ const layout = [
   [0.17, 0.6],
   [0.13, 0.8],
 ] as const;
-function place(f: Fighter, w: number, h: number): Place {
+export function place(f: Fighter, w: number, h: number): Place {
   const [col, row] = layout[f.slot - 1]!;
   // A walkable stage, rather than ten fixed cards. Limit the lateral gap on widescreen.
   const floorWidth = Math.min(w, h * 1.03);
@@ -30,16 +30,19 @@ function place(f: Fighter, w: number, h: number): Place {
   };
 }
 function motion(events: BattleEvent[], id: string, r: Replay) {
+  let targetId: string | undefined;
   let hit = Infinity,
     cast = Infinity,
     ko = Infinity;
   for (const e of events) {
     const age = r.time - e.tick * r.result.tickMs;
-    if (e.kind === "cast" && e.actor === id) cast = age;
-    else if (e.kind === "damage" && e.target === id) hit = age;
+    if (e.kind === "cast" && e.actor === id) {
+      cast = age;
+      targetId = e.targets[0];
+    } else if (e.kind === "damage" && e.target === id) hit = age;
     else if (e.kind === "defeat" && e.target === id) ko = age;
   }
-  return { hit, cast, ko };
+  return { hit, cast, ko, targetId };
 }
 function wash(
   c: CanvasRenderingContext2D,
@@ -79,6 +82,7 @@ export function paintBattle(
   h: number,
   r: Replay,
   a: Art,
+  selected?: string,
 ) {
   const m = a.manifest;
   const scale = Math.max(w / a.arena.width, h / a.arena.height);
@@ -107,10 +111,19 @@ export function paintBattle(
     c.ellipse(p.x, p.y + 1, p.size * 0.26, p.size * 0.069, 0, 0, 2 * Math.PI);
     c.fill();
     c.restore();
+    if (selected === f.fighterId) {
+      c.save();
+      c.strokeStyle = "#f1cc86";
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.ellipse(p.x, p.y + 1, p.size * 0.3, p.size * 0.085, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
     const sprite = m.heroes[f.heroId];
     if (!sprite) throw Error("Нет графики героя: " + f.heroId);
     const dir = f.side === "attacker" ? 1 : -1;
-    const { cast, hit, ko } = motion(recent, f.fighterId, r),
+    const { cast, hit, ko, targetId } = motion(recent, f.fighterId, r),
       dead = r.defeated.has(f.fighterId);
     const phase = r.time * 0.0033 + f.slot * 1.9 + (dir > 0 ? 0 : 1.3);
     const pose = dead
@@ -126,16 +139,32 @@ export function paintBattle(
               : Math.sin(phase) > 0
                 ? "breathe"
                 : "idle";
-    const lunge = dead
-      ? 0
-      : cast < 450
-        ? Math.sin(Math.PI * Math.min(1, cast / 450)) ** 2 * p.size * 0.29
-        : 0;
+    const recipient = targetId ? r.units.get(targetId) : undefined;
+    const dest = recipient ? place(recipient, w, h) : p;
+    const melee = f.heroId === "orra" || f.heroId === "brannoc";
+    const bump =
+      dead || cast >= 460
+        ? 0
+        : Math.sin(Math.PI * Math.min(1, cast / 460)) ** 2;
+    const dx =
+      bump *
+      (melee
+        ? Math.sign(dest.x - p.x) *
+          Math.min(Math.abs(dest.x - p.x) * 0.7, p.size * 0.93)
+        : dir * p.size * 0.15);
+    const dy =
+      bump *
+      (melee
+        ? Math.max(
+            -p.size * 0.32,
+            Math.min(p.size * 0.32, (dest.y - p.y) * 0.5),
+          )
+        : 0);
     const recoil =
       hit < 160 ? Math.sin((hit / 160) * Math.PI) * p.size * 0.06 : 0;
     const lift = dead ? 0 : Math.sin(phase) * p.size * 0.009;
     c.save();
-    c.translate(p.x + dir * (lunge - recoil), p.y + lift);
+    c.translate(p.x + dx - dir * recoil, p.y + lift + dy);
     c.scale(dir, 1);
     c.globalAlpha = dead ? Math.max(0.43, 1 - ko / 510) : 1;
     const unit = p.size / 96;
@@ -152,6 +181,50 @@ export function paintBattle(
     );
     c.restore();
     if (!dead) meters(c, f, p.x, p.y - p.size * 0.91, p.size);
+  }
+  // The target list may contain allies; lines indicate the declared cast, not a confirmed hit.
+  for (const e of recent) {
+    if (e.kind !== "cast") continue;
+    const age = r.time - e.tick * r.result.tickMs;
+    if (age >= 370) continue;
+    const actor = r.units.get(e.actor)!;
+    if (actor.heroId === "orra" || actor.heroId === "brannoc") continue;
+    const src = place(actor, w, h),
+      dir = actor.side === "attacker" ? 1 : -1;
+    const s = m.heroes[actor.heroId]!;
+    const startX = src.x + (dir * (s.cast[0] - s.pivot[0]) * src.size) / 96,
+      startY = src.y + ((s.cast[1] - s.pivot[1]) * src.size) / 96;
+    for (const id of e.targets) {
+      const target = r.units.get(id)!;
+      if (target === actor) continue;
+      const end = place(target, w, h),
+        endY = end.y - end.size * 0.45;
+      const travel = Math.min(1, age / 280),
+        peak = Math.min(35, Math.abs(end.x - startX) * 0.12);
+      const project = (t: number) => ({
+        x: startX + (end.x - startX) * t,
+        y: startY + (endY - startY) * t - 4 * t * (1 - t) * peak,
+      });
+      const head = project(travel);
+      c.save();
+      c.globalAlpha = Math.max(0, 1 - Math.max(0, age - 250) / 120);
+      const friendly = actor.side === target.side;
+      c.strokeStyle = friendly ? "#90dfc8" : "#ffd185";
+      c.lineWidth = Math.max(1.7, src.size * 0.029);
+      c.lineCap = "round";
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const p = project(Math.max(0, travel - (5 - i) * 0.024));
+        if (i) c.lineTo(p.x, p.y);
+        else c.moveTo(p.x, p.y);
+      }
+      c.stroke();
+      c.fillStyle = friendly ? "#dcfff0" : "#fff7dd";
+      c.beginPath();
+      c.arc(head.x, head.y, 2.1, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
   }
   // FX originate only in protocol events. No correlated event creates imaginary damage/control.
   for (const e of recent) {
