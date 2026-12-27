@@ -42,21 +42,52 @@ expect(!host.active(), "resume cannot undo hidden document");
 host.setBlocker("hidden", false);
 expect(host.active(), "all pause reasons removed");
 
-// Stub of the *server* verifier, not something available to a real browser.
-// Verification fixes subject, product and token from trusted provider data.
-const provider = new Map([["fixture-ok", { user: "fixture-A", sku: "coin", id: "fixture-1" }]]);
+// Stub of the server proof-ingestion boundary, not a real cryptographic verifier.
+// The map represents independently authenticated provider observations; a signed
+// envelope is never passed to Reconcile as the key. Test fixtures own no secrets.
+const orders = new Map([["order-A", { user: "fixture-A", sku: "coin" }]]);
+const verifiedEnvelopes = new Map([
+  ["fixture-ok", [{ token: "fixture-1", payload: "order-A", sku: "coin", status: "confirmed" }]],
+  ["fixture-restore", [{ token: "fixture-1", payload: "order-A", sku: "coin", status: "confirmed" },
+    { token: "fixture-2", payload: "order-A", sku: "coin", status: "waiting" },
+    { token: "fixture-3", payload: "unknown", sku: "coin", status: "confirmed" }]],
+  ["fixture-wrong-sku", [{ token: "fixture-4", payload: "order-A", sku: "bundle", status: "confirmed" }]],
+]);
+const lookup = new Map();
 const ledger = new Set();
-function reconcile(claim, user, sku) {
-  const proof = provider.get(claim);
-  if (!proof || proof.user !== user || proof.sku !== sku) return "rejected";
-  if (ledger.has(proof.id)) return "alreadyGranted";
-  ledger.add(proof.id);
+
+function reconcile(user, purchaseID) {
+  const observation = lookup.get(purchaseID);
+  if (!observation || observation.user !== user) return "rejected";
+  if (observation.status !== "confirmed") return "pending";
+  if (ledger.has(purchaseID)) return "alreadyGranted";
+  ledger.add(purchaseID);
   return "granted";
 }
-expect(reconcile("browser-says-paid", "fixture-A", "coin") === "rejected", "callback not proof");
-expect(reconcile("fixture-ok", "fixture-B", "coin") === "rejected", "wrong account");
-expect(reconcile("fixture-ok", "fixture-A", "bundle") === "rejected", "wrong SKU");
+function ingest(envelope, user) {
+  const trusted = verifiedEnvelopes.get(envelope);
+  if (!trusted) return { states: ["rejected"], consume: [] };
+  const consume = [];
+  const states = trusted.map(item => {
+    const order = orders.get(item.payload);
+    if (!order || order.user !== user || order.sku !== item.sku) return "rejected";
+    const prior = lookup.get(item.token);
+    if (prior && (prior.user !== order.user || prior.sku !== item.sku)) return "rejected";
+    lookup.set(item.token, { user: order.user, sku: item.sku, status: item.status });
+    const result = reconcile(user, item.token);
+    if (result === "granted" || result === "alreadyGranted") consume.push(item.token);
+    return result;
+  });
+  return { states, consume };
+}
+expect(ingest("browser-says-paid", "fixture-A").states[0] === "rejected", "callback not proof");
+expect(reconcile("fixture-A", "fixture-ok") === "rejected", "envelope not purchase ID");
+expect(ingest("fixture-ok", "fixture-B").states[0] === "rejected", "wrong account");
+expect(ingest("fixture-wrong-sku", "fixture-A").states[0] === "rejected", "wrong SKU");
 expect(ledger.size === 0, "no grants on unverified data");
-expect(reconcile("fixture-ok", "fixture-A", "coin") === "granted", "server evidence grants once");
-expect(reconcile("fixture-ok", "fixture-A", "coin") === "alreadyGranted" && ledger.size === 1, "restore after lost response");
-console.log("platform contract: 11 fixture assertions passed");
+const granted = ingest("fixture-ok", "fixture-A");
+expect(granted.states[0] === "granted" && granted.consume[0] === "fixture-1", "verified lookup grants");
+const restored = ingest("fixture-restore", "fixture-A");
+expect(restored.states.join() === "alreadyGranted,pending,rejected", "restore validates each item");
+expect(restored.consume.join() === "fixture-1" && ledger.size === 1, "only durable grant consumable; no double grant");
+console.log("platform contract: 13 fixture assertions passed");
