@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "facing": "right",
+  "assets": {
+    "heroes": "heroes.webp",
+    "portraits": "portraits.webp",
+    "fx": "fx.webp",
+    "arena": "arena.webp"
+  },
+  "heroCell": 96,
+  "portraitCell": 64,
+  "fxCell": 64,
+  "poses": {
+    "idle": 0,
+    "breathe": 1,
+    "windup": 2,
+    "attack": 3,
+    "recover": 4,
+    "hit": 5,
+    "ko": 6
+  },
+  "heroes": {
+    "orra": {
+      "row": 0,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        75,
+        54
+      ]
+    },
+    "iven": {
+      "row": 1,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        74,
+        44
+      ]
+    },
+    "vey": {
+      "row": 2,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        81,
+        30
+      ]
+    },
+    "tovrin": {
+      "row": 3,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        78,
+        45
+      ]
+    },
+    "saeli": {
+      "row": 4,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        77,
+        40
+      ]
+    },
+    "brannoc": {
+      "row": 5,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        75,
+        64
+      ]
+    },
+    "neme": {
+      "row": 6,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        79,
+        42
+      ]
+    },
+    "kirsa": {
+      "row": 7,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        79,
+        46
+      ]
+    },
+    "elun": {
+      "row": 8,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        75,
+        40
+      ]
+    },
+    "drost": {
+      "row": 9,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        81,
+        56
+      ]
+    }
+  },
+  "effects": {
+    "impact": {
+      "row": 0,
+      "frames": 4
+    },
+    "heal": {
+      "row": 1,
+      "frames": 4
+    },
+    "control": {
+      "row": 2,
+      "frames": 4
+    },
+    "magic": {
+      "row": 3,
+      "frames": 4
+    },
+    "guard": {
+      "row": 4,
+      "frames": 4
+    },
+    "energy": {
+      "row": 5,
+      "frames": 4
+    }
+  }
+}
