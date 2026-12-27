@@ -1,5 +1,9 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
+  projects:[
+    { name:'portrait', use:{viewport:{width:360,height:800}, isMobile:true, hasTouch:true} },
+    { name:'desktop', use:{viewport:{width:1366,height:768}} },
+  ],
   testDir: './product-specs', workers: 1, retries: 0, forbidOnly: true,
   outputDir: './out/product-playwright',
   webServer: {
@@ -8,8 +12,8 @@ export default defineConfig({
   },
   reporter: [['list'], ['allure-playwright', { resultsDir:'out/product-allure-results' }]],
   use: {
-    baseURL:'http://127.0.0.1:4189', viewport:{width:390,height:844}, isMobile:true,
-    trace:'retain-on-failure', screenshot:'only-on-failure',
+    baseURL:'http://127.0.0.1:4189', reducedMotion:'reduce',
+    trace:'on', screenshot:'only-on-failure',
     launchOptions: { executablePath: process.env.QA_CHROMIUM || undefined },
   },
 });

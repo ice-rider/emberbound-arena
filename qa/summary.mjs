@@ -38,6 +38,7 @@ if (existsSync(lcov)) {
 } else metrics.push(['TS · lines', 'N/A', 'No LCOV produced']);
 console.log('## PR test evidence\n\n| Product coverage | Measured | Evidence |\n|---|---:|---|');
 for (const row of metrics) console.log('| ' + row.join(' | ') + ' |');
+if (process.argv.includes('--coverage-only')) process.exit(0);
 const results = 'out/allure-results';
 const rows = existsSync(results) ? readdirSync(results).filter(f => f.endsWith('-result.json')).map(f => JSON.parse(read(results+'/'+f))) : [];
 const outcomes = rows.reduce((a,r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {});

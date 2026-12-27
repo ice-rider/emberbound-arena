@@ -7,7 +7,10 @@
     "test": "playwright test",
     "report": "allure generate --clean --single-file out/allure-results -o out/report",
     "summary": "node summary.mjs",
-    "pretest": "node clean-results.mjs"
+    "pretest": "node clean-results.mjs",
+    "pretest:product": "node clean-results.mjs product",
+    "test:product": "playwright test -c product.config.js",
+    "report:product": "allure generate --clean --single-file out/product-allure-results -o out/product-report"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

@@ -1,0 +1,31 @@
+{
+  "name": "@emberbound/frontend",
+  "description": "Portrait-first field atlas; no runtime dependencies",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fsd": "node scripts/check-fsd.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.engine.json",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "build": "node scripts/build.mjs",
+    "test:e2e": "cd ../qa && npm run test:product"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "linkedom": "0.18.15",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

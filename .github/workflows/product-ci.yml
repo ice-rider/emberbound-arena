@@ -1,0 +1,166 @@
+name: Product CI
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: product-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  readiness:
+    name: Product entrypoints
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - name: Require marker, backend, frontend and scripts
+        env: { QA_BASE_SHA: "${{ github.event.pull_request.base.sha }}" }
+        run: |
+          test -f .github/product-ci.required
+          node qa/product-readiness.mjs
+          node --test qa/summary.test.mjs qa/gates.test.mjs qa/product-evidence.test.mjs
+  go:
+    name: Go quality and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - name: gofmt
+        run: |
+          files="$(gofmt -l .)"
+          if [[ -n "$files" ]]; then printf '%s\n' "$files"; exit 1; fi
+      - run: go vet -mod=readonly ./...
+      - name: golangci-lint including staticcheck
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        with: { version: v2.16.0, working-directory: backend }
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          "$(go env GOPATH)/bin/govulncheck" ./...
+      - run: go build -mod=readonly -trimpath ./...
+      - name: Unit tests, race detector and statement coverage
+        run: |
+          mkdir -p ../qa/out/coverage
+          go test -mod=readonly -race -coverpkg=./... -coverprofile=../qa/out/coverage/go.profile ./...
+          go tool cover -html=../qa/out/coverage/go.profile -o ../qa/out/coverage/go.html
+          grep -q '^.* [0-9][0-9]* [0-9][0-9]*$' ../qa/out/coverage/go.profile
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: go-coverage, path: qa/out/coverage/, overwrite: true, if-no-files-found: error, retention-days: 7 }
+  typescript:
+    name: TypeScript quality and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run lint:fsd
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: grep -Eq '^DA:[0-9]+,[0-9]+' coverage/lcov.info
+      - run: npm run build
+      - run: test -s dist/index.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: ts-coverage, path: frontend/coverage/, overwrite: true, if-no-files-found: error, retention-days: 7 }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: product-dist, path: frontend/dist/, overwrite: true, if-no-files-found: error, retention-days: 7 }
+  storage:
+    uses: ./.github/workflows/integration.yml
+  contracts:
+    name: Battle contracts and renderer model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - run: node --test prototypes/canvas-benchmark/scene.test.mjs
+      - name: Validate battle compatibility and replay invariants
+        working-directory: contracts/battle/v1
+        run: |
+          python3 -m venv "$RUNNER_TEMP/contract-env"
+          "$RUNNER_TEMP/contract-env/bin/pip" install --disable-pip-version-check -r requirements-test.txt
+          "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_contract.py
+  browser:
+    name: Product E2E and Allure
+    needs: typescript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults: { run: { working-directory: qa } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: product-dist, path: frontend/dist }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - name: Product-owned mobile/desktop journeys on built dist
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Generate and verify product report and trace evidence
+        if: "${{ !cancelled() }}"
+        run: npm run report:product && node assert-product-evidence.mjs
+      - name: Check synthetic reporter plumbing separately
+        if: "${{ !cancelled() }}"
+        run: npm test
+      - name: Generate and verify synthetic report
+        if: "${{ !cancelled() }}"
+        run: npm run report && node assert-evidence.mjs
+      - name: Publish browser evidence including on red
+        id: evidence
+        if: "${{ !cancelled() }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            qa/out/allure-results/
+            qa/out/report/
+            qa/out/playwright/**/trace.zip
+            qa/out/playwright/**/*.png
+            qa/out/product-allure-results/
+            qa/out/product-report/
+            qa/out/product-playwright/**/trace.zip
+            qa/out/product-playwright/**/*.png
+      - if: "${{ !cancelled() && steps.evidence.outputs.artifact-url != '' }}"
+        env: { URL: "${{ steps.evidence.outputs.artifact-url }}" }
+        run: printf '[Product + fixture Allure HTML, screenshots and traces](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
+  required:
+    name: Product CI / required
+    if: always()
+    needs: [readiness, go, typescript, storage, contracts, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: No failed, cancelled, skipped or missing job may pass
+        env: { RESULTS: "${{ toJSON(needs) }}" }
+        run: node qa/assert-job-results.mjs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: go-coverage, path: qa/out/coverage }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: ts-coverage, path: qa/out/coverage }
+      - name: Separate measured coverage, never a blended percentage
+        working-directory: qa
+        run: |
+          test -s out/coverage/go.profile
+          test -s out/coverage/lcov.info
+          node summary.mjs --coverage-only >> "$GITHUB_STEP_SUMMARY"
