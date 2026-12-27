@@ -36,3 +36,5 @@ bash infra/integration/verify.sh
 ```
 
 Allure fixture failures can be exercised separately in a disposable checkout: change the displayed selected-member count in qa/fixtures/formation.html; verify both fixture cases fail with screenshot/trace while the product report is unaffected. Never bypass the checks for an empty fixture or absent product.
+
+Current shell templates interpolate only checked-in static copy/art identifiers. Render future server- or user-supplied values via safe DOM text/attribute APIs; do not interpolate them into HTML templates.
