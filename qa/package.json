@@ -1,0 +1,16 @@
+{
+  "name": "emberbound-qa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "report": "allure generate --clean --single-file out/allure-results -o out/report",
+    "summary": "node summary.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "allure-commandline": "2.46.2",
+    "allure-playwright": "3.16.0"
+  }
+}
