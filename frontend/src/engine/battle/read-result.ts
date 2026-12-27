@@ -149,6 +149,12 @@ export function readBattleResult(raw: unknown): BattleResult {
         );
         if (v2 && (!actor(e.actor).hp || targets.some((t) => !actor(t).hp)))
           throw Error("Объявление действия выбывшего героя");
+        if (
+          v2 &&
+          e.skill !== "basic" &&
+          effects.get(actor(e.actor).fighterId)?.control
+        )
+          throw Error("Особый приём под контролем");
         if (new Set(targets).size !== targets.length)
           throw Error("Повтор цели");
         return {
@@ -160,8 +166,8 @@ export function readBattleResult(raw: unknown): BattleResult {
           targets,
           ...(v2
             ? {
-                windupTicks: number(e.windupTicks, 1, 120),
-                recoveryTicks: number(e.recoveryTicks, 1, 120),
+                windupTicks: number(e.windupTicks, 1, limit),
+                recoveryTicks: number(e.recoveryTicks, 1, limit),
               }
             : {}),
         };
@@ -280,6 +286,8 @@ export function readBattleResult(raw: unknown): BattleResult {
       case "heal": {
         fields(e, "kind seq tick actor target amount skill");
         const f = actor(e.target);
+        if (v2 && defeated.has(actor(e.actor).fighterId))
+          throw Error("Действие ранее выбывшего героя");
         if (f.hp === 0) throw Error("Изменение HP выбывшего героя");
         const amount = number(
           e.amount,
