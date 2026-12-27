@@ -1,7 +1,7 @@
 import { requireElement } from "../shared/element.js";
 import { readRoute } from "../shared/routes.js";
 import { camp } from "../pages/camp/index.js";
-import { battle, launchBattle } from "../pages/battle/index.js";
+import { battle, launchBattleWithResult } from "../pages/battle/index.js";
 import { formation, renderFormation } from "../pages/formation/index.js";
 import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
@@ -16,7 +16,8 @@ document.body.append(announcer);
 let generation = 0;
 let art: ReturnType<typeof loadFrames> | undefined;
 let controller: AbortController | undefined;
-let mountedBattle: Awaited<ReturnType<typeof launchBattle>> | undefined;
+let mountedBattle:
+  Awaited<ReturnType<typeof launchBattleWithResult>> | undefined;
 async function draw(focusHeading: boolean) {
   const version = ++generation,
     route = readRoute(location.hash);
@@ -54,12 +55,18 @@ async function draw(focusHeading: boolean) {
       const { catalog, squad } = await getPartySession();
       signal.throwIfAborted();
       const encounter = squad.encounter();
-      const next = await launchBattle(
+      const next = await launchBattleWithResult(
         stage,
         { encounterId: encounter.encounterId, formation: squad.payload() },
         {
           signal,
           arenaName: encounter.name,
+          formation() {
+            location.hash = "formation";
+          },
+          skillNames: Object.fromEntries(
+            catalog.heroes.map((h) => [h.signature.id, h.signature.display]),
+          ),
           heroNames: Object.fromEntries(
             catalog.heroes.map((h) => [h.heroId, h.name]),
           ),

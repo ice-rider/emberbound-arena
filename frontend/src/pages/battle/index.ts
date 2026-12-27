@@ -8,3 +8,4 @@ export const battle: AtlasEntry = {
   scene: "battle",
 };
 export { launchBattle } from "./launch.js";
+export { launchBattleWithResult } from "./with-result.js";
