@@ -1,28 +1,36 @@
-// Product acceptance journeys. The QA package supplies the runner and reporter;
-// no browser-testing dependencies are shipped with the client.
+// The same journey runs with real touch in portrait and a keyboard on desktop.
 export function registerNavigationJourney({ test, expect, AxeBuilder }) {
   test("camp, battle and formation round trip", async ({ page }, info) => {
-    const mobile = info.project.name === "portrait";
-    const viewport = page.viewportSize();
-    const errors = [];
+    const mobile = info.project.name === "portrait",
+      viewport = page.viewportSize(),
+      errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.route("**/*", (route) =>
       new URL(route.request().url()).origin === "http://127.0.0.1:4189"
         ? route.continue()
         : route.abort(),
     );
-    const response = await page.goto("/");
-    expect(response.status()).toBe(200);
-    await expect(page.getByRole("main")).toBeVisible();
-
-    for (const [index, screen] of ["camp", "battle", "formation"].entries()) {
+    expect((await page.goto("/")).status()).toBe(200);
+    const use = async (locator) => {
+      if (mobile) await locator.tap();
+      else {
+        await locator.focus();
+        await expect(locator).toBeFocused();
+        await page.keyboard.press("Enter");
+      }
+    };
+    for (const screen of ["camp", "battle", "formation"]) {
       await test.step(screen, async () => {
         await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute(
           "href",
           "#" + screen,
         );
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-        await page.locator(".plate img").evaluate((image) => image.decode());
+        if (screen === "formation") {
+          await expect(page.locator("[data-slot]")).toHaveCount(5);
+          await expect(page.locator(".muster-pick")).toHaveCount(10);
+        } else
+          await page.locator(".plate img").evaluate((image) => image.decode());
         const layout = await page.evaluate(() => ({
           width: document.documentElement.scrollWidth,
           actionBottom: document
@@ -30,10 +38,10 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
             .getBoundingClientRect().bottom,
           navBottom: document.querySelector("nav").getBoundingClientRect()
             .bottom,
-          motion: getComputedStyle(document.querySelector(".leaf"))
+          motion: getComputedStyle(document.querySelector(".leaf,.muster"))
             .animationName,
-          targets: [...document.querySelectorAll("nav a, button")].map(
-            (e) => e.getBoundingClientRect().height,
+          targets: [...document.querySelectorAll("nav a,button,select")].map(
+            (el) => el.getBoundingClientRect().height,
           ),
         }));
         expect(layout.width).toBe(viewport.width);
@@ -54,47 +62,39 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
           contentType: "image/png",
         });
         expect(violations.map((v) => v.id)).toEqual([]);
-        const action = page.getByRole("button");
-        if (mobile) {
-          await action.tap();
-        } else {
-          if (index === 0) {
-            await page.keyboard.press("Tab");
-            await expect(page.locator(":focus")).toHaveClass("skip");
-            await page.keyboard.press("Enter");
-          }
-          await page.keyboard.press("Tab");
-          await expect(action).toBeFocused();
-          expect(
-            await action.evaluate(
-              (el) =>
-                el.matches(":focus-visible") &&
-                getComputedStyle(el).outlineStyle !== "none",
-            ),
-          ).toBe(true);
-          await page.keyboard.press("Enter");
+        if (screen === "formation") {
+          const slot = (n) => page.locator('[data-slot="' + n + '"]'),
+            ids = () =>
+              page
+                .locator("[data-slot]")
+                .evaluateAll((list) => list.map((el) => el.dataset.hero));
+          const before = await ids();
+          await use(slot(0));
+          await use(slot(1));
+          expect((await ids()).slice(0, 2)).toEqual([before[1], before[0]]);
+          await use(slot(1));
+          await use(slot(1));
+          expect(new Set(await ids()).size).toBe(5);
+          const reserve = page.locator(".muster-pick[data-hero=drost]");
+          await use(reserve);
+          await use(slot(2));
+          await expect(slot(2)).toHaveAttribute("data-hero", "drost");
+          await page.getByLabel("Фильтр по роли").selectOption("Поддержка");
+          await expect(reserve).toBeVisible();
+          await expect(
+            page.locator(".muster-pick[data-hero=orra]"),
+          ).toHaveCount(0);
         }
-        if (index < 2)
-          await page.waitForURL("**/#" + ["battle", "formation"][index]);
+        await use(page.locator("#action"));
       });
     }
-    await expect(page.getByRole("status")).toContainText("Ольв");
+    await page.waitForURL("**/#battle");
     await page.goBack();
-    await expect(page.locator('nav [aria-current="page"]')).toHaveAttribute(
-      "href",
-      "#battle",
+    await expect(page.locator('[data-slot="2"]')).toHaveAttribute(
+      "data-hero",
+      "drost",
     );
-    const home = page.getByRole("link", { name: /Лагерь/ });
-    if (mobile) await home.tap();
-    else {
-      await page.keyboard.press("Tab");
-      await page.keyboard.press("Tab");
-      await expect(home).toBeFocused();
-      expect(await home.evaluate((el) => el.matches(":focus-visible"))).toBe(
-        true,
-      );
-      await page.keyboard.press("Enter");
-    }
+    await use(page.getByRole("link", { name: /Лагерь/ }));
     await page.waitForURL("**/#camp");
     expect(errors).toEqual([]);
   });

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { readRoute } from "../src/shared/routes.ts";
 import { rotateVanguard } from "../src/engine/squad.ts";
-import { startingParty } from "../src/entities/party/index.ts";
+import { readFileSync } from "node:fs";
+const catalog = JSON.parse(
+  readFileSync(
+    new URL("../../content/catalog/v1/roster.json", import.meta.url),
+  ),
+);
 import { createFormation } from "../src/features/formation/index.ts";
 import { camp } from "../src/pages/camp/index.ts";
 import { battle } from "../src/pages/battle/index.ts";
@@ -37,18 +42,26 @@ describe("vanguard", () => {
       expect(rotated).not.toBe(line);
     },
   );
-  it("wraps in order without sharing session state or leaking mutable roster arrays", () => {
-    const active = createFormation();
-    const untouched = createFormation();
-    active.members().pop();
-    expect(active.members()).toEqual(startingParty);
-    const leaders = [];
-    for (let i = 0; i < startingParty.length; i++) {
-      active.advance();
-      leaders.push(active.members()[0].name);
-    }
-    expect(leaders).toEqual(["Ольв", "Мирра", "Эйра"]);
-    expect(untouched.members()).toEqual(startingParty);
-    expect(active.members()).toEqual(startingParty);
+  it("swaps occupied positions atomically; moving a reservist keeps five unique heroes", () => {
+    const team = createFormation(catalog),
+      start = team.payload(),
+      [a, b] = team.members();
+    expect(team.deploy(b.heroId, 0)).toBe(true);
+    expect(team.members().slice(0, 2)).toEqual([b, a]);
+    expect(team.deploy(b.heroId, 0)).toBe(false);
+    expect(team.deploy("unknown", 1)).toBe(false);
+    expect(team.deploy(a.heroId, 5)).toBe(false);
+    const reserve = catalog.heroes.find(
+      (h) => !team.members().some((m) => m.heroId === h.heroId),
+    );
+    expect(team.deploy(reserve.heroId, 0)).toBe(true);
+    expect(new Set(team.payload().map((p) => p.heroId)).size).toBe(5);
+    expect(createFormation(catalog).payload()).toEqual(start);
+    expect(() =>
+      createFormation({
+        ...catalog,
+        encounters: [{ baseline: [start[0], ...start.slice(0, 4)] }],
+      }),
+    ).toThrow();
   });
 });

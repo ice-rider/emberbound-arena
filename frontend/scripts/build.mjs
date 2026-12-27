@@ -19,6 +19,13 @@ execFileSync(process.execPath, [tsc, "-p", "tsconfig.json"], {
 });
 await cp(path.join(root, "public"), dist, { recursive: true });
 
+// Read the accepted content catalog; do not maintain a second frontend stat table.
+await mkdir(path.join(dist, "content"), { recursive: true });
+await cp(
+  path.join(root, "../content/catalog/v1/roster.json"),
+  path.join(dist, "content/roster.json"),
+);
+
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 let total = 0;
 for (const item of entries.filter((e) => e.isFile())) {
