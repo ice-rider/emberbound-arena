@@ -7,7 +7,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("mounts the shipped HTML, follows its primary actions, and announces the new leader", async () => {
+it("mounts the shipped HTML, follows its primary actions, and deploys the selected reserve", async () => {
   const html = await readFile(
     new URL("../public/index.html", import.meta.url),
     "utf8",
@@ -17,6 +17,34 @@ it("mounts the shipped HTML, follows its primary actions, and announces the new 
   vi.stubGlobal("document", document);
   vi.stubGlobal("window", window);
   vi.stubGlobal("location", location);
+  vi.stubGlobal("HTMLElement", window.HTMLElement);
+  const roster = JSON.parse(
+    await readFile(
+      new URL("../../content/catalog/v1/roster.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const manifest = {
+    version: 1,
+    heroCell: 96,
+    portraitCell: 64,
+    poses: { idle: 0, breathe: 1 },
+    heroes: Object.fromEntries(
+      roster.heroes.map((hero, row) => [hero.heroId, { row }]),
+    ),
+  };
+  vi.stubGlobal("fetch", async (url) => ({
+    ok: true,
+    json: async () => (url.endsWith("manifest.json") ? manifest : roster),
+  }));
+  vi.stubGlobal(
+    "Image",
+    class {
+      naturalWidth = 960;
+      naturalHeight = 960;
+      async decode() {}
+    },
+  );
   await import("../src/app/main.ts");
 
   const current = () =>
@@ -31,19 +59,21 @@ it("mounts the shipped HTML, follows its primary actions, and announces the new 
   document.querySelector(".skip").click();
   expect(focus).toHaveBeenCalledOnce();
   action();
-  expect(location.hash).toBe("#battle");
-  hashChange();
-  expect(current()).toBe("#battle");
-  action();
   expect(location.hash).toBe("#formation");
   hashChange();
   expect(current()).toBe("#formation");
-  expect(document.title).toBe("Передний край · Emberbound");
-  action();
-  expect(document.querySelector("[role=status]").textContent).toBe(
-    "Теперь ведёт отряд: Ольв",
+  expect(document.title).toBe("Боевой строй · Emberbound");
+  await vi.waitFor(() =>
+    expect(document.querySelectorAll("[data-slot]").length).toBe(5),
   );
-  expect(document.querySelector("#roster li").textContent).toContain("Ольв");
+  document.querySelector(".muster-pick[data-hero=drost]").click();
+  document.querySelector("[data-slot='0']").click();
+  expect(document.querySelector("[role=status]").textContent).toContain(
+    "Дрост",
+  );
+  expect(document.querySelector("[data-slot='0']").dataset.hero).toBe("drost");
+  action();
+  expect(location.hash).toBe("#battle");
   location.hash = "#invalid";
   hashChange();
   expect(current()).toBe("#camp");

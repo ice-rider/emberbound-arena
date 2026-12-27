@@ -1,10 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseHTML } from "linkedom";
 import { requireElement } from "../src/shared/element.ts";
-import { renderEntry, renderParty } from "../src/widgets/atlas/index.ts";
+import { renderEntry } from "../src/widgets/atlas/index.ts";
 import { camp } from "../src/pages/camp/index.ts";
-import { formation } from "../src/pages/formation/index.ts";
-import { startingParty } from "../src/entities/party/index.ts";
 
 describe("atlas sheet", () => {
   let stage;
@@ -19,7 +17,7 @@ describe("atlas sheet", () => {
     vi.unstubAllGlobals();
   });
   it("uses the scene's artwork, accessible heading and primary action", () => {
-    renderEntry(stage, camp, startingParty);
+    renderEntry(stage, camp);
     expect(stage.querySelector("img").getAttribute("src")).toBe(
       "./art/camp.svg",
     );
@@ -28,21 +26,5 @@ describe("atlas sheet", () => {
       "screen-title",
     );
     expect(stage.querySelector("button").textContent).toContain(camp.action);
-    expect(stage.querySelector("#roster").children.length).toBe(0);
-  });
-  it("replaces the full roster without interpreting scout names as markup", () => {
-    renderEntry(stage, formation, startingParty);
-    expect(stage.querySelectorAll("ol > li").length).toBe(3);
-    renderParty(stage, [{ name: "<b>Лира</b>", role: "Разведчик" }]);
-    expect(stage.querySelectorAll("li").length).toBe(1);
-    expect(stage.querySelector("li").textContent).toContain("<b>Лира</b>");
-    expect(stage.querySelector("li b")).toBeNull();
-    renderParty(stage, []);
-    expect(stage.querySelectorAll("li").length).toBe(0);
-  });
-  it("makes a broken mount point visible rather than silently dropping the update", () => {
-    expect(() => renderParty(stage, startingParty)).toThrow(
-      "Missing template element: #roster",
-    );
   });
 });
