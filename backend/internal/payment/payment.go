@@ -123,11 +123,16 @@ func (s Service) Reconcile(ctx context.Context, account, purchaseID string) (Sta
 		}
 		order := prior
 		if !exists {
-			benefit, ok := s.Catalog.Lookup(proof.SKU)
-			if !ok || benefit.Units <= 0 || !validID(benefit.Code) {
-				return UnknownSKU
+			order = Order{Key: key, Account: account, SKU: proof.SKU, State: Pending}
+			// A trusted revocation must survive deletion or future addition of a SKU.
+			// An ungranted tombstone requires no catalog benefit and creates no ledger line.
+			if proof.State != Revoked {
+				benefit, ok := s.Catalog.Lookup(proof.SKU)
+				if !ok || benefit.Units <= 0 || !validID(benefit.Code) {
+					return UnknownSKU
+				}
+				order.Benefit = benefit
 			}
-			order = Order{Key: key, Account: account, SKU: proof.SKU, State: Pending, Benefit: benefit}
 		} else {
 			switch order.State {
 			case Pending, Verified, Granted, Revoked:
