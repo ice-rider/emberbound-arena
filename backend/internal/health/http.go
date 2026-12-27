@@ -28,5 +28,7 @@ func Handler(ready func(context.Context) error) http.Handler {
 func reply(w http.ResponseWriter, code int, status string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(struct{ Status string `json:"status"` }{status})
+	_ = json.NewEncoder(w).Encode(struct {
+		Status string `json:"status"`
+	}{status})
 }
