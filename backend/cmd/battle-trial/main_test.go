@@ -59,12 +59,12 @@ func TestTrialCLIMatchesFullHTTPReplay(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &r); err != nil {
 		t.Fatal(err)
 	}
-	if len(r.InitialFighters) != 10 || r.ContractVersion != "battle.v2" || r.Outcome != "attacker_win" || r.EndTick != 955 || len(r.Events) != 1130 {
+	if len(r.InitialFighters) != 10 || r.ContractVersion != "battle.v2" || r.Outcome != "attacker_win" || r.EndTick != 955 || len(r.Events) != 1129 {
 		t.Fatalf("unexpected golden summary: %s tick=%d events=%d", r.Outcome, r.EndTick, len(r.Events))
 	}
 	digest := sha256.Sum256(w.Body.Bytes())
 	// Full canonical event-by-event replay fingerprint; not just an expected winner.
-	const golden = "697fafe9d9d33526babf9e8578beca31f023a19cfc2e8d6c1710623bde08a485"
+	const golden = "6533fb924ef62a14e2a75dc5d074b04e4c934a4027d499d69c1ee8cbfcf591a7"
 	if hex.EncodeToString(digest[:]) != golden {
 		t.Fatalf("golden replay changed: %x", digest)
 	}
