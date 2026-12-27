@@ -38,7 +38,7 @@ func (r *recorder) Eliminated() bool { return r.tick == r.done }
 func setup() (Request, Snapshot) {
 	refs := Refs{Rules: RulesVersion, Catalog: "roster.v1", Snapshot: "snapshot-1"}
 	s := Snapshot{Refs: refs}
-	for i, id := range []string{"z", "i", "h", "g", "f", "b", "a", "e", "d", "c"} {
+	for i, id := range []string{"z", "b", "h", "g", "f", "i", "a", "e", "d", "c"} {
 		side := Attacker
 		if i >= 5 {
 			side = Defender
