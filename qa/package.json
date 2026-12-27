@@ -10,7 +10,10 @@
     "pretest": "node clean-results.mjs",
     "pretest:product": "node clean-results.mjs product",
     "test:product": "playwright test -c product.config.js",
-    "report:product": "allure generate --clean --single-file out/product-allure-results -o out/product-report"
+    "report:product": "allure generate --clean --single-file out/product-allure-results -o out/product-report",
+    "pretest:battle": "node clean-results.mjs battle",
+    "test:battle": "playwright test -c battle.config.mjs",
+    "report:battle": "allure generate --clean --single-file out/battle-allure-results -o out/battle-report"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
