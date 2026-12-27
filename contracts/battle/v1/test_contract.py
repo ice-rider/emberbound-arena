@@ -51,6 +51,90 @@ class BattleContract(unittest.TestCase):
         self.result["events"][0]["kind"] = "unrecognized"
         self.rejects("INVALID_SHAPE", validate_result, self.result, self.input)
 
+    def test_public_replay_without_seed_or_private_input(self):
+        validate_result(self.result)
+        self.assertNotIn("seed", self.result)
+        self.assertNotIn("loadoutId", self.result["initialFighters"][0])
+
+    def test_private_loadout_leak_rejected(self):
+        self.rejects("INVALID_SHAPE", validate_result, read("examples/invalid-private-result.json"))
+
+    def test_missing_or_malformed_initial_snapshot(self):
+        for changed in (
+            lambda result: result.pop("initialFighters"),
+            lambda result: result["initialFighters"].pop(),
+            lambda result: result["initialFighters"][0].pop("heroId"),
+            lambda result: result["initialFighters"][0].update(side="neutral"),
+            lambda result: result["initialFighters"][0].update(maxHp=0),
+            lambda result: result["initialFighters"][0].update(hp=0),
+            lambda result: result["initialFighters"][0].update(energy=-1),
+            lambda result: result["initialFighters"][0].update(slot=6),
+        ):
+            with self.subTest(change=changed):
+                result = deepcopy(self.result)
+                changed(result)
+                self.rejects("INVALID_SHAPE", validate_result, result, self.input)
+
+    def test_initial_state_unknown_duplicate_and_context_mismatch(self):
+        for key, value, code in (
+            ("fighterId", "unknown", "UNKNOWN_FIGHTER"),
+            ("fighterId", "d1", "ROSTER_MISMATCH"),
+            ("slot", 2, "ROSTER_MISMATCH"),
+            ("heroId", "another-hero", "ROSTER_MISMATCH"),
+            ("side", "defender", "ROSTER_MISMATCH"),
+        ):
+            with self.subTest(key=key, value=value):
+                changed = deepcopy(self.result)
+                changed["initialFighters"][0][key] = value
+                self.rejects(code, validate_result, changed, self.input)
+
+    def test_initial_duplicate_ids_and_slots_without_server_input(self):
+        for key, value, code in (("fighterId", "a2", "DUPLICATE_FIGHTER"), ("slot", 2, "DUPLICATE_SLOT")):
+            with self.subTest(key=key):
+                changed = deepcopy(self.result)
+                changed["initialFighters"][0][key] = value
+                self.rejects(code, validate_result, changed)
+
+    def test_resource_ranges_and_server_snapshot_binding(self):
+        trusted = deepcopy(self.result["initialFighters"])
+        validate_result(self.result, self.input, resolved_initial=trusted)
+        for key, value in (("hp", 101), ("energy", 1001)):
+            with self.subTest(key=key):
+                result = deepcopy(self.result)
+                result["initialFighters"][0][key] = value
+                self.rejects("INVALID_RANGE", validate_result, result)
+        self.result["initialFighters"][0]["maxHp"] = 101
+        self.rejects("SNAPSHOT_MISMATCH", lambda: validate_result(self.result, self.input, resolved_initial=trusted))
+
+    def test_cast_targets_and_energy(self):
+        for key, value, code in (("targets", ["nonexistent"], "UNKNOWN_FIGHTER"), ("targets", ["d1", "d1"], "INVALID_SHAPE")):
+            with self.subTest(key=key):
+                result = deepcopy(self.result)
+                result["events"][0][key] = value
+                self.rejects(code, validate_result, result)
+        result = deepcopy(self.result)
+        result["events"][2]["value"] = 1001
+        self.rejects("INVALID_RANGE", validate_result, result)
+        result = deepcopy(self.result)
+        result["events"][2]["target"] = "nonexistent"
+        self.rejects("UNKNOWN_FIGHTER", validate_result, result)
+
+    def test_hp_replay_is_bounded_and_defeat_cannot_be_forged(self):
+        result = deepcopy(self.result)
+        result["events"][1]["amount"] = 101
+        self.rejects("INVALID_HP", validate_result, result)
+        result = deepcopy(self.result)
+        result["events"][3]["amount"] = 19
+        self.rejects("INVALID_HP", validate_result, result)
+        result = deepcopy(self.result)
+        result["events"] = result["events"][:2]
+        result["events"][1]["amount"] = 100
+        self.rejects("MISSING_DEFEAT", validate_result, result)
+        result["events"].append({"kind": "defeat", "seq": 2, "tick": 20, "target": "d1"})
+        validate_result(result)
+        result["events"][-1]["target"] = "d2"
+        self.rejects("INVALID_DEFEAT", validate_result, result)
+
 
 if __name__ == "__main__":
     unittest.main()

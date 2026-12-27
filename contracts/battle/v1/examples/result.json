@@ -12,7 +12,10 @@
       "seq": 0,
       "tick": 20,
       "actor": "a1",
-      "skill": "iron-chime"
+      "skill": "iron-chime",
+      "targets": [
+        "d1"
+      ]
     },
     {
       "kind": "damage",
@@ -24,15 +27,142 @@
       "amount": 18
     },
     {
-      "kind": "heal",
+      "kind": "energy",
       "seq": 2,
+      "tick": 20,
+      "target": "a1",
+      "value": 1000
+    },
+    {
+      "kind": "heal",
+      "seq": 3,
       "tick": 34,
       "actor": "d3",
       "target": "d1",
       "skill": "clear-brook",
       "amount": 7
+    },
+    {
+      "kind": "cast",
+      "seq": 4,
+      "tick": 40,
+      "actor": "a1",
+      "skill": "kiln-meteor",
+      "targets": [
+        "d2",
+        "d3"
+      ]
+    },
+    {
+      "kind": "energy",
+      "seq": 5,
+      "tick": 40,
+      "target": "a1",
+      "value": 0
     }
   ],
   "outcome": "draw",
-  "reason": "time_limit"
+  "reason": "time_limit",
+  "initialFighters": [
+    {
+      "fighterId": "a1",
+      "side": "attacker",
+      "slot": 1,
+      "heroId": "kiln-sentinel",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 800
+    },
+    {
+      "fighterId": "a2",
+      "side": "attacker",
+      "slot": 2,
+      "heroId": "mossbinder",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "a3",
+      "side": "attacker",
+      "slot": 3,
+      "heroId": "glimmer-moth",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "a4",
+      "side": "attacker",
+      "slot": 4,
+      "heroId": "agate-keeper",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "a5",
+      "side": "attacker",
+      "slot": 5,
+      "heroId": "windmiller",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "d1",
+      "side": "defender",
+      "slot": 1,
+      "heroId": "waxguard",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "d2",
+      "side": "defender",
+      "slot": 2,
+      "heroId": "pearl-watcher",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "d3",
+      "side": "defender",
+      "slot": 3,
+      "heroId": "flint-herald",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "d4",
+      "side": "defender",
+      "slot": 4,
+      "heroId": "lake-scribe",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    },
+    {
+      "fighterId": "d5",
+      "side": "defender",
+      "slot": 5,
+      "heroId": "opal-sworn",
+      "maxHp": 100,
+      "hp": 100,
+      "maxEnergy": 1000,
+      "energy": 0
+    }
+  ]
 }
