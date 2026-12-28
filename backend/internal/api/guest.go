@@ -62,6 +62,14 @@ func GuestRoutes(s guest.Service, wallet WalletReader) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
+		if r.URL.Path != guestPath {
+			var valid bool
+			ctx, valid = expectedProfile(ctx, r, false)
+			if !valid {
+				fail(w, 400, "invalid_request")
+				return
+			}
+		}
 		var body any
 		var err error
 		status := http.StatusOK
@@ -93,6 +101,10 @@ func GuestRoutes(s guest.Service, wallet WalletReader) http.Handler {
 		}
 		if errors.Is(err, guest.ErrUnauthenticated) {
 			fail(w, 401, "unauthenticated")
+			return
+		}
+		if errors.Is(err, guest.ErrProfileChanged) {
+			fail(w, 409, "profile_changed")
 			return
 		}
 		if err != nil {

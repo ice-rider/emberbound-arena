@@ -36,6 +36,11 @@ export function renderFormation(
   catalog: Roster,
   art: ArtFrames,
   announce: (message: string) => void,
+  options: {
+    campaign?: boolean;
+    levels?: Record<string, number>;
+    onHero?: (hero: Hero, art: ArtFrames) => void;
+  } = {},
 ) {
   const heroes = catalog.heroes;
   let chosen: string | null = null,
@@ -142,11 +147,24 @@ export function renderFormation(
       node("p", "", current.signature.display),
     );
     const stats = node("div", "muster-stat");
+    stats.dataset.hero = current.heroId;
     stats.append(
-      node("small", "", "ЗДОРОВЬЕ"),
-      node("strong", "", current.baseStats.hp + " HP"),
+      node("small", "", options.campaign ? "УРОВЕНЬ" : "ЗДОРОВЬЕ"),
+      node(
+        "strong",
+        "",
+        options.campaign
+          ? String(options.levels?.[current.heroId] ?? "—")
+          : current.baseStats.hp + " HP",
+      ),
     );
     detail.append(visual(current, "portrait"), info, stats);
+    if (options.onHero) {
+      const level = node("button", "muster-growth", "Развитие");
+      level.type = "button";
+      level.onclick = () => options.onHero?.(current, art);
+      detail.append(level);
+    }
     hint.textContent = chosen
       ? "Выбери позицию на поле для героя «" + current.name + "»."
       : "Выбери героя, затем позицию. Двое из строя поменяются местами.";
@@ -250,7 +268,15 @@ export function renderFormation(
     update();
   });
   const action = host.querySelector<HTMLButtonElement>("#action")!;
+  if (options.campaign) {
+    encounter.hidden = true;
+    action.textContent = "Вернуться к походу →";
+  }
   const enterBattle = () => {
+    if (options.campaign) {
+      location.hash = "campaign";
+      return;
+    }
     location.hash = "battle";
   };
   action.addEventListener("click", enterBattle);

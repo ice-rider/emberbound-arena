@@ -1,0 +1,167 @@
+import { renderCamp } from "../pages/camp/index.js";
+import { getPartySession } from "../features/formation/index.js";
+import { loadFrames } from "../entities/hero-art/index.js";
+import {
+  activeBook,
+  readMap,
+  submitBattle,
+  message,
+  ownerChanged,
+  type BattleReceipt,
+} from "../features/campaign/index.js";
+import type { Battlefield } from "../widgets/battlefield/index.js";
+let selected = "";
+type Params = {
+  stage: HTMLElement;
+  state: Awaited<ReturnType<typeof getPartySession>>;
+  frames: Awaited<ReturnType<typeof loadFrames>>;
+  signal: AbortSignal;
+  draw: (f: boolean) => Promise<void>;
+  setBattle: (b: Battlefield) => void;
+};
+export async function renderNative(
+  route: "camp" | "campaign" | "battle",
+  params: Params,
+) {
+  const { stage, state, frames, signal, draw, setBattle } = params;
+  const heroNames = Object.fromEntries(
+    state.catalog.heroes.map((h) => [h.heroId, h.name]),
+  );
+  const skillNames = Object.fromEntries(
+    state.catalog.heroes.map((h) => [h.signature.id, h.signature.display]),
+  );
+  const onBattle = async (r: BattleReceipt, name: string) => {
+    const { mountBattlefield } =
+      await import("../widgets/battlefield/index.js");
+    const { showDebrief } = await import("../widgets/battle-result/index.js");
+    signal.throwIfAborted();
+    let close: (() => void) | undefined;
+    const field = await mountBattlefield(
+      stage,
+      r.battle,
+      new URL("../art/battle/v1/", import.meta.url),
+      {
+        signal,
+        arenaName: name,
+        heroNames,
+        onFinish(result) {
+          close = showDebrief(stage, result, {
+            heroNames,
+            skillNames,
+            arenaName: name,
+            receipt: r.firstClear
+              ? "Первая победа: +" + r.coinsGranted + " мон."
+              : "Награда за этот бой: " + r.coinsGranted + " мон.",
+            backToMap: () => {
+              if (location.hash === "#campaign") void draw(true);
+              else location.hash = "campaign";
+            },
+            formation: () => {
+              location.hash = "formation";
+            },
+            replay: () => field.restart(),
+          });
+        },
+      },
+    );
+    if (signal.aborted) {
+      field.dispose();
+      return;
+    }
+    const title = stage.querySelector("h1");
+    if (title) {
+      title.id = "screen-title";
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    setBattle({
+      replay: field.replay,
+      restart: () => field.restart(),
+      dispose() {
+        close?.();
+        field.dispose();
+      },
+    });
+  };
+  if (route !== "camp") {
+    const { renderCampaign } = await import("../pages/campaign/index.js");
+    if (signal.aborted) return;
+    await renderCampaign(stage, {
+      signal,
+      art: frames,
+      heroNames,
+      squad: () => state.squad.payload(),
+      onBattle,
+    });
+    return;
+  }
+  const book = await activeBook();
+  const map = await readMap(book.owner);
+  if (signal.aborted) return;
+  const nodes = map.nodes.filter((n) => n.status !== "locked");
+  const first =
+    nodes.find((n) => n.id === selected) ??
+    nodes.find((n) => n.status === "available") ??
+    nodes[0];
+  if (!first) throw Error("Нет доступного маршрута");
+  const chapter = (id: string) => {
+    const n = nodes.find((v) => v.id === id);
+    return (
+      map.chapters.find((c) => c.id === n?.chapterId)?.name.toUpperCase() ??
+      "КАМПАНИЯ"
+    );
+  };
+  renderCamp(stage, state.squad, state.catalog, frames, {
+    nodes,
+    chapter,
+    index: nodes.indexOf(first),
+    pending: !!book.pending,
+    select(id) {
+      selected = id;
+    },
+    async start(id) {
+      const node = nodes.find((n) => n.id === id);
+      if (!node) return;
+      const action = stage.querySelector<HTMLButtonElement>("#action")!;
+      action.disabled = true;
+      action.textContent = "Выходим…";
+      const order = book.start({
+        kind: "battle",
+        key: crypto.randomUUID(),
+        nodeId: id,
+        formation: state.squad.payload(),
+      });
+      if (order.kind !== "battle") {
+        location.hash = "campaign";
+        return;
+      }
+      try {
+        const receipt = await submitBattle(book, order, node.name);
+        if (receipt.firstClear) selected = "";
+        if (!signal.aborted) await onBattle(receipt, node.name);
+      } catch (e) {
+        if (signal.aborted) return;
+        if (ownerChanged(e)) {
+          stage.replaceChildren();
+          const retry = document.createElement("button");
+          retry.textContent = "Обновить профиль";
+          retry.onclick = () => void draw(true);
+          const warning = document.createElement("p");
+          warning.setAttribute("role", "alert");
+          warning.textContent = message(e);
+          stage.append(warning, retry);
+          return;
+        }
+        const err = document.createElement("p");
+        err.setAttribute("role", "alert");
+        err.textContent = message(e);
+        action.parentElement?.after(err);
+        action.textContent = "К карте и квитанции";
+        action.disabled = false;
+        action.onclick = () => {
+          location.hash = "campaign";
+        };
+      }
+    },
+  });
+}

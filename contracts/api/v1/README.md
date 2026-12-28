@@ -55,3 +55,36 @@ The hosted Product E2E job runs two Chromium contexts against the compiled API a
 ## Wallet projection
 
 `GET /api/v1/profile/wallet` uses that same secure guest cookie and rejects all query parameters and request bodies. Returns e.g. `{"coins":"0"}` with private/no-store caching. The decimal string represents a nonnegative signed-64-bit integer without browser rounding. The authenticated server-side gameplay use cases own all postings; this API cannot grant, spend or select another player's wallet.
+
+### Stateful campaign (#69)
+
+`GET /api/v1/campaign` returns the authenticated player's versioned map, actual owned
+hero levels and encounter previews. Its statuses are `locked`, `available` and
+`cleared`; an AND junction opens only after every prerequisite clear. Unlike the
+anonymous trial, `POST /api/v1/campaign/battles` requires the guest cookie,
+`Idempotency-Key` and `X-Expected-Profile`. Send only `nodeId` and the five `{slot,heroId}` picks. Keep the
+key for a transport retry; generate a new key for an intentional rematch.
+
+The server plays the shared `classic-skills-v2` simulation using stored levels and
+the published node seed/defenders. The envelope contains the v2 replay in `battle`,
+plus `nodeId`, `firstClear`, and `coinsGranted`. It commits the replay, first-clear
+record, any idle-rate checkpoint and coin journal together. A lost response can
+be retried after restart; retries never recalculate from newer levels. A defeat,
+draw, or new win on an already cleared node grants zero coins. No public money,
+ownership, seed, level, outcome, or wall-clock override exists.
+
+
+### Identity continuity on every command
+
+Capture the guest bootstrap response `id` with the intent and idempotency key.
+Every campaign battle, idle claim and hero upgrade POST requires exactly one
+`X-Expected-Profile` header containing that canonical UUID. The same optional
+header protects private profile, inventory, wallet, campaign, idle and upgrade GET
+projections. Missing mandatory, malformed or repeated headers return 400
+`invalid_request`. Invalid bearer returns 401; a valid bearer mapped to a
+different UUID returns 409 `profile_changed` before receipt lookup, data read or
+mutation. No identity data is included in that error; the header is a
+precondition, **not** an owner selector or credential. Never update a pending
+command's expected UUID when the cookie changes. Re-bootstrap deliberately and
+only retry that command when its original profile is active. The session-entry
+endpoint itself remains unbound for initial identity discovery or recovery.

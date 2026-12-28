@@ -148,6 +148,14 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/vertical-contract"
           "$RUNNER_TEMP/vertical-contract/bin/pip" install --disable-pip-version-check -r ../contracts/battle/v1/requirements-test.txt
           echo "QA_CONTRACT_PYTHON=$RUNNER_TEMP/vertical-contract/bin/python" >> "$GITHUB_ENV"
+      - name: Verify atomic hero upgrades in their own PostgreSQL database
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+          HERO_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/hero_test?sslmode=disable
+        run: |
+          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE hero_test'
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$HERO_TEST_DSN" -f "$f"; done
+          (cd ../backend && go test -mod=readonly -race -count=1 -v ./internal/heroupgradepg)
       - name: Verify two guest browsers across a real API restart
         env:
           GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
@@ -155,15 +163,39 @@ jobs:
           for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
           (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
           npx --no-install playwright test -c guest.config.mjs
+      - name: Replay an authoritative campaign battle across a real API process restart
+        env:
+          CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: |
+          python3 campaign/restart.py out/bin/guest-api
+          python3 campaign/hero_growth.py out/bin/guest-api
+          python3 campaign/owner_guard.py out/bin/guest-api
+      - name: Play campaign and recover a lost chest receipt on real PostgreSQL
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c campaign-ui.config.mjs
+      - name: Hero upgrade UI using real quotes, recovery and profile isolation
+        env:
+          UPGRADE_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c upgrade.config.mjs
+      - name: Generate hero upgrade UI Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/upgrade-allure-results -o out/upgrade-report
+      - name: Generate native campaign UI Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/campaign-ui-allure-results -o out/campaign-ui-report
       - name: Generate guest session Allure report
         if: "${{ !cancelled() }}"
         run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report
       - name: Play a capped day across two guests, a cold restart and cache outage
         run: |
-          if ! command -v redis-server >/dev/null || ! command -v redis-cli >/dev/null || ! test -x "$(pg_config --bindir)/initdb"; then
+          pg_bin="$(pg_config --bindir 2>/dev/null || true)"
+          if ! command -v redis-server >/dev/null || ! command -v redis-cli >/dev/null || ! test -x "$pg_bin/initdb"; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends redis-server postgresql-16
+            pg_bin=/usr/lib/postgresql/16/bin
           fi
+          export QA_PG_BIN="$pg_bin"
           node clean-results.mjs daily
           npx --no-install playwright test -c daily.config.mjs
       - name: Generate the daily-cycle Allure report
@@ -208,6 +240,10 @@ jobs:
             qa/out/guest-report/
             qa/out/daily-allure-results/
             qa/out/daily-report/
+            qa/out/campaign-ui-allure-results/
+            qa/out/campaign-ui-report/
+            qa/out/upgrade-allure-results/
+            qa/out/upgrade-report/
             qa/out/battle-allure-results/
             qa/out/battle-report/
             qa/out/battle-playwright/**/trace.zip

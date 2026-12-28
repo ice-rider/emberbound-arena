@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, readFile, readdir, rm } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -20,6 +20,19 @@ execFileSync(process.execPath, [tsc, "-p", "tsconfig.json"], {
   stdio: "inherit",
 });
 await cp(path.join(root, "public"), dist, { recursive: true });
+const mode = process.env.EMBER_GAME_MODE ?? "campaign";
+if (!["training", "campaign"].includes(mode))
+  throw Error("Unknown EMBER_GAME_MODE");
+if (mode === "training") {
+  const index = path.join(dist, "index.html");
+  await writeFile(
+    index,
+    (await readFile(index, "utf8")).replace(
+      'data-game-mode="campaign"',
+      'data-game-mode="training"',
+    ),
+  );
+}
 // The battle screen shares one versioned atlas with the formation editor. Only runtime files ship.
 const battleArt = path.join(root, "../art/battle/v1");
 await mkdir(path.join(dist, "art/battle/v1"), { recursive: true });
@@ -44,15 +57,38 @@ await cp(
 
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 let core = 0,
-  camp = 0;
+  camp = 0,
+  campaign = 0,
+  upgrade = 0;
 for (const item of entries.filter((e) => e.isFile())) {
   const full = path.join(item.parentPath, item.name);
   const bytes = gzipSync(await readFile(full), { level: 9 }).byteLength;
   if (full === path.join(dist, "art/ash-weir.webp")) camp += bytes;
+  else if (
+    full === path.join(dist, "app/formation-native.js") ||
+    full.startsWith(path.join(dist, "features/hero-upgrade") + path.sep) ||
+    full === path.join(dist, "hero-upgrade.css")
+  )
+    upgrade += bytes;
+  else if (
+    full === path.join(dist, "app/campaign.js") ||
+    full.startsWith(path.join(dist, "features/campaign") + path.sep) ||
+    full.startsWith(path.join(dist, "pages/campaign") + path.sep) ||
+    full === path.join(dist, "campaign.css") ||
+    full === path.join(dist, "art/campaign-terrain.svg")
+  )
+    campaign += bytes;
   else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${core + camp} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}.`,
+  `Deployable frontend: ${core + camp + campaign + upgrade} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288, native formation + on-demand upgrade ${upgrade}/6144.`,
 );
-if (!camp || camp > campLimit || core > coreLimit)
+if (
+  !camp ||
+  camp > campLimit ||
+  core > coreLimit ||
+  campaign > 12288 ||
+  upgrade > 6144 ||
+  !upgrade
+)
   throw Error("Frontend transfer budget exceeded");
