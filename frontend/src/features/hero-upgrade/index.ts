@@ -41,7 +41,7 @@ export function openHeroUpgrade(options: HeroDetail) {
   dlg.className = "forge";
   dlg.setAttribute("aria-label", "Улучшение героя");
   dlg.innerHTML =
-    '<header><span class="forge-face" aria-hidden="true"></span><div><small>КУЗНИЦА ОТРЯДА</small><h2></h2><i></i></div><button type="button" class="forge-close" aria-label="Закрыть">×</button></header><main><p class="forge-level"></p><dl></dl><p class="forge-wallet"></p><p class="forge-note" role="status" aria-live="polite"></p><button class="forge-act" type="button" hidden></button><button type="button" class="forge-earn" hidden>За монетами →</button></main>';
+    '<header><span class="forge-face" aria-hidden="true"></span><div><small>База уровня · без снаряжения</small><h2></h2><i></i></div><button type="button" class="forge-close" aria-label="Закрыть">×</button></header><main><p class="forge-level"></p><dl></dl><p class="forge-wallet"></p><p class="forge-note" role="status" aria-live="polite"></p><button class="forge-act" type="button" hidden></button><button type="button" class="forge-earn" hidden>За монетами →</button></main>';
   const get = <T extends HTMLElement>(sel: string) =>
     dlg.querySelector<T>(sel)!;
   get(".forge-face").style.cssText = options.portraitStyle;

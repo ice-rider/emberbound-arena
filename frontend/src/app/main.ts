@@ -7,6 +7,7 @@ import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
 
 const entries = {
+  equipment: { title: "Снаряжение" },
   camp,
   battle,
   formation,
@@ -53,12 +54,29 @@ async function draw(focusHeading: boolean) {
   controller = new AbortController();
   const { signal } = controller;
   for (const link of document.querySelectorAll<HTMLAnchorElement>("nav a")) {
-    if (link.getAttribute("href") === "#" + route)
+    if (
+      link.getAttribute("href") ===
+      "#" + (route === "equipment" ? "collection" : route)
+    )
       link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   document.title = entries[route].title + " · Emberbound";
   document.body.dataset.route = route;
+  if (route === "equipment") {
+    if (training) {
+      stage.textContent = "Снаряжение недоступно в учебном режиме.";
+      return;
+    }
+    stage.textContent = "Открываем мастерскую…";
+    try {
+      const { renderEquipment } = await import("../pages/equipment/index.js");
+      if (!signal.aborted) await renderEquipment(stage, signal);
+    } catch {
+      if (!signal.aborted) errorScreen("Снаряжение недоступно.");
+    }
+    return;
+  }
   if (route !== "battle" || !training) {
     stage.textContent = "Собираем отряд…";
     try {

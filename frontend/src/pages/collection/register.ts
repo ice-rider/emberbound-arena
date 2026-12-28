@@ -4,7 +4,7 @@ import {
   schools,
   type Hero,
 } from "../../entities/party/index.js";
-import { el, button } from "./elements.js";
+import { el, button, link } from "./elements.js";
 export function renderCrew(
   screen: HTMLElement,
   levels: Map<string, number>,
@@ -153,6 +153,10 @@ export function renderHero(
     el("h3", "Умение"),
     skill,
     button("Повысить уровень", upgrade),
+    link(
+      "Снаряжение",
+      "#equipment?hero=" + encodeURIComponent(hero.heroId) + "&from=collection",
+    ),
   );
   host.append(panel);
 }

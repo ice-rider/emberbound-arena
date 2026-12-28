@@ -213,6 +213,13 @@ jobs:
       - name: Generate collection Allure report
         if: always()
         run: npx --no-install allure generate --clean --single-file out/collection-allure-results -o out/collection-report
+      - name: Play earned equipment, rank, stale quote and owner-safe recovery
+        env:
+          EQUIPMENT_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c equipment.config.mjs
+      - name: Generate equipment UI Allure report
+        if: "${{ !cancelled() && hashFiles('qa/out/equipment-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/equipment-allure-results -o out/equipment-ui-report
       - name: Generate hero upgrade UI Allure report
         if: "${{ !cancelled() }}"
         run: npx --no-install allure generate --clean --single-file out/upgrade-allure-results -o out/upgrade-report
@@ -283,6 +290,8 @@ jobs:
             qa/out/campaign-ui-report/
             qa/out/upgrade-allure-results/
             qa/out/upgrade-report/
+            qa/out/equipment-allure-results/
+            qa/out/equipment-ui-report/
             qa/out/collection-allure-results/
             qa/out/collection-report/
             qa/out/battle-allure-results/

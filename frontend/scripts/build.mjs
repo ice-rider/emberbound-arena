@@ -86,6 +86,32 @@ for (const id of ids)
     path.join(root, "../art/hero-detail", id + ".webp"),
     path.join(detailDir, id + ".webp"),
   );
+// Derived read-only UI catalog; single authoritative content source as before.
+const gear = JSON.parse(
+  await readFile(
+    path.join(root, "../content/equipment/v1/equipment.json"),
+    "utf8",
+  ),
+);
+const standard = JSON.parse(
+  await readFile(path.join(root, "../content/catalog/v1/roster.json"), "utf8"),
+);
+const extra = JSON.parse(
+  await readFile(
+    path.join(root, "../content/acquisition/v1/pool.json"),
+    "utf8",
+  ),
+);
+await writeFile(
+  path.join(dist, "content/equipment-view.json"),
+  JSON.stringify({
+    ...gear,
+    heroes: [...standard.heroes, ...extra.recruits].map(
+      ({ heroId, role, name }) => ({ heroId, role, name }),
+    ),
+  }),
+);
+let equipment = 0;
 let details = 0,
   largestDetail = 0;
 let collection = 0,
@@ -117,6 +143,14 @@ for (const item of entries.filter((e) => e.isFile())) {
   } else if (full.startsWith(path.join(dist, "art/battle/shoal-v1") + path.sep))
     shoalImages += bytes;
   else if (
+    full.startsWith(path.join(dist, "pages/equipment") + path.sep) ||
+    full.startsWith(path.join(dist, "features/equipment") + path.sep) ||
+    ["equipment.css", "content/equipment-view.json"].some(
+      (f) => full === path.join(dist, f),
+    )
+  )
+    equipment += bytes;
+  else if (
     ["collection.css", "content/shoal.json"].some(
       (p) => path.join(dist, p) === full,
     ) ||
@@ -141,9 +175,11 @@ for (const item of entries.filter((e) => e.isFile())) {
   else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${core + campaign + upgrade + collection + shoalImages + starterImages + environmentImages + details} B gzip per-file sum; shared core (including native-party and recruit lookup) ${core}/${coreLimit}, campaign modules (hub imports a subset) ${campaign}/16384, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144; starter art (cold campaign) ${starterImages}/393216, original scenery ${environmentImages}/614400, on-demand selected hero details ${details}/786432 (single largest ${largestDetail}/65536).`,
+  `Deployable frontend: ${core + campaign + upgrade + collection + shoalImages + starterImages + environmentImages + details + equipment} B gzip per-file sum; shared core (including native-party and recruit lookup) ${core}/${coreLimit}, campaign modules (hub imports a subset) ${campaign}/16384, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144; starter art (cold campaign) ${starterImages}/393216, original scenery ${environmentImages}/614400, on-demand selected hero details ${details}/786432 (single largest ${largestDetail}/65536), equipment modules + rules ${equipment}/12288.`,
 );
 if (
+  !equipment ||
+  equipment > 12288 ||
   starterImages > 393216 ||
   !starterImages ||
   environmentImages > 614400 ||
