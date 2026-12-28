@@ -43,6 +43,10 @@ describe("formation rules", () => {
     expect(team.deploy(reserve.heroId, 0)).toBe(true);
     expect(new Set(team.payload().map((p) => p.heroId)).size).toBe(5);
     expect(createFormation(catalog).payload()).toEqual(start);
+    const edited = team.payload();
+    team.selectEncounter(catalog.encounters[1].encounterId);
+    expect(team.payload()).toEqual(edited);
+    expect(team.encounter()).toBe(catalog.encounters[1]);
     for (const encounter of catalog.encounters) {
       team.reset(encounter.encounterId);
       expect(team.encounter().encounterId).toBe(encounter.encounterId);

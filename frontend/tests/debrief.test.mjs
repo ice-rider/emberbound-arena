@@ -83,7 +83,9 @@ it.each([
   if (raw === draw)
     expect(dialog.textContent).toContain("Все союзники уцелели");
   else expect(dialog.textContent).toContain("Опора горна");
-  dialog.querySelector("button").click();
+  [...dialog.querySelectorAll("button")]
+    .find((b) => b.textContent === "Повтор")
+    .click();
   expect(replay).toHaveBeenCalledOnce();
   expect(host.querySelector("dialog")).toBeNull();
   showDebrief(host, r, options);

@@ -1,0 +1,3 @@
+# The Ash Weir — original camp illustration
+
+ART-07 commissioned this original hand-painted-style illustration (generative artwork), showing a monumental furnace bell, aqueduct and an expedition preparing to depart. No AFK Arena images or other game assets were sampled. Master source Git blob: 5c5af93a6249553d5dcee53d94bb480c63ef682f. The source PNG is tracked here for future editing and is not included in the client. Rebuild with pack.py and a local copy named ash-weir-source.png. The distribution uses only the 392×697 small variant, renamed to frontend/public/art/ash-weir.webp. HUD and actual roster sprites are rendered separately, never baked into the image.

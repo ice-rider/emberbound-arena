@@ -8,7 +8,9 @@ import path from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = path.join(root, "dist");
 const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
-const limit = 200 * 1024;
+const coreLimit = 200 * 1024;
+// An optional illustrated location used exclusively on the camp route. Do not mask core growth.
+const campLimit = 52 * 1024;
 
 // Only remove generated files; stale JS must not survive when a module is renamed.
 await rm(dist, { recursive: true, force: true });
@@ -41,12 +43,16 @@ await cp(
 );
 
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
-let total = 0;
+let core = 0,
+  camp = 0;
 for (const item of entries.filter((e) => e.isFile())) {
-  const data = await readFile(path.join(item.parentPath, item.name));
-  total += gzipSync(data, { level: 9 }).byteLength;
+  const full = path.join(item.parentPath, item.name);
+  const bytes = gzipSync(await readFile(full), { level: 9 }).byteLength;
+  if (full === path.join(dist, "art/ash-weir.webp")) camp += bytes;
+  else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${total} B gzip (per-file sum, limit ${limit} B).`,
+  `Deployable frontend: ${core + camp} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}.`,
 );
-if (total > limit) throw Error("Frontend transfer budget exceeded");
+if (!camp || camp > campLimit || core > coreLimit)
+  throw Error("Frontend transfer budget exceeded");

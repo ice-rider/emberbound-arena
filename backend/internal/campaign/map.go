@@ -2,8 +2,9 @@ package campaign
 
 import (
 	"context"
-	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 	"sort"
+
+	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 )
 
 type Hero struct {

@@ -54,11 +54,16 @@ it("mounts the shipped HTML, follows its primary actions, and deploys the select
   // the separate Playwright acceptance suite exercises real history, focus and touch behavior.
   const hashChange = () => window.dispatchEvent(new window.Event("hashchange"));
   expect(current()).toBe("#camp");
+  await vi.waitFor(() =>
+    expect(document.querySelectorAll(".patrol-unit")).toHaveLength(5),
+  );
   const heading = document.querySelector("#screen-title");
   const focus = vi.spyOn(heading, "focus");
   document.querySelector(".skip").click();
   expect(focus).toHaveBeenCalledOnce();
   action();
+  expect(location.hash).toBe("#battle");
+  location.hash = document.querySelector(".squadhead a").getAttribute("href");
   expect(location.hash).toBe("#formation");
   hashChange();
   expect(current()).toBe("#formation");

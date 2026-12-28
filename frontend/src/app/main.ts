@@ -1,11 +1,10 @@
 import { requireElement } from "../shared/element.js";
 import { readRoute } from "../shared/routes.js";
-import { camp } from "../pages/camp/index.js";
+import { camp, renderCamp } from "../pages/camp/index.js";
 import { battle, launchBattleWithResult } from "../pages/battle/index.js";
 import { formation, renderFormation } from "../pages/formation/index.js";
 import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
-import { renderEntry } from "../widgets/atlas/index.js";
 
 const entries = { camp, battle, formation };
 const stage = requireElement<HTMLElement>(document, "#stage");
@@ -32,7 +31,8 @@ async function draw(focusHeading: boolean) {
     else link.removeAttribute("aria-current");
   }
   document.title = entries[route].title + " · Emberbound";
-  if (route === "formation") {
+  document.body.dataset.route = route;
+  if (route !== "battle") {
     stage.textContent = "Собираем отряд…";
     try {
       const [state, frames] = await Promise.all([
@@ -40,27 +40,46 @@ async function draw(focusHeading: boolean) {
         (art ??= loadFrames()),
       ]);
       if (version !== generation) return;
-      renderFormation(stage, state.squad, state.catalog, frames, (message) => {
-        announcer.textContent = message;
-      });
+      if (route === "camp")
+        renderCamp(stage, state.squad, state.catalog, frames);
+      else
+        renderFormation(
+          stage,
+          state.squad,
+          state.catalog,
+          frames,
+          (message) => {
+            announcer.textContent = message;
+          },
+        );
     } catch {
       art = undefined;
       if (version !== generation) return;
       errorScreen("Каталог недоступен");
     }
-  } else if (route === "battle") {
+  } else {
     stage.innerHTML =
       '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Отряд выходит на поле…</h1></section>';
     try {
       const { catalog, squad } = await getPartySession();
       signal.throwIfAborted();
       const encounter = squad.encounter();
+      const nextEncounter =
+        catalog.encounters[catalog.encounters.indexOf(encounter) + 1];
       const next = await launchBattleWithResult(
         stage,
         { encounterId: encounter.encounterId, formation: squad.payload() },
         {
           signal,
           arenaName: encounter.name,
+          ...(nextEncounter
+            ? {
+                nextEncounter() {
+                  squad.selectEncounter(nextEncounter.encounterId);
+                  location.hash = "camp";
+                },
+              }
+            : {}),
           formation() {
             location.hash = "formation";
           },
@@ -84,11 +103,6 @@ async function draw(focusHeading: boolean) {
       if (signal.aborted) return;
       errorScreen(error instanceof Error ? error.message : "Бой недоступен");
     }
-  } else {
-    renderEntry(stage, camp);
-    stage.querySelector("#action")!.addEventListener("click", () => {
-      location.hash = "formation";
-    });
   }
   if (focusHeading) stage.querySelector<HTMLElement>("#screen-title")?.focus();
 }

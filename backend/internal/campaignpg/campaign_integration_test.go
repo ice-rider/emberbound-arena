@@ -292,3 +292,32 @@ func TestConcurrentFirstClearsAndRollback(t *testing.T) {
 		}
 	}
 }
+
+// Play every authored encounter through the authenticated route, including both
+// AND-junctions. Witness formations are from the independent design audit.
+func TestFullCampaignThroughAPI(t *testing.T) {
+	r := setup(t, nil)
+	_, token := r.user(t)
+	teams := [][]string{winning, {"brannoc", "orra", "tovrin", "neme", "elun"}, {"orra", "brannoc", "elun", "iven", "saeli"}}
+	pick := []int{0, 0, 1, 1, 1, 1, 0, 2, 0, 2, 0, 1}
+	for i, index := range pick {
+		chapter, stage := i/6+1, i%6+1
+		if stage == 3 {
+			join := fmt.Sprintf("stage-%d-4", chapter)
+			r.call(t, 409, token, "locked-"+join, commands, marshal(t, intent(join, teams[1])))
+		}
+		node := fmt.Sprintf("stage-%d-%d", chapter, stage)
+		resolved := decode(t, r.call(t, 200, token, node, commands, marshal(t, intent(node, teams[index]))))
+		if resolved.NodeID != node || !resolved.FirstClear || resolved.CoinsGranted <= 0 {
+			t.Fatalf("node %s: first=%v grant=%d", node, resolved.FirstClear, resolved.CoinsGranted)
+		}
+	}
+	if n := balance(t, r, token); n != 1004 {
+		t.Fatalf("12 first clears credited %d, want 1004", n)
+	}
+	for _, node := range view(t, r, token).Nodes {
+		if node.Status != "cleared" {
+			t.Fatal(node.ID, node.Status)
+		}
+	}
+}

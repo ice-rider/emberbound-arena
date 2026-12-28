@@ -3,9 +3,9 @@ package trialengine
 
 import (
 	"context"
-	"github.com/ice-rider/emberbound-arena/backend/internal/progression"
 
 	"github.com/ice-rider/emberbound-arena/backend/internal/battle"
+	"github.com/ice-rider/emberbound-arena/backend/internal/progression"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialcatalog"
 )

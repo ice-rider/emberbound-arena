@@ -32,7 +32,7 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
           .getBoundingClientRect().bottom,
         navBottom: document.querySelector("nav").getBoundingClientRect().bottom,
         motion: getComputedStyle(
-          document.querySelector(".leaf,.muster,.eb-arena"),
+          document.querySelector(".world,.muster,.eb-arena"),
         ).animationName,
         targets: [...document.querySelectorAll("nav a,button,select")].map(
           (el) => el.getBoundingClientRect().height,
@@ -58,9 +58,18 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
       expect(violations.map((v) => v.id)).toEqual([]);
     }
     await test.step("camp", async () => {
-      await page.locator(".plate img").evaluate((image) => image.decode());
+      await expect(page.locator(".patrol-unit")).toHaveCount(5);
+      await expect(page.locator(".scout-face")).toHaveCount(5);
       await audit("camp");
+      const receipt = page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" &&
+          r.url().endsWith("/api/v1/battles/simulate"),
+      );
       await use(page.locator("#action"));
+      expect((await (await receipt).json()).initialFighters).toHaveLength(10);
+      await expect(page.locator(".eb-arena canvas")).toBeVisible();
+      await use(page.locator('nav a[href="#formation"]'));
     });
     const slot = (n) => page.locator('[data-slot="' + n + '"]'),
       ids = () =>
@@ -169,6 +178,52 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
     });
     await use(page.getByRole("link", { name: /Лагерь/ }));
     await page.waitForURL("**/#camp");
+    await expect(page.locator(".patrol-unit")).toHaveCount(5);
+    const lineup = () => page.locator(".partystrip a").allTextContents();
+    const before = await lineup();
+    expect(before).toContain("Нэме");
+    await use(page.getByRole("button", { name: "Следующее столкновение" }));
+    await expect(page.locator(".world h1")).toHaveText(
+      "Перевал бумажных змеев",
+    );
+    expect(await lineup()).toEqual(before);
+    await use(page.getByRole("button", { name: "Предыдущее столкновение" }));
+    await expect(page.locator(".world h1")).toHaveText("Эхо водосброса");
+    expect(await lineup()).toEqual(before);
+    if (mobile) {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await use(page.locator('nav a[href="#formation"]'));
+      await expect(slot(4)).toBeVisible();
+      const slots = page.locator(".muster-unit");
+      const boxes = await slots.evaluateAll((items) =>
+        items.map((el) => {
+          const r = el.getBoundingClientRect(),
+            badge = el.querySelector(".muster-badge").getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            badge.x + badge.width / 2,
+            badge.y + badge.height / 2,
+          );
+          return {
+            left: r.left,
+            right: r.right,
+            top: r.top,
+            bottom: r.bottom,
+            correctLabelHit: el.contains(hit),
+          };
+        }),
+      );
+      for (const [i, box] of boxes.entries()) {
+        expect(box.correctLabelHit).toBe(true);
+        expect(box.bottom - box.top).toBeGreaterThanOrEqual(44);
+        for (const other of boxes.slice(i + 1))
+          expect(
+            box.right <= other.left ||
+              other.right <= box.left ||
+              box.bottom <= other.top ||
+              other.bottom <= box.top,
+          ).toBe(true);
+      }
+    }
     expect(errors).toEqual([]);
   });
 }
