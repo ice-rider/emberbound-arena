@@ -195,6 +195,20 @@ jobs:
           "$QA_CONTRACT_PYTHON" campaign/practice.py out/bin/guest-api
           python3 campaign/hero_growth.py out/bin/guest-api
           python3 campaign/owner_guard.py out/bin/guest-api
+      - name: Audit the free collection economy end-to-end on two real accounts
+        env:
+          CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: python3 collection-audit/journey.py out/bin/guest-api
+      - name: Generate the collection economy audit report
+        if: "${{ !cancelled() && hashFiles('qa/out/collection-audit-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/collection-audit-allure-results -o out/collection-audit-report
+      - name: Play a connected free collection loop in the native game and restart the API
+        env:
+          COLLECTION_AUDIT_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c collection-audit.config.mjs
+      - name: Generate the native collection economy audit report
+        if: "${{ !cancelled() && hashFiles('qa/out/collection-audit-ui-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/collection-audit-ui-allure-results -o out/collection-audit-ui-report
       - name: Generate the practice Allure report
         if: "${{ !cancelled() && hashFiles('qa/out/practice-allure-results/*') != '' }}"
         run: npx --no-install allure generate --clean --single-file out/practice-allure-results -o out/practice-report
@@ -278,6 +292,10 @@ jobs:
             qa/out/product-report/
             qa/out/product-playwright/**/trace.zip
             qa/out/product-playwright/**/*.png
+            qa/out/collection-audit-report/
+            qa/out/collection-audit-allure-results/
+            qa/out/collection-audit-ui-allure-results/
+            qa/out/collection-audit-ui-report/
             qa/out/practice-report/
             qa/out/practice-allure-results/
             qa/out/inventory-report/
