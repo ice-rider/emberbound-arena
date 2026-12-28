@@ -1,0 +1,13 @@
+# VIS-03 / #88 visual correction
+
+## Geometry and assets
+
+The new game presentation is independently drawn for Emberbound. The comparative reference set was taken from the team's already prepared AFK Arena Classic research report, and was used for **functional layout measurement only**. Third-party screenshots, character designs, UI texture, logos and names are not runtime or repository assets. The game has its own existing heroes, setting, skills, economy and battle protocol.
+
+Portrait target 390 × 844: compact identity/wallet strip around 8–10%; campaign terrain and meaningful navigation around 50%; deployed party and genuine chest controls around 24%; central fight command above a 5-tab game dock. Formation uses left and right ranks, 2+3 vs 2+3, and dense portrait roster; selected hero detail is loaded separately. Native battle uses full-screen painted scenery with live HP/energy allied portrait dock, real signature cast/impact/control/shield effects from the authoritative battle replay. The visual HUD cannot change combat outcomes; every replay fighter, event and resource receipt originates from Go and PostgreSQL. Guest owner binding and idempotent retry envelopes remain authoritative. Training remains explicit and non-progressing.
+
+ART-07 provided original ten-starter runtime atlas (96-cell body, 64-cell portrait) with unchanged canonical IDs and pivots, separate original Shoal pack and HQ images for all 13; #94 owns Shoal and detail images. The ten-starter atlas uses 30 separately drawn full-body keys, with derived in-between poses for seven discrete poses per hero; it is not a claim of 70 independently illustrated animation frames. Original art package `Emberbound-ART07` contains editable source masters and validation detail; no third-party art is embedded. The UI ornaments and directional icon glyphs are project-native SVG/CSS. No new runtime JavaScript library is introduced.
+
+Budget accounting separates retained code/data, artwork, lazy selected-hero files and optional scenes. The cold campaign downloads the starter atlas and actual visible original scenery; their explicit bytes are recorded separately and included in the full dist transfer size.
+
+ART-07 independently created the new pair of painted original game landscapes: battle 780×1688 WebP SHA256 `9de6e10f7637da5d515dc40cd07c551356fffa1e0ecf8623e0da0ac5ce04f252`; campaign 780×820 WebP SHA256 `84dcf22fc4eeac75d99554c4151cf80db3336d12ae6da459ec0514f7d5e291c4`. The original higher-resolution sources were retained by ART-07. The two previous unused runtime illustrations are removed (not served), so art payload accounting contains all and only actual shipped assets. Desktop uses a proportional crop, not distorted picture geometry.

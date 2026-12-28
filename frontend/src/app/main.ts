@@ -32,6 +32,7 @@ if (training) {
     mapLink?.remove();
   else if (mapLink) mapLink.href = "?mode=campaign#campaign";
 }
+document.body.dataset.mode = training ? "training" : "campaign";
 const stage = requireElement<HTMLElement>(document, "#stage");
 const announcer = document.createElement("div");
 announcer.className = "sr";
@@ -44,7 +45,8 @@ let mountedBattle:
   Awaited<ReturnType<typeof launchBattleWithResult>> | undefined;
 async function draw(focusHeading: boolean) {
   const version = ++generation,
-    route = readRoute(location.hash);
+    route =
+      !training && location.hash === "" ? "campaign" : readRoute(location.hash);
   controller?.abort();
   mountedBattle?.dispose();
   mountedBattle = undefined;
@@ -148,6 +150,7 @@ async function draw(focusHeading: boolean) {
         {
           signal,
           arenaName: encounter.name,
+          training: true,
           ...(nextEncounter
             ? {
                 nextEncounter() {

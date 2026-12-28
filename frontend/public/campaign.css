@@ -1,90 +1,118 @@
+/* Native campaign: map, deployed party, chest, dedicated command bar. */
 .expedition {
-  color: #f4e4c2;
+  position: relative;
   min-height: calc(100svh - var(--nav));
-  padding: clamp(12px, 3vw, 42px);
-  background: #172623 linear-gradient(115deg, #273d37, #1a2828 60%, #26352e);
-  max-width: 100%;
-}
-.exp-title,
-.exp-layout {
-  max-width: 1080px;
-  margin: auto;
-}
-.exp-title small,
-.exp-post small,
-.exp-chest small {
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.16em;
-  color: #dbc598;
-}
-.exp-title h1,
-.exp-post h2,
-.exp-chest h2 {
-  font-family: Georgia, serif;
-  font-weight: normal;
-  margin: 0.1em 0 0.35em;
-}
-.exp-title h1 {
-  font-size: clamp(28px, 5vw, 46px);
-}
-.exp-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: clamp(12px, 3vw, 32px);
-}
-.exp-chart {
-  border: 1px solid #a48d62;
-  border-radius: 4px;
+  height: max(580px, calc(100svh - var(--nav)));
+  color: #fff1d2;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
   overflow: hidden;
-  background: #323d31;
-  box-shadow: 0 6px 16px #0e161844;
+  background: #332820;
 }
-.exp-switch,
-.exp-legend {
+.exp-title {
+  position: relative;
+  z-index: 3;
+  height: 72px;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0 12px;
+  padding: 6px 12px 0;
+  background: linear-gradient(#2b2119, #483423);
+  border-bottom: 2px solid #aa8752;
+  box-shadow: 0 3px 4px #1f130d99;
+}
+.exp-profile {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 4px;
-  background: #1f2c27;
+  gap: 8px;
+  line-height: 1.15;
 }
-.exp-switch button,
-.expedition button,
-.exp-return {
-  color: inherit;
-  min-height: 44px;
+.exp-avatar {
+  width: 43px;
+  aspect-ratio: 1;
+  border: 2px solid #d5b370;
+  border-radius: 4px 10px 4px 10px;
+  outline: 1px solid #251c15;
+  background-color: #35453d;
 }
-.expedition button {
-  border: 1px solid #8a7959;
-  background: #34443a;
-  border-radius: 4px;
-  padding: 0 12px;
+.exp-profile b {
+  font-size: 14px;
 }
-.exp-switch button {
-  min-width: 80px;
-  background: transparent;
-  border-color: transparent;
-}
-.exp-switch [aria-pressed="true"] {
-  color: #ffe0a2;
-  border-bottom-color: #d6b574;
-}
-.exp-legend {
+.exp-profile span {
+  display: block;
   font-size: 11px;
-  letter-spacing: 0.03em;
-  min-height: 26px;
+  color: #e7ce9a;
+  margin-top: 2px;
 }
-.exp-terrain {
+.exp-wallet {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  font-weight: 750;
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 5px 8px;
+  background: #201b16;
+  border: 1px solid #7d613d;
+  color: #f8df99;
+}
+.exp-wallet::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 2px solid #fad690;
+  box-shadow: inset 0 0 0 2px #967034;
+  background: #d89e4a;
+}
+.exp-title h1 {
+  grid-column: 1/-1;
+  margin: 0;
+  text-align: center;
+  font:
+    700 14px/20px Georgia,
+    serif;
+  color: #f4dfb6;
+  text-shadow: 0 1px 2px #1c120d;
+}
+.exp-title small {
+  font-size: 10px;
+}
+.exp-layout {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 62fr) minmax(0, 38fr);
+}
+.exp-chart {
   isolation: isolate;
   position: relative;
-  height: clamp(340px, 56svh, 575px);
-  background-size: cover;
-  background-position: center;
+  overflow: hidden;
+  background: #6b6046 url("./art/classic-campaign.webp") center / cover
+    no-repeat;
 }
-.expedition[data-chapter="2"] .exp-terrain {
-  background-color: #648187;
+.exp-chart:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #2c221b6a, transparent 19% 81%, #2c221b6a),
+    linear-gradient(0deg, #211810de, transparent 12% 93%, #3b2b2070);
+  pointer-events: none;
+}
+.expedition[data-chapter="2"] .exp-chart {
+  background-color: #678087;
   background-blend-mode: luminosity;
+}
+.exp-terrain {
+  position: absolute;
+  inset: 8px 16% 22px;
+  background: none;
 }
 .exp-terrain > svg {
   position: absolute;
@@ -92,181 +120,627 @@
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #ddc593;
-  stroke-width: 1;
-  stroke-dasharray: 1.6 1;
-  filter: drop-shadow(0 1px 1px #10231e);
+  stroke: #654328;
+  stroke-width: 1.4;
+  stroke-dasharray: 1.4 1.4;
+  filter: drop-shadow(0 1px 1px #30241a);
+  pointer-events: none;
 }
 .exp-terrain path.open {
   stroke: #fae3aa;
   stroke-dasharray: none;
 }
-.expedition .exp-node {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
+.expedition button,
+.exp-return {
+  color: #fff1d2;
+  min-height: 44px;
+  cursor: pointer;
   font:
-    bold 16px Georgia,
-    serif;
-  color: #f8e4ba;
-  isolation: isolate;
-}
-.exp-node:before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 2px solid #9fa48a;
-  border-radius: 4px;
-  transform: rotate(45deg);
-  background: #37473e;
-  z-index: -1;
-  box-shadow: 0 2px 6px #0e1e1b;
-}
-.exp-node.available:before {
-  background: #7f542c;
-  border-color: #ffc875;
-}
-.exp-node.cleared:before {
-  background: #2d574c;
-  border-color: #a6cd9f;
-}
-.exp-node[aria-pressed="true"]:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid #fff0b5;
-  border-radius: 5px;
-  transform: rotate(45deg);
-}
-.exp-side {
-  min-width: 0;
-}
-.exp-post,
-.exp-chest {
-  border-left: 3px solid #a3895c;
-  padding: 12px;
-  background: #111f1e88;
-}
-.exp-post h2 {
-  font-size: clamp(24px, 3vw, 35px);
-}
-.exp-post p,
-.exp-chest p,
-.exp-notice {
-  margin: 6px 0 10px;
-  line-height: 1.4;
-}
-.exp-enemies {
-  display: flex;
-  gap: 4px;
-}
-.exp-enemies i {
-  display: block;
-  width: 40px;
-  height: 40px;
-  outline: 1px solid #867758;
-}
-.exp-post .exp-fight,
-.exp-chest button {
-  background: #e2b875;
-  color: #25251c;
-  font-weight: 750;
+    700 12px/1.1 system-ui,
+    sans-serif;
+  text-shadow: 0 1px 1px #21170e;
 }
 .expedition button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-.exp-return {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 10px;
-  color: #eed4a6;
-}
-.exp-chest {
-  margin-top: 11px;
+.expedition .exp-node {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-}
-.exp-chest-icon {
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: none;
+  color: #fff4d6;
   font:
-    30px Georgia,
+    700 14px/1 Georgia,
     serif;
-  color: #e9be78;
+  isolation: isolate;
 }
-.exp-chest p,
-.exp-history {
-  font-size: 12px;
+.exp-node::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #af9a6d;
+  border-radius: 4px 11px 4px 11px;
+  transform: rotate(45deg);
+  background: #413a2a;
+  z-index: -1;
+  box-shadow: 0 3px 6px #251b13;
 }
-.exp-chest progress {
-  width: 100%;
-  height: 7px;
-  accent-color: #c49d60;
+.exp-node.available::before {
+  background: #9e6d32;
+  border-color: #ffe19b;
 }
-.exp-chest h2 {
-  font-size: 24px;
+.exp-node.cleared::before {
+  background: #355d4d;
+  border-color: #a6cd9f;
+}
+.exp-node[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #fff3a7;
+  border-radius: 5px 12px 5px 12px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px #ffe2a1ad;
+}
+.exp-switch,
+.exp-rail {
+  position: absolute;
+  top: 15px;
+  display: grid;
+  gap: 7px;
+  z-index: 2;
+}
+.exp-switch {
+  right: 5px;
+}
+.exp-rail {
+  left: 5px;
+}
+.exp-switch button,
+.exp-rail > * {
+  width: 57px;
+  min-height: 56px;
+  padding: 5px 2px;
+  border: 1px solid #b09560;
+  background: linear-gradient(145deg, #665036, #35271c);
+  clip-path: polygon(
+    10% 0,
+    90% 0,
+    100% 11%,
+    100% 87%,
+    90% 100%,
+    10% 100%,
+    0 87%,
+    0 11%
+  );
+  box-shadow: inset 0 0 0 2px #3c2b1d;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+}
+.exp-switch button[aria-pressed="true"] {
+  background: #9a7848;
+  color: #fff3ca;
+}
+.exp-rail svg,
+.exp-actionbar svg {
+  width: 24px;
+  height: 24px;
+  stroke: #f3d9a1;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.exp-legend {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: center;
+  padding: 3px 4px;
+  font-size: 10px;
+  line-height: 16px;
+  color: #ffe5bd;
+  background: #30261fdd;
+}
+.exp-side {
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+.exp-post {
+  height: 100%;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: #6c684e url("./art/battle/v1/arena.webp") center 79% / cover
+    no-repeat;
+}
+.exp-post:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    #35291de0,
+    transparent 38%,
+    transparent 55%,
+    #33261ddb 87%
+  );
+}
+.exp-post-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 5px 10px;
+  gap: 0 6px;
+  background: #30271edb;
+  border-top: 2px solid #a68a58;
+}
+.exp-counter {
+  font: 650 10px/1.1 system-ui;
+  color: #e5c998;
+}
+.exp-post h2 {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 2px 0;
+  font:
+    700 clamp(15px, 4.2vw, 20px)/1.1 Georgia,
+    serif;
+}
+.exp-enemies {
+  grid-column: 2;
+  grid-row: 1/3;
+  display: flex;
+  gap: 2px;
+}
+.exp-enemies i {
+  display: block;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #c6a575;
+  background-color: #4b3b31;
+}
+.exp-patrol {
+  position: relative;
+  min-height: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 0 7%;
+}
+.exp-patrol-unit {
+  width: 27%;
+  aspect-ratio: 1;
+  flex: none;
+  margin: 0 -4%;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 4px 2px #322c23a0);
+  background-repeat: no-repeat;
+}
+.exp-patrol-unit:nth-child(odd) {
+  align-self: center;
+  transform: translateY(-8%);
+}
+.exp-post-status {
+  text-align: center;
+  background: #32281edb;
+  padding: 4px 7px;
+}
+.exp-prize,
+.exp-tell {
+  margin: 0;
+  font: 700 11px/1.2 system-ui;
+  color: #ffe0a2;
+}
+.exp-tell {
+  font-size: 10px;
+  font-weight: 450;
+  color: #f4e3bf;
+}
+.exp-actionbar {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  gap: 5px;
+  padding: 5px 6px 7px;
+  background: linear-gradient(#5b432a, #30231a);
+  align-items: end;
+}
+.exp-actionbar .exp-return,
+.exp-open-chest {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  min-width: 0;
+  background: #493623;
+  border: 1px solid #ac8d60;
+  border-radius: 3px;
+  font-size: 10px;
+}
+.exp-open-chest svg {
+  fill: #946832;
+  stroke: #f3ce80;
+  width: 30px;
+  height: 28px;
+}
+.exp-fight,
+.exp-collect {
+  border: 1px solid #9adee6;
+  background: linear-gradient(#60b1bb, #266f7a 65%, #21535d);
+  clip-path: polygon(
+    7% 0,
+    93% 0,
+    100% 25%,
+    100% 75%,
+    93% 100%,
+    7% 100%,
+    0 75%,
+    0 25%
+  );
+  color: white;
+  box-shadow: inset 0 0 0 3px #acdae380;
+  font:
+    700 18px/1 Georgia,
+    serif !important;
+}
+.exp-fight {
+  height: 48px;
 }
 .exp-notice:not(:empty) {
-  padding: 6px;
-  color: #ffdc95;
+  position: absolute;
+  inset: auto 5px 63px;
+  z-index: 5;
+  margin: 0;
+  background: #33271e;
+  color: #ffe9b8;
+  border: 1px solid #c9ab7c;
+  padding: 7px;
+  font-size: 12px;
+  box-shadow: 0 2px 7px #0008;
+}
+.exp-notice button,
+.exp-chest p button {
+  background: #493626;
+  color: #fff1d2;
+  border: 1px solid #af935f;
+  padding: 0 6px;
 }
 .exp-notice button {
   margin: 4px;
 }
-.exp-history > summary {
-  min-height: 44px;
-  cursor: pointer;
-  padding: 12px 0;
+.exp-rewards,
+.exp-ledger {
+  width: min(92%, 390px);
+  max-width: 100%;
+  border: 5px double #956f40;
+  background: #e4cda0;
+  color: #3c2a1c;
+  padding: 0;
+  box-shadow: 0 9px 36px #090603b8;
+  overflow: visible;
+}
+.exp-rewards::backdrop,
+.exp-ledger::backdrop {
+  background: #251a12bf;
+}
+.exp-chest,
+.exp-history {
+  padding: 18px 17px;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(130deg, #f3e1b4, #d8bb86);
+}
+.exp-chest h2,
+.exp-history h2 {
+  margin: 8px 0;
+  font:
+    700 19px/1.2 Georgia,
+    serif;
+  color: #3f2a1a;
+}
+.exp-chest p {
+  font-size: 13px;
+  font-weight: 670;
+  margin: 10px 0;
+  color: #39291a;
+}
+.exp-chest progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: #447c65;
+}
+.exp-reward-coin {
+  margin: 14px auto;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  padding: 6px;
+  background: #59412b;
+  color: #fff1d2;
+  border: 2px solid #956f40;
+  box-shadow: inset 0 0 0 2px #ceac67;
+}
+.exp-reward-coin svg {
+  width: 48px;
+  height: 48px;
+  fill: #d8a54e;
+  stroke: #ffe09a;
+  stroke-width: 2;
+}
+.exp-reward-coin h2 {
+  color: #fff0c8;
+  font-size: 17px;
+}
+.exp-collect {
+  width: 72%;
+  min-height: 48px;
+}
+.exp-close {
+  position: absolute;
+  right: -11px;
+  top: -11px;
+  width: 44px;
+  background: #4f3824 !important;
+  color: #fff5d9;
+  border: 2px solid #d5b16b;
+  border-radius: 50%;
+  font-size: 22px !important;
 }
 .exp-history ol {
+  text-align: left;
   padding-left: 22px;
-  line-height: 1.7;
+  line-height: 1.55;
+  font-size: 13px;
 }
-@media (max-width: 650px) {
+@media (min-width: 760px) {
   .expedition {
-    padding: 10px;
+    height: calc(100svh - var(--nav));
+    min-height: 620px;
+  }
+  .exp-title {
+    height: 68px;
+    padding-inline: 24px;
   }
   .exp-layout {
-    display: block;
+    grid-template-rows: 1fr;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
   }
-  .exp-side {
-    margin-top: 9px;
+  .exp-chart {
+    border-right: 4px double #ab8753;
   }
   .exp-terrain {
-    height: clamp(275px, 44svh, 420px);
+    inset-inline: 11%;
   }
-  .exp-chest-icon {
-    display: none;
+  .exp-switch,
+  .exp-rail {
+    top: 26px;
+    gap: 11px;
   }
-  .exp-chest {
-    grid-template-columns: 1fr auto;
+  .exp-switch button,
+  .exp-rail > * {
+    width: 77px;
+    min-height: 64px;
+    font-size: 13px;
   }
-  .exp-post {
+  .exp-post-head {
+    padding: 12px;
+  }
+  .exp-enemies i {
+    width: 39px;
+    height: 39px;
+  }
+  .exp-patrol {
+    padding: 2% 12%;
+  }
+  .exp-patrol-unit {
+    width: 33%;
+  }
+  .exp-post-status {
     padding: 10px;
   }
-  .exp-title small {
-    font-size: 9px;
+  .exp-tell,
+  .exp-prize {
+    font-size: 14px;
+  }
+  .exp-actionbar {
+    grid-template-columns: 100px 1fr 100px;
+    padding: 10px;
+  }
+  .exp-actionbar > * {
+    height: 58px !important;
+  }
+  .exp-fight {
+    font-size: 22px !important;
+  }
+}
+@media (max-height: 660px) and (max-width: 759px) {
+  .expedition {
+    min-height: 0;
+    height: calc(100svh - var(--nav));
+  }
+  .exp-title {
+    height: 60px;
+    padding-top: 3px;
+  }
+  .exp-avatar {
+    width: 35px;
+  }
+  .exp-layout {
+    grid-template-rows: minmax(0, 54fr) minmax(0, 46fr);
+  }
+  .exp-terrain {
+    inset: 3px 17% 16px;
+  }
+  .exp-switch,
+  .exp-rail {
+    top: 5px;
+    gap: 3px;
+  }
+  .exp-switch button,
+  .exp-rail > * {
+    min-height: 44px;
+    width: 49px;
+  }
+  .exp-rail svg {
+    width: 18px;
+    height: 18px;
+  }
+  .exp-post-head {
+    padding: 3px 5px;
+  }
+  .exp-post h2 {
+    font-size: 14px;
+  }
+  .exp-enemies i {
+    width: 20px;
+    height: 20px;
   }
   .exp-legend {
-    min-height: 22px;
+    font-size: 9px;
+    line-height: 12px;
+  }
+  .exp-tell {
+    display: none;
+  }
+  .exp-actionbar {
+    padding: 3px 4px;
+  }
+  .exp-patrol-unit {
+    width: 24%;
+  }
+  .exp-patrol {
+    padding: 0 12%;
+  }
+  .exp-actionbar > * {
+    height: 44px !important;
   }
 }
-.exp-wallet {
-  margin: 8px 0;
-  color: #e5c992;
-  font-weight: 650;
+.exp-node::before {
+  inset: 1px 5px 13px;
+  transform: none;
+  border-radius: 4px 9px 4px 9px;
+  background: #3d3224;
 }
-.exp-chest p button {
-  margin-left: 4px;
-  padding: 0 6px;
+.exp-node[aria-pressed="true"]::after {
+  inset: 0 3px 12px;
+  transform: none;
+  border-radius: 4px 10px 4px 10px;
+}
+.exp-node-face {
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  width: 28px;
+  height: 28px;
+  background-color: #54432c;
+  border: 1px solid #dcb875;
+}
+.exp-node.locked .exp-node-face {
+  filter: grayscale(0.76) brightness(0.66);
+}
+.exp-node-number {
+  position: absolute;
+  bottom: 2px;
+  min-width: 24px;
+  padding: 2px 3px;
+  background: #423222;
+  border: 1px solid #ba9258;
+  font:
+    700 12px/1 Georgia,
+    serif;
+  box-shadow: 0 1px 3px #21170d;
+}
+.exp-node.available .exp-node-number {
+  background: #a77331;
+  color: #fff4ce;
+}
+.exp-node.cleared .exp-node-number {
+  background: #38614e;
+}
+.exp-field-chest {
+  position: absolute;
+  left: 50%;
+  bottom: 106px;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 60px;
+  height: 51px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: transparent;
   border: 0;
-  text-decoration: underline;
-  background: none;
-  color: inherit;
-  font-size: 12px;
+  padding: 0;
+  filter: drop-shadow(0 4px 2px #2c1e15a0);
+}
+.exp-field-chest svg {
+  width: 100%;
+  height: 100%;
+  stroke: #edc57d;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+.exp-patrol-unit:nth-child(3) {
+  transform: translateY(-21%);
+}
+.exp-timer {
+  display: block;
+  color: #2c654e;
+  font:
+    750 22px/1.1 Georgia,
+    serif;
+  margin: 8px 0;
+}
+@media (min-width: 760px) {
+  .exp-field-chest {
+    bottom: 111px;
+    width: 92px;
+    height: 78px;
+  }
+}
+@media (max-width: 759px) and (max-height: 660px) {
+  .exp-field-chest {
+    bottom: 80px;
+    width: 46px;
+    height: 44px;
+  }
+  .exp-post-status {
+    padding: 3px 5px;
+  }
+}
+
+.exp-field-chest.has-reward {
+  filter: drop-shadow(0 1px 5px #ffe2a6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exp-patrol-unit {
+    animation: camp-breath 3s step-end infinite;
+  }
+  .exp-patrol-unit:nth-child(2n) {
+    animation-delay: -0.8s;
+  }
+  .exp-patrol-unit:nth-child(3n) {
+    animation-delay: -1.6s;
+  }
+  @keyframes camp-breath {
+    0%,
+    70%,
+    100% {
+      background-position-x: 0%;
+    }
+    35% {
+      background-position-x: var(--breath);
+    }
+  }
 }

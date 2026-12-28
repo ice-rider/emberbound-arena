@@ -27,14 +27,14 @@ export function place(
   if (f.position) {
     const grid = position ?? f.position,
       floor = Math.min(w, h * 1.35),
-      row = 0.36 + grid.y * 0.077 + (grid.x - 6) * 0.008;
+      row = 0.35 + grid.y * 0.07 + (grid.x - 6) * 0.008;
     return {
       x:
         w / 2 +
-        (grid.x / 12 - 0.5) * floor * 0.82 +
+        (grid.x / 12 - 0.5) * floor * 0.73 +
         (grid.y - 3) * Math.min(1.7, floor * 0.004),
       y: h * row,
-      size: Math.min(floor * 0.219, h * 0.148) * (0.8 + row * 0.36),
+      size: Math.min(floor * 0.245, h * 0.16) * (0.8 + row * 0.36),
     };
   }
   const [col, row] = layout[f.slot - 1]!;
@@ -129,16 +129,13 @@ function sceneryLayer(image: HTMLImageElement, width: number, height: number) {
   surface.width = w;
   surface.height = h;
   const c = surface.getContext("2d")!;
-  // At desktop widths prefer a middle crop around the horizon to mirrored margins.
-  // Limit cropping so the aqueduct skyline and the ground both remain in frame.
+  // A proportional crop keeps the original scenery undistorted at desktop ratios.
+  // Center around the lower aqueduct and clear ground used by the true battle positions.
   const sourceAspect = image.width / image.height,
     ratio = w / h;
   if (ratio > sourceAspect) {
-    const srcH = Math.min(
-      image.height,
-      Math.max(image.width / ratio, image.height * 0.53),
-    );
-    const top = (image.height - srcH) * 0.355;
+    const srcH = Math.min(image.height, image.width / ratio);
+    const top = (image.height - srcH) * 0.43;
     c.drawImage(image, 0, top, image.width, srcH, 0, 0, w, h);
   } else {
     const srcW = image.height * ratio;
@@ -180,6 +177,7 @@ export function paintBattle(
   r: Replay,
   a: Art,
   selected?: string,
+  signatures: ReadonlySet<string> = new Set(),
 ) {
   const m = a.manifest;
   c.drawImage(sceneryLayer(a.arena, w, h), 0, 0, w, h);
@@ -285,13 +283,13 @@ export function paintBattle(
     c.translate(p.x + dx - dir * recoil, p.y + lift + dy);
     c.scale(dir, 1);
     c.globalAlpha = opacity;
-    const unit = p.size / 96;
+    const unit = p.size / m.heroCell;
     c.drawImage(
       a.extra?.ids.has(f.heroId) ? a.extra.heroes : a.heroes,
-      m.poses[pose] * 96,
-      sprite.row * 96,
-      96,
-      96,
+      m.poses[pose] * m.heroCell,
+      sprite.row * m.heroCell,
+      m.heroCell,
+      m.heroCell,
       -sprite.pivot[0] * unit,
       -sprite.pivot[1] * unit,
       p.size,
@@ -359,14 +357,15 @@ export function paintBattle(
       continue;
     const src = fighterPlace(actor, w, h, r);
     const s = m.heroes[actor.heroId]!;
-    const startY = src.y + ((s.cast[1] - s.pivot[1]) * src.size) / 96;
+    const startY = src.y + ((s.cast[1] - s.pivot[1]) * src.size) / m.heroCell;
     for (const id of e.targets) {
       const target = r.units.get(id)!;
       if (target === actor) continue;
       const end = fighterPlace(target, w, h, r),
         endY = end.y - end.size * 0.45;
       const dir = Math.sign(end.x - src.x) || 1,
-        startX = src.x + (dir * (s.cast[0] - s.pivot[0]) * src.size) / 96;
+        startX =
+          src.x + (dir * (s.cast[0] - s.pivot[0]) * src.size) / m.heroCell;
       const travel = Math.min(1, (age - windup * 0.6) / (windup * 0.4)),
         peak = Math.min(35, Math.abs(end.x - startX) * 0.12);
       const project = (t: number) => ({
@@ -414,8 +413,9 @@ export function paintBattle(
       e.kind !== "shield_absorb"
     )
       continue;
+    const special = signatures.has(e.skill);
     const age = r.time - e.tick * r.result.tickMs,
-      duration = e.kind === "cast" ? 340 : 610;
+      duration = special ? 790 : e.kind === "cast" ? 340 : 610;
     if (age >= duration) continue;
     const target = r.units.get(e.kind === "cast" ? e.actor : e.target)!;
     const p = fighterPlace(target, w, h, r),
@@ -436,19 +436,63 @@ export function paintBattle(
     const sprite = m.effects[fxName];
     c.save();
     if (sprite) {
-      const fxSize = p.size * (0.45 + 0.32 * t);
+      const fxSize = p.size * (special ? 0.92 + 0.58 * t : 0.45 + 0.32 * t);
       c.globalAlpha = 1 - t;
       c.drawImage(
         a.fx,
-        Math.floor(t * sprite.frames) * 64,
-        sprite.row * 64,
-        64,
-        64,
+        Math.floor(t * sprite.frames) * m.fxCell,
+        sprite.row * m.fxCell,
+        m.fxCell,
+        m.fxCell,
         p.x - fxSize / 2,
         y - fxSize / 2,
         fxSize,
         fxSize,
       );
+    }
+    if (special) {
+      // A visible ornamental burst is tied to actual protocol events and fades with their age.
+      // No speculative hit, health change or inferred area-of-effect is added.
+      const color =
+        e.kind === "heal"
+          ? "#9ef4bd"
+          : e.kind === "effect_applied" && e.effect === "control"
+            ? "#d2afff"
+            : e.kind === "effect_applied" || e.kind === "shield_absorb"
+              ? "#96eaff"
+              : "#ffe1a0";
+      const radius = p.size * (0.2 + 0.49 * t);
+      c.globalAlpha = (1 - t) * 0.88;
+      c.strokeStyle = color;
+      c.lineWidth = Math.max(2, p.size * 0.035);
+      c.lineCap = "round";
+      c.beginPath();
+      c.ellipse(
+        p.x,
+        y,
+        radius,
+        radius * 0.64,
+        t * 1.25,
+        Math.PI * 0.16,
+        Math.PI * 1.65,
+      );
+      c.stroke();
+      c.globalAlpha = (1 - t) * 0.64;
+      c.lineWidth = Math.max(1, p.size * 0.022);
+      for (let j = 0; j < 5; j++) {
+        const angle = j * ((2 * Math.PI) / 5) + t * 0.7;
+        c.beginPath();
+        c.moveTo(
+          p.x + Math.cos(angle) * radius * 0.72,
+          y + Math.sin(angle) * radius * 0.52,
+        );
+        c.lineTo(
+          p.x + Math.cos(angle) * radius * 1.18,
+          y + Math.sin(angle) * radius * 0.84,
+        );
+        c.stroke();
+      }
+      wash(c, p.x, y, p.size * 0.45, color + "36");
     }
     if (
       e.kind === "damage" ||

@@ -8,9 +8,8 @@ import path from "node:path";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = path.join(root, "dist");
 const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
-const coreLimit = 200 * 1024;
-// An optional illustrated location used exclusively on the camp route. Do not mask core growth.
-const campLimit = 52 * 1024;
+// Base code/data and small UI art now reported separately from the explicit artwork packs below.
+const coreLimit = 96 * 1024;
 
 // Only remove generated files; stale JS must not survive when a module is renamed.
 await rm(dist, { recursive: true, force: true });
@@ -90,16 +89,28 @@ for (const id of ids)
 let details = 0,
   largestDetail = 0;
 let collection = 0,
-  shoalImages = 0;
+  shoalImages = 0,
+  starterImages = 0,
+  environmentImages = 0;
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 let core = 0,
-  camp = 0,
   campaign = 0,
   upgrade = 0;
 for (const item of entries.filter((e) => e.isFile())) {
   const full = path.join(item.parentPath, item.name);
   const bytes = gzipSync(await readFile(full), { level: 9 }).byteLength;
-  if (full === path.join(dist, "art/ash-weir.webp")) camp += bytes;
+  if (
+    ["art/battle/v1/heroes.webp", "art/battle/v1/portraits.webp"].some(
+      (p) => path.join(dist, p) === full,
+    )
+  )
+    starterImages += bytes;
+  else if (
+    ["art/battle/v1/arena.webp", "art/classic-campaign.webp"].some(
+      (p) => path.join(dist, p) === full,
+    )
+  )
+    environmentImages += bytes;
   else if (full.startsWith(detailDir + path.sep)) {
     details += bytes;
     largestDetail = Math.max(largestDetail, bytes);
@@ -124,26 +135,27 @@ for (const item of entries.filter((e) => e.isFile())) {
     full === path.join(dist, "app/campaign.js") ||
     full.startsWith(path.join(dist, "features/campaign") + path.sep) ||
     full.startsWith(path.join(dist, "pages/campaign") + path.sep) ||
-    full === path.join(dist, "campaign.css") ||
-    full === path.join(dist, "art/campaign-terrain.svg")
+    full === path.join(dist, "campaign.css")
   )
     campaign += bytes;
   else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${core + camp + campaign + upgrade + collection + shoalImages + details} B gzip per-file sum; shared core (including native-party and recruit lookup) ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144, hero-detail images ${details}/786432 (single largest ${largestDetail}/65536).`,
+  `Deployable frontend: ${core + campaign + upgrade + collection + shoalImages + starterImages + environmentImages + details} B gzip per-file sum; shared core (including native-party and recruit lookup) ${core}/${coreLimit}, campaign modules (hub imports a subset) ${campaign}/16384, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144; starter art (cold campaign) ${starterImages}/393216, original scenery ${environmentImages}/614400, on-demand selected hero details ${details}/786432 (single largest ${largestDetail}/65536).`,
 );
 if (
+  starterImages > 393216 ||
+  !starterImages ||
+  environmentImages > 614400 ||
+  !environmentImages ||
   collection > 12288 ||
   !details ||
   details > 786432 ||
   largestDetail > 65536 ||
   !shoalImages ||
   shoalImages > 196608 ||
-  !camp ||
-  camp > campLimit ||
   core > coreLimit ||
-  campaign > 12288 ||
+  campaign > 16384 ||
   upgrade > 6144 ||
   !upgrade
 )

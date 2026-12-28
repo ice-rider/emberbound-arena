@@ -49,6 +49,12 @@ export async function renderNative(
         signal,
         arenaName: name,
         heroNames,
+        skillNames,
+        backToMap() {
+          if (location.hash === "#campaign" || location.hash === "")
+            void draw(true);
+          else location.hash = "campaign";
+        },
         onFinish(result) {
           close = showDebrief(stage, result, {
             heroNames,
