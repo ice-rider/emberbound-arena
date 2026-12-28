@@ -115,6 +115,116 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/equipment:
+    get:
+      operationId: readEquipment
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileOptional'
+      responses:
+        '200':
+          description: Private equipment snapshot (receipt for mutations).
+          content:
+            application/json:
+              schema: { $ref: 'equipment.schema.json#/$defs/snapshot' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/equipment/equip:
+    post:
+      operationId: setEquipmentSlot
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: 'equipment.schema.json#/$defs/equip' }
+      responses:
+        '200':
+          description: Private equipment snapshot (receipt for mutations).
+          content:
+            application/json:
+              schema: { $ref: 'equipment.schema.json#/$defs/snapshot' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '412': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/equipment/ascend:
+    post:
+      operationId: ascendHero
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: 'equipment.schema.json#/$defs/ascend' }
+      responses:
+        '200':
+          description: Private equipment snapshot (receipt for mutations).
+          content:
+            application/json:
+              schema: { $ref: 'equipment.schema.json#/$defs/snapshot' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '412': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/equipment/starter-copy:
+    post:
+      operationId: chooseStarterCopy
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: 'equipment.schema.json#/$defs/choice' }
+      responses:
+        '200':
+          description: Private equipment snapshot (receipt for mutations).
+          content:
+            application/json:
+              schema: { $ref: 'equipment.schema.json#/$defs/snapshot' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '412': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/profile/wallet:
     get:
       operationId: readOwnWallet

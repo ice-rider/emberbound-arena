@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "snapshot": {
+      "type": "object",
+      "properties": {
+        "equipmentVersion": {
+          "const": "equipment.v1"
+        },
+        "heroes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "heroId": {
+                "type": "string"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "copies": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "slot": {
+                      "enum": [
+                        "grip",
+                        "mantle",
+                        "stride",
+                        "seal"
+                      ]
+                    },
+                    "instanceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "definitionId": {
+                      "type": "string"
+                    },
+                    "definitionVersion": {
+                      "const": "equipment.v1"
+                    }
+                  },
+                  "required": [
+                    "slot",
+                    "instanceId",
+                    "definitionId",
+                    "definitionVersion"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "next": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "fromRank": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "toRank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2
+                      },
+                      "minLevel": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                      },
+                      "copiesRequired": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2
+                      },
+                      "remainingCopies": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "openedSlots": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "grip",
+                            "mantle",
+                            "stride",
+                            "seal"
+                          ]
+                        }
+                      },
+                      "canConfirm": {
+                        "type": "boolean"
+                      },
+                      "quote": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    "required": [
+                      "fromRank",
+                      "toRank",
+                      "minLevel",
+                      "copiesRequired",
+                      "remainingCopies",
+                      "openedSlots",
+                      "canConfirm",
+                      "quote"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "heroId",
+              "level",
+              "copies",
+              "rank",
+              "revision",
+              "items",
+              "next"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "instanceId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "definitionId": {
+                "type": "string"
+              },
+              "definitionVersion": {
+                "const": "equipment.v1"
+              },
+              "sourceNode": {
+                "type": "string"
+              },
+              "equippedBy": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "instanceId",
+              "definitionId",
+              "definitionVersion",
+              "sourceNode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "starterCopyChoice": {
+          "type": "object",
+          "properties": {
+            "available": {
+              "type": "boolean"
+            },
+            "chosenHero": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "available"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "equipmentVersion",
+        "heroes",
+        "items",
+        "starterCopyChoice"
+      ],
+      "additionalProperties": false
+    },
+    "equip": {
+      "type": "object",
+      "properties": {
+        "heroId": {
+          "type": "string"
+        },
+        "slot": {
+          "enum": [
+            "grip",
+            "mantle",
+            "stride",
+            "seal"
+          ]
+        },
+        "instanceId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "heroId",
+        "slot",
+        "instanceId",
+        "expectedRevision"
+      ],
+      "additionalProperties": false
+    },
+    "ascend": {
+      "type": "object",
+      "properties": {
+        "heroId": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "heroId",
+        "quote"
+      ],
+      "additionalProperties": false
+    },
+    "choice": {
+      "type": "object",
+      "properties": {
+        "heroId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "heroId"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
