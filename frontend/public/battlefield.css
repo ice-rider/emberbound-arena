@@ -140,3 +140,39 @@
   outline: 2px solid #e6c785;
   outline-offset: -3px;
 }
+.eb-arena-heading {
+  top: max(14px, env(safe-area-inset-top));
+  width: min(94%, 600px);
+}
+.eb-arena h1 {
+  font-size: clamp(29px, 5vw, 47px);
+  letter-spacing: -0.04em;
+  margin: 4px 0 9px;
+}
+.eb-kicker {
+  color: #fff0c9;
+}
+.eb-armies {
+  margin: auto;
+  width: max-content;
+  max-width: 100%;
+  padding: 5px 12px;
+  background: #10292de8;
+  border-bottom: 1px solid #ad9366;
+}
+.eb-transport {
+  width: min(90%, 490px);
+  background: #10232be6;
+  border: 1px solid #a48f674d;
+  padding: 8px 10px 6px;
+}
+.eb-timeline {
+  height: 4px;
+}
+.eb-controls button {
+  border: 0;
+  border-bottom: 2px solid #978458;
+  border-radius: 0;
+  background: #263b3d;
+  flex: 1;
+}

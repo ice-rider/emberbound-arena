@@ -31,6 +31,10 @@ export function createFormation(catalog: Roster) {
       encounterId = id;
       members = next;
     },
+    selectEncounter(id: string) {
+      if (!encounters.has(id)) throw Error("Неизвестное столкновение");
+      encounterId = id;
+    },
     members: (): readonly Hero[] => members.map((id) => byId.get(id)!),
     deploy: (id: string, target: number): boolean => {
       const next = deployHero(members, owned, id, target);

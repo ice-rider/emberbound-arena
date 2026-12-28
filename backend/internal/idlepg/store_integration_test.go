@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/ice-rider/emberbound-arena/backend/internal/api"
+	"github.com/ice-rider/emberbound-arena/backend/internal/campaign"
+	"github.com/ice-rider/emberbound-arena/backend/internal/campaignpg"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -204,5 +206,112 @@ func TestPostgresLazyUpgradeFromHistoricClears(t *testing.T) {
 	preview, err = svc.Preview(ctx, tok)
 	if err != nil || preview.Coins != "144" || preview.ElapsedSeconds != 3600 {
 		t.Fatal(preview, err)
+	}
+}
+
+// Exercise the real campaign first-clear adapter, including its cursor hook in
+// the same ledger transaction. Both branches pay once, but only one rate wins.
+func TestCampaignCheckpointsAtomicAndBranchOrderIndependent(t *testing.T) {
+	dsn := os.Getenv("LEDGER_TEST_DSN")
+	if dsn == "" {
+		t.Skip("requires disposable migrated PostgreSQL")
+	}
+	db, err := sql.Open("postgres", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	auth := guest.Service{Store: guestpg.Store{DB: db}}
+	ctx := t.Context()
+	rates := map[string]int64{"stage-1-1": 132, "stage-1-2": 144, "stage-1-3": 144}
+	for _, order := range [][2]string{{"stage-1-2", "stage-1-3"}, {"stage-1-3", "stage-1-2"}} {
+		t.Run(order[0], func(t *testing.T) {
+			p, tok, err := auth.Enter(ctx, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			start := p.CreatedAt.UTC().Truncate(time.Second).Add(-time.Hour)
+			// Set up an existing profile with exactly one hour of idle income.
+			if _, err = db.ExecContext(ctx, "UPDATE guest_profiles SET created_at=$2 WHERE id=$1", p.ID, start); err != nil {
+				t.Fatal(err)
+			}
+			now := start.Add(time.Hour)
+			st, err := idlepg.New(db, "campaign.v1", 120, 36000, rates, func(context.Context, *sql.Tx) (time.Time, error) { return now, nil })
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The production adapter passes its actual SQL cleared_at to the hook.
+			// Observe it for deterministic accounting even on a one-second test boundary.
+			cs := campaignpg.New(db, func(ctx context.Context, tx *sql.Tx, owner string, at time.Time, rate int64) error {
+				now = at.UTC().Truncate(time.Second)
+				return st.CheckpointRate(ctx, tx, owner, at, rate)
+			})
+			ls := ledger.Service[campaign.Tx]{Auth: auth, Store: ledgerpg.New(db, cs.Bind)}
+			is := idle.Service{Auth: auth, Reader: st, Commands: ledger.Service[idle.Account]{Auth: auth, Store: ledgerpg.New(db, st.Bind)}}
+			abort := errors.New("injected post-checkpoint failure")
+			clear := func(id string, amount int64, rollback bool) error {
+				c, e := ledger.NewCommand("clear-"+id, "campaign.battle", 1, id)
+				if e != nil {
+					return e
+				}
+				_, e = ls.Execute(ctx, tok, c, func(ctx context.Context, tx ledger.Tx[campaign.Tx]) (json.RawMessage, error) {
+					node := campaign.Node{ID: id, CoinsPerHour: rates[id], FirstClearCoins: amount}
+					first, e := tx.Ports().Clear(ctx, "campaign.v1", node)
+					if e != nil {
+						return nil, e
+					}
+					if !first {
+						return nil, errors.New("clear unexpectedly existed")
+					}
+					if _, e = tx.Post(ctx, ledger.Coins, amount, "campaign.first-clear:"+id); e != nil {
+						return nil, e
+					}
+					if rollback {
+						return nil, abort
+					}
+					return json.RawMessage("{}"), nil
+				})
+				return e
+			}
+			if err = clear("stage-1-1", 40, true); !errors.Is(err, abort) {
+				t.Fatal(err)
+			}
+			var clears, cursors, lines int
+			if err = db.QueryRowContext(ctx, `SELECT (SELECT count(*) FROM guest_campaign_clears WHERE profile_id=$1),
+       (SELECT count(*) FROM guest_idle_cursors WHERE profile_id=$1),
+       (SELECT count(*) FROM resource_lines WHERE profile_id=$1)`, p.ID).Scan(&clears, &cursors, &lines); err != nil || clears+cursors+lines != 0 {
+				t.Fatal(clears, cursors, lines, err)
+			}
+			if err = clear("stage-1-1", 40, false); err != nil {
+				t.Fatal(err)
+			}
+			prior, err := is.Preview(ctx, tok)
+			if err != nil || prior.CoinsPerHour != 132 {
+				t.Fatal(prior, err)
+			}
+			if err = clear(order[0], 48, false); err != nil {
+				t.Fatal(err)
+			}
+			if err = clear(order[1], 48, false); err != nil {
+				t.Fatal(err)
+			}
+			now = now.Add(time.Hour)
+			preview, err := is.Preview(ctx, tok)
+			if err != nil || preview.CoinsPerHour != 144 {
+				t.Fatal(preview, err)
+			}
+			result, err := is.Claim(ctx, tok, "collect")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var receipt idle.Receipt
+			if err = json.Unmarshal(result, &receipt); err != nil || receipt.ClaimedCoins != preview.Coins {
+				t.Fatal(receipt, preview, err)
+			}
+			var sum string
+			if err = db.QueryRowContext(ctx, "SELECT (balance-136)::text FROM resource_wallets WHERE profile_id=$1 AND currency='coins'", p.ID).Scan(&sum); err != nil || sum != receipt.ClaimedCoins {
+				t.Fatal(sum, receipt, err)
+			}
+		})
 	}
 }
