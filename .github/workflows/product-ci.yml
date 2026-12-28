@@ -179,6 +179,7 @@ jobs:
         run: |
           psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE equipment_test'
           python3 inventory/backfill.py
+          psql -X -v ON_ERROR_STOP=1 "$INVENTORY_TEST_DSN" -f ../backend/migrations/0008_practice.sql
           "$QA_CONTRACT_PYTHON" inventory/acceptance.py out/bin/guest-api
           "$QA_CONTRACT_PYTHON" inventory/battle_projection.py out/bin/guest-api
       - name: Generate the played inventory Allure report
@@ -191,8 +192,12 @@ jobs:
           (cd ../backend && RECRUITMENT_TEST_DSN="$CAMPAIGN_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/recruitment... ./internal/campaignpg)
           python3 campaign/restart.py out/bin/guest-api
           python3 campaign/recruitment.py out/bin/guest-api
+          "$QA_CONTRACT_PYTHON" campaign/practice.py out/bin/guest-api
           python3 campaign/hero_growth.py out/bin/guest-api
           python3 campaign/owner_guard.py out/bin/guest-api
+      - name: Generate the practice Allure report
+        if: "${{ !cancelled() && hashFiles('qa/out/practice-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/practice-allure-results -o out/practice-report
       - name: Play campaign and recover a lost chest receipt on real PostgreSQL
         env:
           GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
@@ -259,6 +264,8 @@ jobs:
             qa/out/product-report/
             qa/out/product-playwright/**/trace.zip
             qa/out/product-playwright/**/*.png
+            qa/out/practice-report/
+            qa/out/practice-allure-results/
             qa/out/inventory-report/
             qa/out/inventory-allure-results/
             qa/out/guest-allure-results/
