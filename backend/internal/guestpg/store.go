@@ -36,7 +36,7 @@ func (s Store) Resolve(ctx context.Context, digest [32]byte) (guest.Profile, err
 	return p, err
 }
 func (s Store) Inventory(ctx context.Context, id string) ([]guest.Item, error) {
-	rows, err := s.DB.QueryContext(ctx, "SELECT item_id,item_key FROM guest_inventory WHERE profile_id=$1 ORDER BY item_id", id)
+	rows, err := s.DB.QueryContext(ctx, "SELECT item_id,item_key FROM guest_inventory WHERE profile_id=$1 UNION ALL SELECT instance_id,definition_id FROM guest_equipment_instances WHERE profile_id=$1 ORDER BY item_id", id)
 	if err != nil {
 		return nil, err
 	}

@@ -120,7 +120,11 @@ func serve() error {
 	campaignService := campaign.Service{Catalog: routeCatalog, HasHero: extended.HasHero, Engine: trialengine.Engine{Catalog: extended}, Reader: campStore, Ledger: ledger.Service[campaign.Tx]{Auth: guests, Store: ledgerpg.New(db, campStore.Bind)}}
 	growth := heroupgrade.Service{Auth: guests, View: heroupgradepg.Snapshot{DB: db}, Stats: heroupgrade.CatalogStats(extended),
 		Commands: ledger.Service[heroupgrade.OwnedHero]{Auth: guests, Store: ledgerpg.New(db, heroupgradepg.Bind)}}
-	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService), api.HeroUpgradeRoutes(growth), api.IdleRoutes(chest), api.RecruitmentRoutes(recruits))
+	equipRoutes, err := inventoryRoutes(db, guests, extended, catalogPath)
+	if err != nil {
+		return err
+	}
+	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService), api.HeroUpgradeRoutes(growth), api.IdleRoutes(chest), api.RecruitmentRoutes(recruits), equipRoutes)
 	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

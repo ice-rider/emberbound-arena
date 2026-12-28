@@ -172,6 +172,17 @@ jobs:
           for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
           (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
           npx --no-install playwright test -c guest.config.mjs
+      - name: Migrate legacy equipment and play inventory against the real API
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+          INVENTORY_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/equipment_test?sslmode=disable
+        run: |
+          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE equipment_test'
+          python3 inventory/backfill.py
+          "$QA_CONTRACT_PYTHON" inventory/acceptance.py out/bin/guest-api
+      - name: Generate the played inventory Allure report
+        if: "${{ !cancelled() && hashFiles('qa/out/inventory-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/inventory-allure-results -o out/inventory-report
       - name: Replay an authoritative campaign battle across a real API process restart
         env:
           CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
@@ -247,6 +258,8 @@ jobs:
             qa/out/product-report/
             qa/out/product-playwright/**/trace.zip
             qa/out/product-playwright/**/*.png
+            qa/out/inventory-report/
+            qa/out/inventory-allure-results/
             qa/out/guest-allure-results/
             qa/out/guest-report/
             qa/out/daily-allure-results/

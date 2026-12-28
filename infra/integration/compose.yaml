@@ -31,10 +31,12 @@ services:
     environment:
       BATTLE_CATALOG_PATH: /data/roster.json
       RECRUITMENT_CATALOG_PATH: /data/recruitment.json
+      EQUIPMENT_CATALOG_PATH: /data/equipment.json
       CAMPAIGN_CATALOG_PATH: /data/campaign.json
       DATABASE_URL: postgres://fixture:local_fixture_only@db:5432/arena?sslmode=disable
     volumes:
       - ../../content/acquisition/v1/pool.json:/data/recruitment.json:ro
+      - ../../content/equipment/v1/equipment.json:/data/equipment.json:ro
       - ../../content/campaign/v1/campaign.json:/data/campaign.json:ro
       - ../../content/catalog/v1/roster.json:/data/roster.json:ro
     ports:
