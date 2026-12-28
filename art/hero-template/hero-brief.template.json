@@ -1,0 +1,43 @@
+{
+  "status": "needs_gd06_approval",
+  "catalog": {
+    "heroId": null,
+    "school": null,
+    "role": null,
+    "signatureId": null,
+    "effect": null,
+    "target": null,
+    "motionCue": null,
+    "packId": null,
+    "approvedRow": null
+  },
+  "art": {
+    "silhouette": null,
+    "twoMonochromeIdentifiers": [null, null],
+    "costumeShapeLanguage": null,
+    "palette": [],
+    "expression": null,
+    "signatureProp": null,
+    "idle": null,
+    "windup": null,
+    "attack": null,
+    "recoveryIntent": null,
+    "hitIntent": null,
+    "koIntent": null,
+    "noThirdPartyDesigns": true,
+    "source": {"file": null, "sha256": null, "provenance": null}
+  },
+  "technical": {
+    "facing": "right",
+    "heroCell": 96,
+    "portraitCell": 64,
+    "pivot": [48, 92],
+    "cast": null,
+    "portraitHQ": [320, 320],
+    "fullbodyHQMax": [352, 440],
+    "authoredIllustrationKeys": ["idle", "windup", "attack"],
+    "derivedCandidates": ["breathe", "recover", "hit", "ko"],
+    "contactCellSizes": [54, 72, 90]
+  },
+  "approval": {"gd06": null, "artReview": null, "browserEvidence": null, "technicalCheck": null}
+}
