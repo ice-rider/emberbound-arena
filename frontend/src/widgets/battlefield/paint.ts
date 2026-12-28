@@ -27,14 +27,14 @@ export function place(
   if (f.position) {
     const grid = position ?? f.position,
       floor = Math.min(w, h * 1.35),
-      row = 0.405 + grid.y * 0.069 + (grid.x - 6) * 0.008;
+      row = 0.36 + grid.y * 0.077 + (grid.x - 6) * 0.008;
     return {
       x:
         w / 2 +
-        (grid.x / 12 - 0.5) * floor * 0.75 +
+        (grid.x / 12 - 0.5) * floor * 0.82 +
         (grid.y - 3) * Math.min(1.7, floor * 0.004),
       y: h * row,
-      size: Math.min(floor * 0.196, h * 0.148) * (0.8 + row * 0.36),
+      size: Math.min(floor * 0.219, h * 0.148) * (0.8 + row * 0.36),
     };
   }
   const [col, row] = layout[f.slot - 1]!;
@@ -196,13 +196,22 @@ export function paintBattle(
         Number(r.defeated.has(a.f.fighterId)) || a.p.y - b.p.y,
   );
   for (const { f, p } of figures) {
+    const { cast, hit, ko, targetId, windup, recovery } = motion(
+        recent,
+        f.fighterId,
+        r,
+      ),
+      dead = r.defeated.has(f.fighterId);
+    const opacity = dead ? Math.max(0, 1 - ko / 510) : 1;
+    if (!opacity) continue;
     c.save();
+    c.globalAlpha = opacity;
     c.fillStyle = "#08111779";
     c.beginPath();
     c.ellipse(p.x, p.y + 1, p.size * 0.26, p.size * 0.069, 0, 0, 2 * Math.PI);
     c.fill();
     c.restore();
-    if (selected === f.fighterId) {
+    if (!dead && selected === f.fighterId) {
       c.save();
       c.strokeStyle = "#f1cc86";
       c.lineWidth = 1.6;
@@ -222,12 +231,6 @@ export function paintBattle(
         : f.side === "attacker"
           ? 1
           : -1;
-    const { cast, hit, ko, targetId, windup, recovery } = motion(
-        recent,
-        f.fighterId,
-        r,
-      ),
-      dead = r.defeated.has(f.fighterId);
     const phase = r.time * 0.0033 + f.slot * 1.9 + (dir > 0 ? 0 : 1.3);
     const pose = dead
       ? "ko"
@@ -280,7 +283,7 @@ export function paintBattle(
     c.save();
     c.translate(p.x + dx - dir * recoil, p.y + lift + dy);
     c.scale(dir, 1);
-    c.globalAlpha = dead ? Math.max(0.18, 1 - ko / 510) : 1;
+    c.globalAlpha = opacity;
     const unit = p.size / 96;
     c.drawImage(
       a.heroes,
@@ -386,7 +389,16 @@ export function paintBattle(
     }
   }
   // FX originate only in protocol events. No correlated event creates imaginary damage/control.
-  const textLanes = new Map<string, number>();
+  // Show only the latest measured value for each fighter, while drawing all protocol FX.
+  const latest = new Map<string, number>();
+  for (const event of recent)
+    if (
+      event.kind === "damage" ||
+      event.kind === "heal" ||
+      event.kind === "shield_absorb"
+    )
+      latest.set(event.target, event.seq);
+  const labels: { x: number; y: number; width: number; height: number }[] = [];
   for (const e of recent) {
     if (
       e.kind !== "damage" &&
@@ -447,10 +459,29 @@ export function paintBattle(
       c.font = "bold " + Math.max(14, p.size * 0.2) + "px Georgia, serif";
       c.lineWidth = 3;
       c.strokeStyle = "#172426";
-      const lanes = textLanes.get(target.fighterId) ?? 0;
-      textLanes.set(target.fighterId, lanes + 1);
-      const tx = p.x + (lanes % 2 === 0 ? -1 : 1) * Math.ceil(lanes / 2) * 7;
-      const ty = y - p.size * (0.36 + t * 0.35) - Math.floor(lanes / 2) * 10;
+      if (latest.get(target.fighterId) !== e.seq) {
+        c.restore();
+        continue;
+      }
+      const width = c.measureText(txt).width + 6,
+        height = Math.max(14, p.size * 0.2) + 4;
+      const tx = Math.max(
+        width / 2,
+        Math.min(
+          w - width / 2,
+          p.x + (target.side === "attacker" ? -1 : 1) * p.size * 0.08,
+        ),
+      );
+      let ty = y - p.size * (0.36 + t * 0.35);
+      while (
+        labels.some(
+          (l) =>
+            Math.abs(l.x - tx) < (l.width + width) / 2 &&
+            Math.abs(l.y - ty) < (l.height + height) / 2,
+        )
+      )
+        ty -= height;
+      labels.push({ x: tx, y: ty, width, height });
       c.strokeText(txt, tx, ty);
       c.fillStyle =
         e.kind === "shield_absorb" ? "#b4d9ff" : heal ? "#b6f5c2" : "#fff0c3";
