@@ -12,6 +12,7 @@ export async function launchBattleWithResult(
   request: EncounterRequest,
   options: Omit<StageOptions, "onFinish" | "fixture"> & {
     skillNames?: Readonly<Record<string, string>>;
+    nextEncounter?(): void;
     formation(): void;
   },
 ): Promise<Battlefield> {
