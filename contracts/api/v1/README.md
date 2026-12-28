@@ -88,3 +88,19 @@ precondition, **not** an owner selector or credential. Never update a pending
 command's expected UUID when the cookie changes. Re-bootstrap deliberately and
 only retry that command when its original profile is active. The session-entry
 endpoint itself remains unbound for initial identity discovery or recovery.
+
+### Earned recruitment
+
+`GET /api/v1/profile/recruitment` reads one owner's snapshot. `newBp` is the
+sum of missing hero weights; `selectable` excludes owned heroes, including
+when the pool is full. Show the selectable set and price before confirmation.
+A true `choiceRequired` disables the ordinary draw. Affordability depends on
+earned `tickets` only. No real-money resource, payment request or fallback.
+
+`POST` to the same URL with a fresh `Idempotency-Key`, the identity observed
+during bootstrap (`X-Expected-Profile`), and the displayed
+`X-Recruitment-Quote`. The two [accepted intents and receipt](recruitment.schema.json)
+contain no price override, profile selector or randomness. On 412 refresh terms
+and ask the player again. On ambiguous transport failure, retain the original
+key, identity, quote and intent; retry returns the saved bytes, not a new draw.
+`GET /api/v1/campaign` includes the actual L1 recruit after the commit.

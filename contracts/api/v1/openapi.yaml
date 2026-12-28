@@ -4,6 +4,49 @@ info:
   version: 1.0.0
   description: Anonymous battle trials and cookie-authenticated guest profiles. Trials never mutate inventory or rewards.
 paths:
+  /api/v1/profile/recruitment:
+    get:
+      operationId: recruitmentOffer
+      summary: Read earned-only recruitment terms; no mutation or paid fallback
+      security: [{ guestCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/ExpectedProfileOptional' }]
+      responses:
+        '200':
+          description: Snapshot and opaque quote; only missing heroes are selectable.
+          content:
+            application/json:
+              schema: { $ref: './recruitment.schema.json#/$defs/offer' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: recruitHero
+      summary: Spend earned tickets once; the server alone chooses a random outcome.
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 128 } }
+        - { name: X-Recruitment-Quote, in: header, required: true, schema: { type: string, pattern: '^[0-9a-f]{64}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './recruitment.schema.json#/$defs/intent' }
+      responses:
+        '200':
+          description: Original canonical receipt, including on identical retry.
+          content:
+            application/json:
+              schema: { $ref: './recruitment.schema.json#/$defs/receipt' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '412': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/session/guest:
     post:
       operationId: enterGuest
