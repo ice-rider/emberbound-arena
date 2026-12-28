@@ -106,12 +106,9 @@ for (const item of entries.filter((e) => e.isFile())) {
   } else if (full.startsWith(path.join(dist, "art/battle/shoal-v1") + path.sep))
     shoalImages += bytes;
   else if (
-    [
-      "app/native-party.js",
-      "entities/party/shoal.js",
-      "collection.css",
-      "content/shoal.json",
-    ].some((p) => path.join(dist, p) === full) ||
+    ["collection.css", "content/shoal.json"].some(
+      (p) => path.join(dist, p) === full,
+    ) ||
     ["features/recruitment", "pages/collection"].some((p) =>
       full.startsWith(path.join(dist, p) + path.sep),
     )
@@ -134,7 +131,7 @@ for (const item of entries.filter((e) => e.isFile())) {
   else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${core + camp + campaign + upgrade + collection + shoalImages + details} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144, hero-detail images ${details}/786432 (single largest ${largestDetail}/65536).`,
+  `Deployable frontend: ${core + camp + campaign + upgrade + collection + shoalImages + details} B gzip per-file sum; shared core (including native-party and recruit lookup) ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144, hero-detail images ${details}/786432 (single largest ${largestDetail}/65536).`,
 );
 if (
   collection > 12288 ||

@@ -45,13 +45,23 @@ test("earned first clear → lost response → identical replay → owned fighte
   const id = await guest(page);
   await page.goto("/");
   await expect(page.locator(".world h1")).toBeVisible();
+  const cold = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map((r) => ({
+      path: new URL(r.name).pathname,
+      transferSize: r.transferSize,
+      encodedBodySize: r.encodedBodySize,
+    })),
+  );
+  expect(cold.some((r) => r.path.endsWith("/app/native-party.js"))).toBe(true);
   expect(
-    await page.evaluate(() =>
-      performance
-        .getEntriesByType("resource")
-        .some((r) => /collection|shoal-v1|shoal\.json/.test(r.name)),
+    cold.some((r) =>
+      /collection|shoal-v1|shoal\.(js|json)|hero-detail/.test(r.path),
     ),
   ).toBe(false);
+  await info.attach("Холодный нативный маршрут: реальные ресурсы", {
+    body: JSON.stringify(cold, null, 2),
+    contentType: "application/json",
+  });
   await open(page);
   const axe = async () => {
     const violations = (
@@ -66,6 +76,22 @@ test("earned first clear → lost response → identical replay → owned fighte
   };
   await axe();
   await expect(page.locator("[data-crew-hero]")).toHaveCount(10);
+  const factionFrames = await page
+    .locator(".crew-tile")
+    .evaluateAll((tiles) =>
+      Object.fromEntries(
+        tiles.map((tile) => [
+          tile.dataset.school,
+          getComputedStyle(tile).borderTopColor,
+        ]),
+      ),
+    );
+  expect(factionFrames).toEqual({
+    kiln: "rgb(204, 153, 87)",
+    tide: "rgb(142, 211, 197)",
+    fold: "rgb(196, 164, 220)",
+  });
+
   await page.getByRole("combobox", { name: "Все школы" }).selectOption("kiln");
   expect(await page.locator("[data-crew-hero]").count()).toBeLessThan(10);
   await expect(page.locator('[data-crew-hero="orra"]')).toHaveCount(1);
@@ -112,6 +138,28 @@ test("earned first clear → lost response → identical replay → owned fighte
         ),
     )
     .toBe(true);
+  const earnLink = page.getByRole("link", { name: "В поход за билетом" });
+  await earnLink.scrollIntoViewIfNeeded();
+  const contrast = await earnLink.evaluate((link) => {
+    const style = getComputedStyle(link);
+    const luminance = (rgb) =>
+      rgb
+        .match(/\d+/g)
+        .slice(0, 3)
+        .map(Number)
+        .map((x) => x / 255)
+        .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+        .reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i], 0);
+    const fg = luminance(style.color);
+    const bg = luminance(style.backgroundColor);
+    return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+  expect((await earnLink.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await info.attach("Контраст CTA билета (WCAG)", {
+    body: String(contrast),
+    contentType: "text/plain",
+  });
   await axe();
   await info.attach("Призыв без билетов", {
     body: await page.screenshot(),

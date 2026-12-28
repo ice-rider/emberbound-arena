@@ -42,6 +42,13 @@
   color: #ffe6b2;
   font-weight: 700;
 }
+.crew-recruit .crew-actions a {
+  background: #f0dfbf;
+  color: #332a21;
+  border: 1px solid #866e49;
+  padding-inline: 8px;
+  text-decoration: underline;
+}
 .crew-count {
   color: #ffe6b2;
   font-weight: bold;
