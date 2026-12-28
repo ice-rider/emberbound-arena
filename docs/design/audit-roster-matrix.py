@@ -26,6 +26,7 @@ LEGACY_DUPLICATES = {frozenset(p) for p in (("orra", "avren"), ("saeli", "liora"
 RESOURCES = {
     "id": "classic-skills-v2", "cap": 100, "periodicTicks": 20,
     "periodicGain": 7, "basicResolvedHitGain": 10, "cooldownTicks": 80, "tickMs": 50,
+    "startingEnergy": 0, "signatureCost": 100, "effectiveHPLossSurvivorGain": 4,
 }
 COUNTS = {"starter": 10, "shoal": 3, "new": 7, "total": 20}
 

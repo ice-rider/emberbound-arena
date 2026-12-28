@@ -25,7 +25,10 @@
     "periodicGain": 7,
     "basicResolvedHitGain": 10,
     "cooldownTicks": 80,
-    "tickMs": 50
+    "tickMs": 50,
+    "startingEnergy": 0,
+    "signatureCost": 100,
+    "effectiveHPLossSurvivorGain": 4
   },
   "existingAcquisition": "13 eligible native: initial 10 and 3 Shoal earned; not automatically all owned",
   "newAcquisition": "explicit selectable anonymous training L1/rank0/gearless, no native grants, no campaign reward",

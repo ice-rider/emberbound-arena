@@ -34,6 +34,7 @@ type Hero struct {
 
 type Catalog struct {
 	extension map[string]bool
+	wave2     map[string]bool
 	heroes    map[string]Hero
 	enemies   map[string][trial.TeamSize]trial.Pick
 }

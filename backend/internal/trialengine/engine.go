@@ -17,6 +17,9 @@ type Engine struct {
 }
 
 func (e Engine) Simulate(ctx context.Context, in trial.Input) (battle.ResultV2, error) {
+	if e.Catalog.HasWave2() {
+		return battle.ResultV2{}, trial.ErrHero
+	}
 	// Training always resolves immutable catalog base stats. It never consults any account loadout.
 	fighters, err := e.prepare(in, nil)
 	if err != nil {
@@ -25,7 +28,7 @@ func (e Engine) Simulate(ctx context.Context, in trial.Input) (battle.ResultV2, 
 	return e.simulate(ctx, in, fighters)
 }
 func (e Engine) Campaign(ctx context.Context, in trial.Input, owned map[string]campaign.Owned) (battle.ResultV2, campaign.Snapshot, error) {
-	if owned == nil {
+	if owned == nil || e.Catalog.HasWave2() {
 		return battle.ResultV2{}, campaign.Snapshot{}, trial.ErrHero
 	}
 	fighters, err := e.prepare(in, owned)

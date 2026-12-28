@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Isolated Wave2 training intent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "attackers",
+    "defenders"
+  ],
+  "properties": {
+    "attackers": {
+      "$ref": "#/$defs/team"
+    },
+    "defenders": {
+      "$ref": "#/$defs/team"
+    }
+  },
+  "$defs": {
+    "team": {
+      "description": "Five distinct heroes and slot numbers per side; service enforces per-field uniqueness. Mirror opponents are allowed.",
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "heroId"
+        ],
+        "properties": {
+          "slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "heroId": {
+            "enum": [
+              "orra",
+              "iven",
+              "vey",
+              "tovrin",
+              "saeli",
+              "brannoc",
+              "neme",
+              "kirsa",
+              "elun",
+              "drost",
+              "avren",
+              "liora",
+              "veskar",
+              "vorren",
+              "mavira",
+              "terrik",
+              "ossin",
+              "lumea",
+              "radek",
+              "tesra"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -95,14 +95,16 @@ func (s Signature) valid() bool {
 	}
 	// No arbitrary combinations such as damaging one's own line.
 	switch s.Target {
-	case "front-ally", "single-ally-rear":
+	case "front-ally":
 		return s.Effect == "guard"
-	case "wounded-ally", "own-front-row":
-		return s.Effect == "heal"
+	case "single-ally-rear", "wounded-ally", "own-front-row":
+		return s.Effect == "guard" || s.Effect == "heal"
 	case "opposite-rear":
-		return s.Effect == "physical" || s.Effect == "drain"
-	case "enemy-front-row", "enemy-front":
-		return s.Effect == "arcane"
+		return s.Effect == "physical" || s.Effect == "drain" || s.Effect == "arcane"
+	case "enemy-front-row":
+		return s.Effect == "arcane" || s.Effect == "physical"
+	case "enemy-front":
+		return s.Effect == "arcane" || s.Effect == "physical" || s.Effect == "drain"
 	case "weak-enemy":
 		return s.Effect == "physical"
 	case "ready-ally":

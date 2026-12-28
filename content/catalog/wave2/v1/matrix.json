@@ -1,0 +1,5592 @@
+{
+  "basedOn": "ba715f9138713b6b62510b8b9da8604caf63e2ab",
+  "purpose": "Deterministic combat matrix: fixtures, not balance claims; each opens originals and side-swapped counterpart.",
+  "squads": [
+    {
+      "id": "A",
+      "theme": "Классический фронт и точечный лекарь",
+      "team": [
+        "orra",
+        "brannoc",
+        "iven",
+        "neme",
+        "vey"
+      ]
+    },
+    {
+      "id": "B",
+      "theme": "Двойная заслонка+поддержка ряда",
+      "team": [
+        "vorren",
+        "avren",
+        "saeli",
+        "drost",
+        "radek"
+      ]
+    },
+    {
+      "id": "C",
+      "theme": "Пробой по визави и контроль передней линии",
+      "team": [
+        "terrik",
+        "ossin",
+        "mavira",
+        "lumea",
+        "kirsa"
+      ]
+    },
+    {
+      "id": "D",
+      "theme": "Двойной магический фронт",
+      "team": [
+        "brannoc",
+        "tesra",
+        "tovrin",
+        "veskar",
+        "iven"
+      ]
+    },
+    {
+      "id": "E",
+      "theme": "Физический фронт и точечное завершение",
+      "team": [
+        "orra",
+        "terrik",
+        "radek",
+        "elun",
+        "drost"
+      ]
+    },
+    {
+      "id": "F",
+      "theme": "Противолиния тыла / сосредоточенная поддержка",
+      "team": [
+        "avren",
+        "tesra",
+        "lumea",
+        "mavira",
+        "vey"
+      ]
+    },
+    {
+      "id": "G",
+      "theme": "Сдерживание энергии/приоритет визави",
+      "team": [
+        "ossin",
+        "brannoc",
+        "kirsa",
+        "saeli",
+        "neme"
+      ]
+    },
+    {
+      "id": "H",
+      "theme": "Дальний состав с защитой переднего ряда",
+      "team": [
+        "vorren",
+        "orra",
+        "liora",
+        "elun",
+        "veskar"
+      ]
+    },
+    {
+      "id": "I",
+      "theme": "Гибрид сопротивления и брони",
+      "team": [
+        "tesra",
+        "terrik",
+        "neme",
+        "radek",
+        "mavira"
+      ]
+    },
+    {
+      "id": "J",
+      "theme": "Гонка сигнатур и атака дальних слотов",
+      "team": [
+        "avren",
+        "ossin",
+        "drost",
+        "vey",
+        "lumea"
+      ]
+    }
+  ],
+  "permutations": [
+    [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    [
+      2,
+      1,
+      3,
+      4,
+      5
+    ],
+    [
+      1,
+      2,
+      5,
+      4,
+      3
+    ],
+    [
+      2,
+      1,
+      5,
+      4,
+      3
+    ],
+    [
+      1,
+      2,
+      4,
+      3,
+      5
+    ],
+    [
+      1,
+      2,
+      3,
+      5,
+      4
+    ],
+    [
+      3,
+      2,
+      1,
+      4,
+      5
+    ],
+    [
+      1,
+      5,
+      3,
+      4,
+      2
+    ],
+    [
+      4,
+      2,
+      3,
+      1,
+      5
+    ],
+    [
+      1,
+      3,
+      2,
+      5,
+      4
+    ]
+  ],
+  "cases": [
+    {
+      "id": "S04-AA",
+      "seed": 6060400,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AB",
+      "seed": 6060401,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AC",
+      "seed": 6060402,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AD",
+      "seed": 6060403,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AE",
+      "seed": 6060404,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AF",
+      "seed": 6060405,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AG",
+      "seed": 6060406,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "iven"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "orra"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AH",
+      "seed": 6060407,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "vey"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "brannoc"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AI",
+      "seed": 6060408,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "neme"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "orra"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-AJ",
+      "seed": 6060409,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "iven"
+        },
+        {
+          "slot": 3,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BA",
+      "seed": 6060410,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BB",
+      "seed": 6060411,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BC",
+      "seed": 6060412,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BD",
+      "seed": 6060413,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BE",
+      "seed": 6060414,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BF",
+      "seed": 6060415,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BG",
+      "seed": 6060416,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BH",
+      "seed": 6060417,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "radek"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "avren"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BI",
+      "seed": 6060418,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "drost"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-BJ",
+      "seed": 6060419,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 3,
+          "heroId": "avren"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CA",
+      "seed": 6060420,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CB",
+      "seed": 6060421,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CC",
+      "seed": 6060422,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CD",
+      "seed": 6060423,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CE",
+      "seed": 6060424,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CF",
+      "seed": 6060425,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CG",
+      "seed": 6060426,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CH",
+      "seed": 6060427,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "ossin"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CI",
+      "seed": 6060428,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-CJ",
+      "seed": 6060429,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 3,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 4,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DA",
+      "seed": 6060430,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DB",
+      "seed": 6060431,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DC",
+      "seed": 6060432,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "tovrin"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DD",
+      "seed": 6060433,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "tovrin"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "tovrin"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DE",
+      "seed": 6060434,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 4,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DF",
+      "seed": 6060435,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DG",
+      "seed": 6060436,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DH",
+      "seed": 6060437,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "iven"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "tesra"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DI",
+      "seed": 6060438,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-DJ",
+      "seed": 6060439,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 3,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EA",
+      "seed": 6060440,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EB",
+      "seed": 6060441,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EC",
+      "seed": 6060442,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-ED",
+      "seed": 6060443,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EE",
+      "seed": 6060444,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "elun"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "elun"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EF",
+      "seed": 6060445,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EG",
+      "seed": 6060446,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "radek"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "orra"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EH",
+      "seed": 6060447,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "drost"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "terrik"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EI",
+      "seed": 6060448,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "elun"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "orra"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-EJ",
+      "seed": 6060449,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "radek"
+        },
+        {
+          "slot": 3,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FA",
+      "seed": 6060450,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FB",
+      "seed": 6060451,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FC",
+      "seed": 6060452,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FD",
+      "seed": 6060453,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FE",
+      "seed": 6060454,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FF",
+      "seed": 6060455,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FG",
+      "seed": 6060456,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "avren"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FH",
+      "seed": 6060457,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "vey"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "tesra"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FI",
+      "seed": 6060458,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "avren"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-FJ",
+      "seed": 6060459,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 3,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GA",
+      "seed": 6060460,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GB",
+      "seed": 6060461,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GC",
+      "seed": 6060462,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GD",
+      "seed": 6060463,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GE",
+      "seed": 6060464,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GF",
+      "seed": 6060465,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GG",
+      "seed": 6060466,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GH",
+      "seed": 6060467,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "neme"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "brannoc"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GI",
+      "seed": 6060468,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-GJ",
+      "seed": 6060469,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 3,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HA",
+      "seed": 6060470,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HB",
+      "seed": 6060471,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HC",
+      "seed": 6060472,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "liora"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HD",
+      "seed": 6060473,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 3,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "liora"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HE",
+      "seed": 6060474,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "elun"
+        },
+        {
+          "slot": 4,
+          "heroId": "liora"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HF",
+      "seed": 6060475,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HG",
+      "seed": 6060476,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "liora"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HH",
+      "seed": 6060477,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "orra"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "orra"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HI",
+      "seed": 6060478,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "elun"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-HJ",
+      "seed": 6060479,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "liora"
+        },
+        {
+          "slot": 3,
+          "heroId": "orra"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IA",
+      "seed": 6060480,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IB",
+      "seed": 6060481,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IC",
+      "seed": 6060482,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-ID",
+      "seed": 6060483,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IE",
+      "seed": 6060484,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IF",
+      "seed": 6060485,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IG",
+      "seed": 6060486,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "neme"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IH",
+      "seed": 6060487,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "terrik"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-II",
+      "seed": 6060488,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "radek"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "radek"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-IJ",
+      "seed": 6060489,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "neme"
+        },
+        {
+          "slot": 3,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JA",
+      "seed": 6060490,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 1,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "neme"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JB",
+      "seed": 6060491,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 2,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "radek"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JC",
+      "seed": 6060492,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 3,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "kirsa"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JD",
+      "seed": 6060493,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 4,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "avren"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "veskar"
+        },
+        {
+          "slot": 5,
+          "heroId": "iven"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JE",
+      "seed": 6060494,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 5,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "radek"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JF",
+      "seed": 6060495,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 6,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 3,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 4,
+          "heroId": "mavira"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JG",
+      "seed": 6060496,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 7,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "drost"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "avren"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JH",
+      "seed": 6060497,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 8,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "ossin"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "vorren"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "liora"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "veskar"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JI",
+      "seed": 6060498,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 9,
+      "mirrorExact": false,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "vey"
+        },
+        {
+          "slot": 2,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "avren"
+        },
+        {
+          "slot": 5,
+          "heroId": "lumea"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "tesra"
+        },
+        {
+          "slot": 2,
+          "heroId": "terrik"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "radek"
+        },
+        {
+          "slot": 5,
+          "heroId": "mavira"
+        }
+      ],
+      "swapSides": true
+    },
+    {
+      "id": "S04-JJ",
+      "seed": 6060499,
+      "level": 1,
+      "gear": [],
+      "rank": 0,
+      "permutation": 10,
+      "mirrorExact": true,
+      "attacker": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "drost"
+        },
+        {
+          "slot": 3,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "defender": [
+        {
+          "slot": 1,
+          "heroId": "avren"
+        },
+        {
+          "slot": 2,
+          "heroId": "drost"
+        },
+        {
+          "slot": 3,
+          "heroId": "ossin"
+        },
+        {
+          "slot": 4,
+          "heroId": "lumea"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "swapSides": true
+    }
+  ],
+  "expectedRunsIncludingSwap": 200,
+  "catalogVersion": "roster.v1-shoal.v1-wave2.v1"
+}

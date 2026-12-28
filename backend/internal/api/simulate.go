@@ -24,6 +24,9 @@ type Starter[R any] interface {
 // Simulation serves same-origin clients: no permissive CORS policy or credentials.
 // The concurrency gate bounds CPU even when the requesting client disconnects.
 func Simulation[R any](svc Starter[R], maxConcurrent int) http.Handler {
+	return simulation(svc.Start, DecodeSelection, maxConcurrent)
+}
+func simulation[Q, R any](start func(context.Context, Q) (R, error), decode func([]byte) (Q, error), maxConcurrent int) http.Handler {
 	if maxConcurrent < 1 {
 		panic("simulation capacity must be positive")
 	}
@@ -52,7 +55,7 @@ func Simulation[R any](svc Starter[R], maxConcurrent int) http.Handler {
 			}
 			return
 		}
-		req, err := DecodeSelection(buf)
+		req, err := decode(buf)
 		if err != nil {
 			fail(w, 400, "invalid_request")
 			return
@@ -67,7 +70,7 @@ func Simulation[R any](svc Starter[R], maxConcurrent int) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
-		replay, err := svc.Start(ctx, req)
+		replay, err := start(ctx, req)
 		if err != nil {
 			switch {
 			case errors.Is(err, trial.ErrFormation):
