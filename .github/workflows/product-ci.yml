@@ -180,6 +180,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE equipment_test'
           python3 inventory/backfill.py
           "$QA_CONTRACT_PYTHON" inventory/acceptance.py out/bin/guest-api
+          "$QA_CONTRACT_PYTHON" inventory/battle_projection.py out/bin/guest-api
       - name: Generate the played inventory Allure report
         if: "${{ !cancelled() && hashFiles('qa/out/inventory-allure-results/*') != '' }}"
         run: npx --no-install allure generate --clean --single-file out/inventory-allure-results -o out/inventory-report
@@ -187,7 +188,7 @@ jobs:
         env:
           CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
         run: |
-          (cd ../backend && RECRUITMENT_TEST_DSN="$CAMPAIGN_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/recruitment...)
+          (cd ../backend && RECRUITMENT_TEST_DSN="$CAMPAIGN_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/recruitment... ./internal/campaignpg)
           python3 campaign/restart.py out/bin/guest-api
           python3 campaign/recruitment.py out/bin/guest-api
           python3 campaign/hero_growth.py out/bin/guest-api
