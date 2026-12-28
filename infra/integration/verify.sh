@@ -45,11 +45,12 @@ for round in 1 2 3; do
   migrate arena
   stamp=$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')
   migrate arena
-  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 3 'repeat migration'
+  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 5 'repeat migration'
   expect "$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')" "$stamp" 'original migration timestamp'
   http /readyz 200 ready
   if [[ $round == 1 ]]; then
     dc run --rm --no-deps ledger-test
+    python3 "$HERE/check-chest.py" "$API"
   fi
 
   # Case A: seed real backend storage and the disposable test cache.

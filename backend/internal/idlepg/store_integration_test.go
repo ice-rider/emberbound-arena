@@ -147,3 +147,62 @@ func TestPostgresPreviewAcrossClearsAndConcurrentClaims(t *testing.T) {
 		t.Fatal("public ID accepted")
 	}
 }
+
+// A player can have real first clears from 02-04 before the cursor table or
+// hook existed. Neither preview nor their first collection may lose that rate.
+func TestPostgresLazyUpgradeFromHistoricClears(t *testing.T) {
+	dsn := os.Getenv("LEDGER_TEST_DSN")
+	if dsn == "" {
+		t.Skip("requires disposable migrated PostgreSQL")
+	}
+	db, err := sql.Open("postgres", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	auth := guest.Service{Store: guestpg.Store{DB: db}}
+	ctx := t.Context()
+	p, tok, err := auth.Enter(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := p.CreatedAt.UTC().Truncate(time.Second)
+	// The second increase is outside the first 10h, so it only benefits the NEXT window.
+	for _, stage := range []struct {
+		id      string
+		elapsed time.Duration
+	}{{"stage-1-1", time.Hour}, {"stage-1-2", 11 * time.Hour}} {
+		_, err = db.ExecContext(ctx, "INSERT INTO guest_campaign_clears(profile_id,campaign_version,node_id,cleared_at) VALUES($1,'campaign.v1',$2,$3)", p.ID, stage.id, start.Add(stage.elapsed))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	now := start.Add(12 * time.Hour)
+	st, err := idlepg.New(db, "campaign.v1", 120, 36000, map[string]int64{"stage-1-1": 132, "stage-1-2": 144}, func(context.Context, *sql.Tx) (time.Time, error) { return now, nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	ls := ledger.Service[idle.Account]{Auth: auth, Store: ledgerpg.New(db, st.Bind)}
+	svc := idle.Service{Auth: auth, Reader: st, Commands: ls}
+	preview, err := svc.Preview(ctx, tok)
+	if err != nil || preview.Coins != "1308" || preview.CoinsPerHour != 144 || preview.ElapsedSeconds != 36000 {
+		t.Fatal(preview, err)
+	}
+	var stored int
+	if err = db.QueryRowContext(ctx, "SELECT count(*) FROM guest_idle_cursors WHERE profile_id=$1", p.ID).Scan(&stored); err != nil || stored != 0 {
+		t.Fatal("preview materialized cursor", stored, err)
+	}
+	result, err := svc.Claim(ctx, tok, "upgrade")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got idle.Receipt
+	if err = json.Unmarshal(result, &got); err != nil || got.ClaimedCoins != "1308" {
+		t.Fatal(got, err)
+	}
+	now = now.Add(time.Hour)
+	preview, err = svc.Preview(ctx, tok)
+	if err != nil || preview.Coins != "144" || preview.ElapsedSeconds != 3600 {
+		t.Fatal(preview, err)
+	}
+}

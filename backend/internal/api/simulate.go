@@ -106,13 +106,16 @@ var errJSON = errors.New("invalid request JSON")
 // DecodeSelection accepts only the bounded guest intent. Token parsing rejects duplicate and case-insensitive keys, which ordinary
 // Go struct decoding silently accepts. No arbitrary nested client objects.
 func DecodeSelection(buf []byte) (trial.Selection, error) {
+	return decodePicks(buf, "encounterId")
+}
+func decodePicks(buf []byte, idKey string) (trial.Selection, error) {
 	var q trial.Selection
 	if len(buf) > maxRequestBytes {
 		return q, errJSON
 	}
 	d := json.NewDecoder(bytes.NewReader(buf))
 	err := object(d, map[string]func() error{
-		"encounterId": scalar(d, &q.EncounterID),
+		idKey: scalar(d, &q.EncounterID),
 		"formation": func() error {
 			if !delim(d, '[') {
 				return errJSON
