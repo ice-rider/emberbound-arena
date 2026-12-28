@@ -16,11 +16,17 @@ const squad = {
 };
 
 function guestClient(origin) {
-  let cookie;
-  return async (method, path, { key, quote, body, status = 200 } = {}) => {
+  let cookie, expectedProfile;
+  return async (
+    method,
+    path,
+    { key, quote, body, profile = expectedProfile, status = 200 } = {},
+  ) => {
     const headers = {};
     if (cookie) headers.Cookie = cookie;
     if (key) headers["Idempotency-Key"] = key;
+    if (profile && (key || method === "GET"))
+      headers["X-Expected-Profile"] = profile;
     if (quote) headers["X-Upgrade-Quote"] = quote;
     if (body) headers["Content-Type"] = "application/json";
     const r = await fetch(origin + route + path, {
@@ -32,7 +38,9 @@ function guestClient(origin) {
     expect(r.status, method + " " + path).toBe(status);
     if (r.headers.has("Set-Cookie"))
       cookie = r.headers.get("Set-Cookie").split(";")[0];
-    return { raw, value: JSON.parse(raw) };
+    const value = JSON.parse(raw);
+    if (path === guest && method === "POST" && r.ok) expectedProfile = value.id;
+    return { raw, value };
   };
 }
 const state = (map, id) => map.nodes.find((n) => n.id === id)?.status;
@@ -132,6 +140,81 @@ test("Two guests: earned growth survives a capped idle window, cache loss and a 
         ).toBe(node);
       }
     });
+    await test.step("A stale tab for A cannot mutate B after its browser switches to B's cookie", async () => {
+      // The old tab retains the intent, owner UUID and keys while the browser now
+      // sends B's real cookie. Never infer ownership from the cookie alone here.
+      // Test both stale replays and fresh keys; B has a capped but unclaimed chest.
+      for (const [path, opts] of [
+        [battle, { key: "cycle-clear", body: squad }],
+        [chest + "/claim", { key: "cycle-claim" }],
+        [hero, { key: "cycle-upgrade", quote }],
+      ]) {
+        for (const suffix of ["", "-new"]) {
+          const stale = await b("POST", path, {
+            ...opts,
+            key: opts.key + suffix,
+            profile: profileA.id,
+            status: 409,
+          });
+          expect(stale.value).toMatchObject({
+            error: { code: "profile_changed" },
+          });
+        }
+      }
+      expect((await b("GET", wallet)).value.coins).toBe("0");
+      expect((await b("GET", chest)).value).toMatchObject({
+        coins: "1200",
+        coinsPerHour: 120,
+      });
+      expect((await b("GET", hero)).value).toMatchObject({ level: 1 });
+      expect(state((await b("GET", "campaign")).value, "stage-1-1")).toBe(
+        "available",
+      );
+      expect(state((await b("GET", "campaign")).value, "stage-1-2")).toBe(
+        "locked",
+      );
+      // Optional guard on reads prevents a stale tab rendering B's private data.
+      for (const path of [
+        "profile",
+        "profile/inventory",
+        wallet,
+        "campaign",
+        chest,
+        hero,
+      ]) {
+        const stale = await b("GET", path, {
+          profile: profileA.id,
+          status: 409,
+        });
+        expect(stale.value).toMatchObject({
+          error: { code: "profile_changed" },
+        });
+      }
+      Object.assign(evidence, { staleReadsBlocked: 6 });
+      // A can replay all its receipts; B can perform the same intent and keys for
+      // itself afterwards. This proves rejected requests left no B receipts.
+      const bBattle = await b("POST", battle, {
+        key: "cycle-clear",
+        body: squad,
+      });
+      expect(bBattle.value).toMatchObject({
+        firstClear: true,
+        coinsGranted: 40,
+      });
+      const bClaim = await b("POST", chest + "/claim", { key: "cycle-claim" });
+      expect(bClaim.value.claimedCoins).toBe("1200");
+      const bPreview = (await b("GET", hero)).value;
+      const bUpgrade = await b("POST", hero, {
+        key: "cycle-upgrade",
+        quote: bPreview.next.quote,
+      });
+      expect(bUpgrade.value).toMatchObject({ level: 2, coins: "1195" });
+      Object.assign(evidence, {
+        staleRequestsBlocked: 6,
+        walletBBeforeOwnCommands: "0",
+        walletBAfterOwnCommands: "1195",
+      });
+    });
     await test.step("Replay the original receipts, then fight again with the paid upgrade and no new reward", async () => {
       for (const [path, opts, previous] of [
         [battle, { key: "cycle-clear", body: squad }, first],
@@ -158,11 +241,12 @@ test("Two guests: earned growth survives a capped idle window, cache loss and a 
         coinsPerHour: 132,
       });
       expect((await a("GET", wallet)).value.coins).toBe("1303");
+      expect((await b("GET", wallet)).value.coins).toBe("1195");
       Object.assign(evidence, {
         before: { hp: 890, firstDamage: firstHit(first.value) },
         after: { hp: 970, firstDamage: firstHit(next) },
         walletA: "1303",
-        walletB: "0",
+        walletB: (await b("GET", wallet)).value.coins,
         receiptsReplayed: 3,
         redis: "flushed and offline",
         postgres: "restarted",
