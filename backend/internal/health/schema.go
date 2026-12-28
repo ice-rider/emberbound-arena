@@ -6,8 +6,8 @@ import (
 	"database/sql"
 )
 
-// Schema succeeds only if the database is reachable and the required equipment migration is present.
+// Schema succeeds only if the database is reachable and the required practice migration is present.
 func Schema(ctx context.Context, db *sql.DB) error {
 	var version int
-	return db.QueryRowContext(ctx, "SELECT version FROM schema_migrations WHERE version = 7").Scan(&version)
+	return db.QueryRowContext(ctx, "SELECT version FROM schema_migrations WHERE version = 8").Scan(&version)
 }

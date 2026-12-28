@@ -45,7 +45,7 @@ for round in 1 2 3; do
   migrate arena
   stamp=$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')
   migrate arena
-  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 7 'repeat migration'
+  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 8 'repeat migration'
   expect "$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')" "$stamp" 'original migration timestamp'
   http /readyz 200 ready
   if [[ $round == 1 ]]; then

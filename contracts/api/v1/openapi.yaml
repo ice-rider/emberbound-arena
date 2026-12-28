@@ -4,6 +4,83 @@ info:
   version: 1.0.0
   description: Anonymous battle trials and cookie-authenticated guest profiles. Trials never mutate inventory or rewards.
 paths:
+  /api/v1/profile/practice:
+    get:
+      operationId: previewPractice
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
+      responses:
+        '200':
+          description: Authenticated training response; no economic side effects.
+          content:
+            application/json:
+              schema: { $ref: './practice.schema.json#/$defs/view' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/practice/slots:
+    post:
+      operationId: assignPracticeSlot
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 128 } }
+        - { name: X-Practice-Quote, in: header, required: true, schema: { type: string, pattern: '^[0-9a-f]{64}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './practice.schema.json#/$defs/slot' }
+      responses:
+        '200':
+          description: Authenticated training response; no economic side effects.
+          content:
+            application/json:
+              schema: { $ref: './practice.schema.json#/$defs/view' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '412': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/practice/battles:
+    post:
+      operationId: runPracticeBattle
+      security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 1, maxLength: 128 } }
+        - { name: X-Practice-Quote, in: header, required: true, schema: { type: string, pattern: '^[0-9a-f]{64}$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './practice.schema.json#/$defs/battleRequest' }
+      responses:
+        '200':
+          description: Authenticated training response; no economic side effects.
+          content:
+            application/json:
+              schema: { $ref: './practice.schema.json#/$defs/battleResult' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '412': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/profile/recruitment:
     get:
       operationId: recruitmentOffer

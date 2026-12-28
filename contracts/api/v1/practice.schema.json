@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "heroId"
+      ],
+      "properties": {
+        "slot": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "heroId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hp",
+        "attack",
+        "defense",
+        "resistance",
+        "intervalTicks",
+        "rangeBands"
+      ],
+      "properties": {
+        "hp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "defense": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resistance": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intervalTicks": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 1800
+        },
+        "rangeBands": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heroId",
+        "permanentLevel",
+        "effectiveLevel",
+        "rank",
+        "equipmentRevision",
+        "stats"
+      ],
+      "properties": {
+        "heroId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "permanentLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "effectiveLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equipmentRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stats": {
+          "$ref": "#/$defs/stats"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rulesVersion",
+        "revision",
+        "quote",
+        "slots",
+        "heroes"
+      ],
+      "properties": {
+        "rulesVersion": {
+          "const": "practice.v1"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              {
+                "const": ""
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "heroes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hero"
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "battleRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encounterId",
+        "formation"
+      ],
+      "properties": {
+        "encounterId": {
+          "enum": [
+            "sluice-echo",
+            "kite-crossing",
+            "amber-weir"
+          ]
+        },
+        "formation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "slot",
+              "heroId"
+            ],
+            "properties": {
+              "slot": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "heroId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              }
+            }
+          },
+          "minItems": 5,
+          "maxItems": 5
+        }
+      }
+    },
+    "battleResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "quote",
+        "encounterId",
+        "attackers",
+        "battle"
+      ],
+      "properties": {
+        "mode": {
+          "const": "practice.v1"
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "encounterId": {
+          "enum": [
+            "sluice-echo",
+            "kite-crossing",
+            "amber-weir"
+          ]
+        },
+        "attackers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hero"
+          },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "battle": {
+          "$ref": "../../battle/v2/battle-result.schema.json"
+        }
+      }
+    }
+  }
+}
