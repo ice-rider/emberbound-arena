@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Emberbound hero progression parameters",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "progressionVersion",
+    "rosterVersion",
+    "rulesVersion",
+    "campaignVersion",
+    "startingLevel",
+    "currency",
+    "rounding",
+    "maxLevel",
+    "stepCost",
+    "statGrowthBps"
+  ],
+  "properties": {
+    "progressionVersion": {
+      "const": "progression.v1"
+    },
+    "rosterVersion": {
+      "const": "roster.v1"
+    },
+    "rulesVersion": {
+      "const": "classic-skills-v2"
+    },
+    "campaignVersion": {
+      "const": "campaign.v1"
+    },
+    "startingLevel": {
+      "const": 1
+    },
+    "currency": {
+      "const": "coins"
+    },
+    "rounding": {
+      "const": "half-up-from-base"
+    },
+    "maxLevel": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 60
+    },
+    "stepCost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first",
+        "increment"
+      ],
+      "properties": {
+        "first": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "increment": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    },
+    "statGrowthBps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hp",
+        "attack",
+        "defense",
+        "resistance"
+      ],
+      "properties": {
+        "hp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "defense": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "resistance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      }
+    }
+  }
+}
