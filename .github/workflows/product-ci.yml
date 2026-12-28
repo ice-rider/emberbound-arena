@@ -187,6 +187,20 @@ jobs:
       - name: Generate guest session Allure report
         if: "${{ !cancelled() }}"
         run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report
+      - name: Play a capped day across two guests, a cold restart and cache outage
+        run: |
+          pg_bin="$(pg_config --bindir 2>/dev/null || true)"
+          if ! command -v redis-server >/dev/null || ! command -v redis-cli >/dev/null || ! test -x "$pg_bin/initdb"; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends redis-server postgresql-16
+            pg_bin=/usr/lib/postgresql/16/bin
+          fi
+          export QA_PG_BIN="$pg_bin"
+          node clean-results.mjs daily
+          npx --no-install playwright test -c daily.config.mjs
+      - name: Generate the daily-cycle Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/daily-allure-results -o out/daily-report
       - name: Product-owned mobile/desktop journeys on built dist
         working-directory: frontend
         run: npm run test:e2e
@@ -224,6 +238,8 @@ jobs:
             qa/out/product-playwright/**/*.png
             qa/out/guest-allure-results/
             qa/out/guest-report/
+            qa/out/daily-allure-results/
+            qa/out/daily-report/
             qa/out/campaign-ui-allure-results/
             qa/out/campaign-ui-report/
             qa/out/upgrade-allure-results/
