@@ -482,6 +482,29 @@ paths:
         '405': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /api/v1/battles/wave2/simulate:
+    post:
+      operationId: simulateWave2
+      summary: Hypothetical L1/R0 gearless 5v5 training from a version-pinned twenty-hero catalog
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './wave2-simulate-request.schema.json' }
+      responses:
+        '200':
+          description: A native battle.v2 replay with catalogVersion roster.v1-shoal.v1-wave2.v1. No ownership, seed, gear, grants, or rewards.
+          content:
+            application/json:
+              schema: { $ref: '../../battle/v2/battle-result.schema.json' }
+        '400': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/battles/simulate:
     post:
       operationId: simulateGuestBattle

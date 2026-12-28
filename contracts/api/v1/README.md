@@ -104,3 +104,7 @@ contain no price override, profile selector or randomness. On 412 refresh terms
 and ask the player again. On ambiguous transport failure, retain the original
 key, identity, quote and intent; retry returns the saved bytes, not a new draw.
 `GET /api/v1/campaign` includes the actual L1 recruit after the commit.
+
+### Wave2 isolated training
+
+`POST /api/v1/battles/wave2/simulate` accepts exactly two five-hero formations, `attackers` and `defenders`, each with distinct slots 1–5 and distinct hero IDs. The twenty IDs are defined by the immutable starter, Shoal and Wave2 extensions. Same hero on opposing sides is legal. The endpoint uses server-generated entropy and native classic-skills-v2 at L1/R0 without equipment. It is anonymous even when cookies are supplied; it has no profile, persistence, wallet, recruitment or reward port. No player receives a Wave2 hero or any resources. Reject unknown or duplicate IDs/slots, unknown/duplicate fields, query selectors, nulls and injected stats/levels/seeds. Every response identifies the full catalog `roster.v1-shoal.v1-wave2.v1`, including all-starter exhibition matches. The old anonymous trial and authenticated campaign/practice remain separate. The content path may be set by `WAVE2_CATALOG_PATH`; the immutable file is required and digest-pinned (startup fails closed rather than falling back).
