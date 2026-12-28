@@ -821,3 +821,51 @@ nav [aria-current]:before {
     inset: 26% -10% -30%;
   }
 }
+/* Small portrait: two complete, separated ranks. Every nameplate belongs to its own 44px+ hit area. */
+@media (max-height: 660px) and (max-width: 759px) {
+  .muster-field {
+    min-height: 130px;
+  }
+  .muster-unit {
+    width: 24%;
+    height: 57px;
+    transform: translate(-50%, -100%);
+    justify-content: flex-end;
+  }
+  .muster-field .muster-badge {
+    top: 0;
+    max-width: 100%;
+    font-size: 10px;
+    line-height: 13px;
+    padding: 0 3px;
+  }
+  .muster-sprite {
+    width: 46px;
+    bottom: 10px;
+  }
+  .muster-unit[data-slot="0"] {
+    left: 34%;
+    top: 97%;
+  }
+  .muster-unit[data-slot="1"] {
+    left: 66%;
+    top: 97%;
+  }
+  .muster-unit[data-slot="2"] {
+    left: 18%;
+    top: 48%;
+  }
+  .muster-unit[data-slot="3"] {
+    left: 50%;
+    top: 48%;
+  }
+  .muster-unit[data-slot="4"] {
+    left: 82%;
+    top: 48%;
+  }
+  .muster-unit:before {
+    bottom: 4px;
+    left: 15%;
+    width: 70%;
+  }
+}

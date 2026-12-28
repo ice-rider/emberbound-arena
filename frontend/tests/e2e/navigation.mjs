@@ -178,6 +178,52 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
     });
     await use(page.getByRole("link", { name: /Лагерь/ }));
     await page.waitForURL("**/#camp");
+    await expect(page.locator(".patrol-unit")).toHaveCount(5);
+    const lineup = () => page.locator(".partystrip a").allTextContents();
+    const before = await lineup();
+    expect(before).toContain("Нэме");
+    await use(page.getByRole("button", { name: "Следующее столкновение" }));
+    await expect(page.locator(".world h1")).toHaveText(
+      "Перевал бумажных змеев",
+    );
+    expect(await lineup()).toEqual(before);
+    await use(page.getByRole("button", { name: "Предыдущее столкновение" }));
+    await expect(page.locator(".world h1")).toHaveText("Эхо водосброса");
+    expect(await lineup()).toEqual(before);
+    if (mobile) {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await use(page.locator('nav a[href="#formation"]'));
+      await expect(slot(4)).toBeVisible();
+      const slots = page.locator(".muster-unit");
+      const boxes = await slots.evaluateAll((items) =>
+        items.map((el) => {
+          const r = el.getBoundingClientRect(),
+            badge = el.querySelector(".muster-badge").getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            badge.x + badge.width / 2,
+            badge.y + badge.height / 2,
+          );
+          return {
+            left: r.left,
+            right: r.right,
+            top: r.top,
+            bottom: r.bottom,
+            correctLabelHit: el.contains(hit),
+          };
+        }),
+      );
+      for (const [i, box] of boxes.entries()) {
+        expect(box.correctLabelHit).toBe(true);
+        expect(box.bottom - box.top).toBeGreaterThanOrEqual(44);
+        for (const other of boxes.slice(i + 1))
+          expect(
+            box.right <= other.left ||
+              other.right <= box.left ||
+              box.bottom <= other.top ||
+              other.bottom <= box.top,
+          ).toBe(true);
+      }
+    }
     expect(errors).toEqual([]);
   });
 }

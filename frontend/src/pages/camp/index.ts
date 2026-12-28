@@ -63,7 +63,7 @@ export function renderCamp(
   function cycle(step: number) {
     const a = roster.encounters,
       i = a.indexOf(squad.encounter());
-    squad.reset(a[(i + step + a.length) % a.length]!.encounterId);
+    squad.selectEncounter(a[(i + step + a.length) % a.length]!.encounterId);
     refresh();
   }
   q(".prev").onclick = () => cycle(-1);
