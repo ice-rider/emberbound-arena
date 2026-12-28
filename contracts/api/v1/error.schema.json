@@ -9,7 +9,7 @@
       "additionalProperties": false,
       "required": ["code"],
       "properties": {
-        "code": { "enum": ["invalid_request", "unknown_hero", "invalid_formation", "unknown_encounter", "method_not_allowed", "unsupported_media_type", "request_too_large", "simulation_busy", "simulation_unavailable", "simulation_failed", "unauthenticated", "cross_site_request", "profile_unavailable", "invalid_idempotency_key", "unknown_node", "node_locked", "idempotency_conflict", "unavailable_hero", "campaign_unavailable"] }
+        "code": { "enum": ["invalid_request", "unknown_hero", "invalid_formation", "unknown_encounter", "method_not_allowed", "unsupported_media_type", "request_too_large", "simulation_busy", "simulation_unavailable", "simulation_failed", "unauthenticated", "cross_site_request", "profile_unavailable", "invalid_idempotency_key", "unknown_node", "node_locked", "idempotency_conflict", "unavailable_hero", "campaign_unavailable", "idle_unavailable"] }
       }
     }
   }
