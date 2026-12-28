@@ -32,7 +32,7 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
           .getBoundingClientRect().bottom,
         navBottom: document.querySelector("nav").getBoundingClientRect().bottom,
         motion: getComputedStyle(
-          document.querySelector(".leaf,.muster,.eb-arena"),
+          document.querySelector(".world,.muster,.eb-arena"),
         ).animationName,
         targets: [...document.querySelectorAll("nav a,button,select")].map(
           (el) => el.getBoundingClientRect().height,
@@ -58,9 +58,18 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
       expect(violations.map((v) => v.id)).toEqual([]);
     }
     await test.step("camp", async () => {
-      await page.locator(".plate img").evaluate((image) => image.decode());
+      await expect(page.locator(".patrol-unit")).toHaveCount(5);
+      await expect(page.locator(".scout-face")).toHaveCount(5);
       await audit("camp");
+      const receipt = page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" &&
+          r.url().endsWith("/api/v1/battles/simulate"),
+      );
       await use(page.locator("#action"));
+      expect((await (await receipt).json()).initialFighters).toHaveLength(10);
+      await expect(page.locator(".eb-arena canvas")).toBeVisible();
+      await use(page.locator('nav a[href="#formation"]'));
     });
     const slot = (n) => page.locator('[data-slot="' + n + '"]'),
       ids = () =>

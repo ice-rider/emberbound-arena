@@ -16,6 +16,7 @@ export interface Roster {
   encounters: readonly {
     encounterId: string;
     name: string;
+    defenders: readonly { slot: number; heroId: string }[];
     baseline: readonly { slot: number; heroId: string }[];
   }[];
 }
