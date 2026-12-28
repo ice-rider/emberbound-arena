@@ -121,6 +121,12 @@ jobs:
     needs: typescript
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      guest-db:
+        image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+        env: { POSTGRES_USER: fixture, POSTGRES_DB: guest_test, POSTGRES_PASSWORD: local_fixture_only }
+        ports: ['5432/tcp']
+        options: --health-cmd "pg_isready -U fixture -d guest_test" --health-interval 2s --health-timeout 2s --health-retries 30
     defaults: { run: { working-directory: qa } }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -142,6 +148,16 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/vertical-contract"
           "$RUNNER_TEMP/vertical-contract/bin/pip" install --disable-pip-version-check -r ../contracts/battle/v1/requirements-test.txt
           echo "QA_CONTRACT_PYTHON=$RUNNER_TEMP/vertical-contract/bin/python" >> "$GITHUB_ENV"
+      - name: Verify two guest browsers across a real API restart
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: |
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
+          (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
+          npx --no-install playwright test -c guest.config.mjs
+      - name: Generate guest session Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report
       - name: Product-owned mobile/desktop journeys on built dist
         working-directory: frontend
         run: npm run test:e2e
@@ -177,6 +193,8 @@ jobs:
             qa/out/product-report/
             qa/out/product-playwright/**/trace.zip
             qa/out/product-playwright/**/*.png
+            qa/out/guest-allure-results/
+            qa/out/guest-report/
             qa/out/battle-allure-results/
             qa/out/battle-report/
             qa/out/battle-playwright/**/trace.zip

@@ -41,7 +41,7 @@ func main() {
 		Catalog: catalog, Entropy: bytes.NewReader(identity),
 		Engine: trialengine.Engine{Catalog: catalog},
 	}
-	server := httptest.NewServer(api.Routes(http.NotFoundHandler(), api.Simulation(service, 1), nil))
+	server := httptest.NewServer(api.Routes(http.NotFoundHandler(), api.Simulation(service, 1), nil, nil))
 	defer server.Close()
 	if _, err := fmt.Println(server.URL); err != nil {
 		log.Fatal(err)

@@ -10,7 +10,7 @@ import (
 func TestDistOnlyServesActualAssets(t *testing.T) {
 	files := fstest.MapFS{"index.html": {Data: []byte("game")}, "sprites/orra.svg": {Data: []byte("<svg/>")}, ".env": {Data: []byte("private")}}
 	ok := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(204) })
-	mux := Routes(ok, ok, files)
+	mux := Routes(ok, ok, nil, files)
 	for _, tc := range []struct {
 		path string
 		want int

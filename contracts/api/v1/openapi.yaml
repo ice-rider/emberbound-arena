@@ -2,8 +2,70 @@ openapi: 3.1.0
 info:
   title: Emberbound guest battle
   version: 1.0.0
-  description: Anonymous trial, not account progression. No inventory or rewards are written.
+  description: Anonymous battle trials and cookie-authenticated guest profiles. Trials never mutate inventory or rewards.
 paths:
+  /api/v1/session/guest:
+    post:
+      operationId: enterGuest
+      summary: Create a guest if no cookie exists; resume the same profile otherwise
+      description: No body or query parameters. An invalid, expired or revoked cookie returns 401, not a replacement identity.
+      security: [{}, { guestCookie: [] }]
+      responses:
+        '201':
+          description: A durable guest was created. TLS required outside loopback development.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: __Host-ember_guest; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax. Never returned in JSON.
+            Cache-Control: { schema: { type: string, const: 'private, no-store' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuestProfile' }
+        '200': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile:
+    get:
+      operationId: readOwnProfile
+      security: [{ guestCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/inventory:
+    get:
+      operationId: readOwnInventory
+      summary: Read only the authenticated profile's inventory; no owner selector accepted
+      security: [{ guestCookie: [] }]
+      responses:
+        '200':
+          description: Empty array for a new guest. No starter grants in this version.
+          headers: { Cache-Control: { schema: { type: string, const: 'private, no-store' } } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [id, key]
+                      properties:
+                        id: { type: string, format: uuid }
+                        key: { type: string, minLength: 1, maxLength: 128 }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/battles/simulate:
     post:
       operationId: simulateGuestBattle
@@ -30,7 +92,23 @@ paths:
         '500': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
 components:
+  securitySchemes:
+    guestCookie: { type: apiKey, in: cookie, name: __Host-ember_guest }
+  schemas:
+    GuestProfile:
+      type: object
+      additionalProperties: false
+      required: [id, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
   responses:
+    Profile:
+      description: Authenticated guest's persisted profile, never a bearer token.
+      headers: { Cache-Control: { schema: { type: string, const: 'private, no-store' } } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/GuestProfile' }
     Error:
       description: Stable machine-readable diagnostic. No raw fields or internal engine errors are echoed.
       content:

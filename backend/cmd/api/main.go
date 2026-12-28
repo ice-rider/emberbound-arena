@@ -15,6 +15,8 @@ import (
 
 	"github.com/ice-rider/emberbound-arena/backend/internal/api"
 	"github.com/ice-rider/emberbound-arena/backend/internal/battle"
+	"github.com/ice-rider/emberbound-arena/backend/internal/guest"
+	"github.com/ice-rider/emberbound-arena/backend/internal/guestpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/health"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialcatalog"
@@ -64,7 +66,8 @@ func serve() error {
 		}
 	}
 	readiness := health.Handler(func(ctx context.Context) error { return health.Schema(ctx, db) })
-	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), dist)
+	profiles := api.GuestRoutes(guest.Service{Store: guestpg.Store{DB: db}})
+	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist)
 	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
