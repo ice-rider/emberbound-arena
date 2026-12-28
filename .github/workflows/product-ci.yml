@@ -40,6 +40,10 @@ jobs:
       - name: golangci-lint including staticcheck
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with: { version: v2.16.0, working-directory: backend }
+      - name: Replay campaign balance witnesses
+        run: |
+          go run -mod=readonly ./internal/trialengine/testdata/campaign-audit > "$RUNNER_TEMP/campaign-audit.csv"
+          diff -u ../content/campaign/v1/audit.csv "$RUNNER_TEMP/campaign-audit.csv"
       - name: govulncheck
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
@@ -104,6 +108,11 @@ jobs:
         run: |
           "$RUNNER_TEMP/contract-env/bin/python" validate.py
           "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_catalog.py
+      - name: Validate campaign, formation references and economy snapshot
+        working-directory: content/campaign/v1
+        run: |
+          "$RUNNER_TEMP/contract-env/bin/python" validate.py
+          "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_campaign.py
   browser:
     name: Product E2E and Allure
     needs: typescript

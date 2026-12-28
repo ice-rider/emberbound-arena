@@ -1,0 +1,494 @@
+{
+  "campaignVersion": "campaign.v1",
+  "rosterVersion": "roster.v1",
+  "rulesVersion": "classic-skills-v2",
+  "economy": {
+    "baseCoinsPerHour": 120,
+    "capSeconds": 36000
+  },
+  "chapters": [
+    {
+      "id": "brine-kilns",
+      "name": "Солёные печи"
+    },
+    {
+      "id": "hollow-aqueduct",
+      "name": "Полый акведук"
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "hold",
+      "name": "Заслон",
+      "tell": "Створка укрывает передний ряд. Давление на тыл оставляет заслон без поддержки."
+    },
+    {
+      "id": "breach",
+      "name": "Пролом",
+      "tell": "Импульсы накрывают передний ряд. Одиночная защита не прикроет обоих бойцов."
+    },
+    {
+      "id": "hook",
+      "name": "Крюк",
+      "tell": "Рывок идёт к противоположному тылу. Перестановка меняет того, кто встретит первую волну."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "stage-1-1",
+      "chapterId": "brine-kilns",
+      "name": "Угольный причал",
+      "requiresAll": [],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "drost"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "seed": "000000005ca1015b",
+      "firstClearCoins": 40,
+      "coinsPerHour": 132,
+      "archetypeId": "hold",
+      "map": {
+        "x": 50,
+        "y": 87
+      }
+    },
+    {
+      "id": "stage-1-2",
+      "chapterId": "brine-kilns",
+      "name": "Сухая топка",
+      "requiresAll": [
+        "stage-1-1"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "elun"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "seed": "000000005ca102b6",
+      "firstClearCoins": 48,
+      "coinsPerHour": 144,
+      "archetypeId": "breach",
+      "map": {
+        "x": 23,
+        "y": 68
+      }
+    },
+    {
+      "id": "stage-1-3",
+      "chapterId": "brine-kilns",
+      "name": "Сад соляных труб",
+      "requiresAll": [
+        "stage-1-1"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "vey"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "seed": "000000005ca10411",
+      "firstClearCoins": 48,
+      "coinsPerHour": 144,
+      "archetypeId": "hook",
+      "map": {
+        "x": 75,
+        "y": 64
+      }
+    },
+    {
+      "id": "stage-1-4",
+      "chapterId": "brine-kilns",
+      "name": "Крановщицкий двор",
+      "requiresAll": [
+        "stage-1-2",
+        "stage-1-3"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "neme"
+        },
+        {
+          "slot": 4,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "seed": "000000005ca1056c",
+      "firstClearCoins": 64,
+      "coinsPerHour": 156,
+      "archetypeId": "breach",
+      "map": {
+        "x": 48,
+        "y": 46
+      }
+    },
+    {
+      "id": "stage-1-5",
+      "chapterId": "brine-kilns",
+      "name": "Весы прилива",
+      "requiresAll": [
+        "stage-1-4"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "saeli"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "seed": "000000005ca106c7",
+      "firstClearCoins": 72,
+      "coinsPerHour": 168,
+      "archetypeId": "hold",
+      "map": {
+        "x": 63,
+        "y": 29
+      }
+    },
+    {
+      "id": "stage-1-6",
+      "chapterId": "brine-kilns",
+      "name": "Ворота трёх печей",
+      "requiresAll": [
+        "stage-1-5"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "vey"
+        },
+        {
+          "slot": 4,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "seed": "000000005ca10822",
+      "firstClearCoins": 100,
+      "coinsPerHour": 180,
+      "archetypeId": "hook",
+      "map": {
+        "x": 43,
+        "y": 10
+      }
+    },
+    {
+      "id": "stage-2-1",
+      "chapterId": "hollow-aqueduct",
+      "name": "Свод без эха",
+      "requiresAll": [
+        "stage-1-6"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "neme"
+        },
+        {
+          "slot": 3,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "elun"
+        }
+      ],
+      "seed": "000000005ca2015b",
+      "firstClearCoins": 80,
+      "coinsPerHour": 192,
+      "archetypeId": "breach",
+      "map": {
+        "x": 50,
+        "y": 87
+      }
+    },
+    {
+      "id": "stage-2-2",
+      "chapterId": "hollow-aqueduct",
+      "name": "Шлюз у вязов",
+      "requiresAll": [
+        "stage-2-1"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "orra"
+        },
+        {
+          "slot": 3,
+          "heroId": "iven"
+        },
+        {
+          "slot": 4,
+          "heroId": "drost"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "seed": "000000005ca202b6",
+      "firstClearCoins": 88,
+      "coinsPerHour": 204,
+      "archetypeId": "hold",
+      "map": {
+        "x": 77,
+        "y": 68
+      }
+    },
+    {
+      "id": "stage-2-3",
+      "chapterId": "hollow-aqueduct",
+      "name": "Стеклянный сброс",
+      "requiresAll": [
+        "stage-2-1"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "elun"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "vey"
+        },
+        {
+          "slot": 5,
+          "heroId": "drost"
+        }
+      ],
+      "seed": "000000005ca20411",
+      "firstClearCoins": 88,
+      "coinsPerHour": 204,
+      "archetypeId": "hook",
+      "map": {
+        "x": 25,
+        "y": 64
+      }
+    },
+    {
+      "id": "stage-2-4",
+      "chapterId": "hollow-aqueduct",
+      "name": "Висячая мера",
+      "requiresAll": [
+        "stage-2-2",
+        "stage-2-3"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 3,
+          "heroId": "kirsa"
+        },
+        {
+          "slot": 4,
+          "heroId": "elun"
+        },
+        {
+          "slot": 5,
+          "heroId": "vey"
+        }
+      ],
+      "seed": "000000005ca2056c",
+      "firstClearCoins": 104,
+      "coinsPerHour": 216,
+      "archetypeId": "hook",
+      "map": {
+        "x": 52,
+        "y": 46
+      }
+    },
+    {
+      "id": "stage-2-5",
+      "chapterId": "hollow-aqueduct",
+      "name": "Галерея отлива",
+      "requiresAll": [
+        "stage-2-4"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 2,
+          "heroId": "neme"
+        },
+        {
+          "slot": 3,
+          "heroId": "drost"
+        },
+        {
+          "slot": 4,
+          "heroId": "tovrin"
+        },
+        {
+          "slot": 5,
+          "heroId": "saeli"
+        }
+      ],
+      "seed": "000000005ca206c7",
+      "firstClearCoins": 112,
+      "coinsPerHour": 228,
+      "archetypeId": "breach",
+      "map": {
+        "x": 37,
+        "y": 29
+      }
+    },
+    {
+      "id": "stage-2-6",
+      "chapterId": "hollow-aqueduct",
+      "name": "Безводный колокол",
+      "requiresAll": [
+        "stage-2-5"
+      ],
+      "defenders": [
+        {
+          "slot": 1,
+          "heroId": "orra"
+        },
+        {
+          "slot": 2,
+          "heroId": "elun"
+        },
+        {
+          "slot": 3,
+          "heroId": "brannoc"
+        },
+        {
+          "slot": 4,
+          "heroId": "iven"
+        },
+        {
+          "slot": 5,
+          "heroId": "neme"
+        }
+      ],
+      "seed": "000000005ca20822",
+      "firstClearCoins": 160,
+      "coinsPerHour": 252,
+      "archetypeId": "hold",
+      "map": {
+        "x": 57,
+        "y": 10
+      }
+    }
+  ]
+}
