@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Emberbound campaign version one",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "campaignVersion": {
+      "const": "campaign.v1"
+    },
+    "rosterVersion": {
+      "const": "roster.v1"
+    },
+    "rulesVersion": {
+      "const": "classic-skills-v2"
+    },
+    "economy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baseCoinsPerHour": {
+          "const": 120
+        },
+        "capSeconds": {
+          "const": 36000
+        }
+      },
+      "required": [
+        "baseCoinsPerHour",
+        "capSeconds"
+      ]
+    },
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "archetypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "tell": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tell"
+        ]
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^stage-[12]-[1-6]$"
+          },
+          "chapterId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,40}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "requiresAll": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^stage-[12]-[1-6]$"
+            },
+            "minItems": 0,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "defenders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slot": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "heroId": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,40}$"
+                }
+              },
+              "required": [
+                "slot",
+                "heroId"
+              ]
+            },
+            "minItems": 5,
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "seed": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "firstClearCoins": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "coinsPerHour": {
+            "type": "integer",
+            "minimum": 120,
+            "maximum": 600
+          },
+          "archetypeId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,40}$"
+          },
+          "map": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "chapterId",
+          "name",
+          "requiresAll",
+          "defenders",
+          "seed",
+          "firstClearCoins",
+          "coinsPerHour",
+          "archetypeId",
+          "map"
+        ]
+      },
+      "minItems": 12,
+      "maxItems": 12,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "campaignVersion",
+    "rosterVersion",
+    "rulesVersion",
+    "economy",
+    "chapters",
+    "archetypes",
+    "nodes"
+  ]
+}
