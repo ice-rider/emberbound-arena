@@ -516,6 +516,7 @@
   min-height: 44px;
   max-width: 100%;
   overflow-wrap: anywhere;
-  color: #f2d8a4;
+  color: #2d231a;
   font-size: 12px;
+  text-decoration: underline;
 }

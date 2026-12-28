@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const path = "/api/v1/profile/equipment";
@@ -52,7 +53,29 @@ async function open(page) {
         ),
     ),
   ).toBe(false);
-  await page.getByRole("link", { name: "Снаряжение" }).click();
+  const link = page.getByRole("link", { name: "Снаряжение" });
+  expect(
+    await link.evaluate((e) => {
+      const luminance = (c) =>
+        c
+          .match(/\d+/g)
+          .slice(0, 3)
+          .map(Number)
+          .map((x) => x / 255)
+          .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+          .reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
+      const fore = luminance(getComputedStyle(e).color);
+      const back = luminance(
+        getComputedStyle(e.closest(".muster-detail")).backgroundColor,
+      );
+      return (
+        (Math.max(fore, back) + 0.05) / (Math.min(fore, back) + 0.05) >= 4.5 &&
+        e.getBoundingClientRect().height >= 44
+      );
+    }),
+  ).toBe(true);
+  await link.click();
+  await expect(page.locator("#screen-title")).toBeFocused();
   await expect(page.getByRole("combobox", { name: "Герой" })).toHaveValue(
     "vey",
   );
@@ -88,6 +111,19 @@ test("earned gear, actual swap changes a real server battle, remove returns both
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize().width,
   );
+  await expect
+    .poll(() =>
+      page.locator(".eq-detail h2").evaluate((h) => {
+        const header = h.closest(".eq-workshop").querySelector("header");
+        const parent = h.closest(".eq-workshop").getBoundingClientRect();
+        const box = h.getBoundingClientRect();
+        return (
+          box.top >= header.getBoundingClientRect().bottom &&
+          box.bottom <= parent.bottom
+        );
+      }),
+    )
+    .toBe(true);
   await info.attach("Сравнение двух трофеев", {
     body: await page.screenshot(),
     contentType: "image/png",
@@ -371,4 +407,104 @@ test("open equipped hero through Classic collection and return to the same hero;
     page.getByRole("dialog", { name: "Улучшение героя" }),
   ).toContainText("База уровня · без снаряжения");
   expect(who(await bag(page, id)).items).toHaveLength(1);
+});
+
+async function verifyControls(page, selectors, info, name) {
+  const values = await page.evaluate((selectors) => {
+    const rgb = (s) =>
+      s
+        .match(/rgb\(\d+,\s*\d+,\s*\d+\)/g)
+        ?.map((c) => c.match(/\d+/g).map(Number)) ?? [];
+    const luminance = (c) =>
+      c
+        .map((x) => x / 255)
+        .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a, b) => {
+      const [x, y] = [luminance(a), luminance(b)].sort((a, b) => a - b);
+      return (y + 0.05) / (x + 0.05);
+    };
+    return selectors.map((selector) => {
+      const e = document.querySelector(selector);
+      if (!e) throw Error(selector);
+      const css = getComputedStyle(e),
+        fore = rgb(css.color)[0];
+      const backgrounds = rgb(css.backgroundImage).concat(
+        rgb(css.backgroundColor),
+      );
+      if (!fore || !backgrounds.length)
+        throw Error("Missing actual colors " + selector);
+      const box = e.getBoundingClientRect();
+      return {
+        selector,
+        height: box.height,
+        width: box.width,
+        minimumContrast: Math.min(...backgrounds.map((b) => contrast(fore, b))),
+      };
+    });
+  }, selectors);
+  expect(
+    values.every(
+      (x) => x.minimumContrast >= 4.5 && x.height >= 44 && x.width >= 44,
+    ),
+    JSON.stringify(values),
+  ).toBe(true);
+  const audit = await new AxeBuilder({ page })
+    .include(".eq-workshop")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  await info.attach(name + " · contrast", {
+    body: JSON.stringify(values),
+    contentType: "application/json",
+  });
+  await info.attach(name + " · axe", {
+    body: JSON.stringify(audit.violations),
+    contentType: "application/json",
+  });
+  expect(
+    audit.violations.map((v) => ({
+      id: v.id,
+      nodes: v.nodes.map((n) => n.target),
+    })),
+  ).toEqual([]);
+  await info.attach(name, {
+    body: await page.screenshot(),
+    contentType: "image/png",
+  });
+}
+test("empty inventory, selected controls and confirmations meet WCAG and touch geometry", async ({
+  page,
+}, info) => {
+  await guest(page);
+  await open(page);
+  await expect(page.locator(".eq-bag a")).toBeVisible();
+  await verifyControls(
+    page,
+    [
+      ".eq-bag a",
+      ".eq-slots button[aria-pressed=true]",
+      ".eq-tabs button[aria-pressed=true]",
+    ],
+    info,
+    "Пустая сумка",
+  );
+  const id = await guest(page);
+  expect((await play(page, id, "stage-1-1")).firstClear).toBe(true);
+  await page.reload();
+  await page.getByRole("button", { name: /Тростник тактовщика/ }).click();
+  await verifyControls(
+    page,
+    [".eq-bag button[aria-pressed=true]", ".eq-detail>button:first-of-type"],
+    info,
+    "Выбор предмета",
+  );
+  await action(page, "Надеть").click();
+  await verifyControls(
+    page,
+    [".eq-confirm button:first-of-type", ".eq-confirm button:last-of-type"],
+    info,
+    "Подтверждение предмета",
+  );
+  await action(page, "Отмена").click();
+  expect(who(await bag(page, id)).items).toHaveLength(0);
 });

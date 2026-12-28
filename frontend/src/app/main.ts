@@ -65,7 +65,10 @@ async function draw(focusHeading: boolean) {
   document.body.dataset.route = route;
   if (route === "equipment") {
     if (training) {
-      stage.textContent = "Снаряжение недоступно в учебном режиме.";
+      stage.innerHTML =
+        '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Снаряжение недоступно на учениях</h1><a href="#camp">В лагерь</a></section>';
+      if (focusHeading)
+        stage.querySelector<HTMLElement>("#screen-title")?.focus();
       return;
     }
     stage.textContent = "Открываем мастерскую…";
@@ -75,6 +78,8 @@ async function draw(focusHeading: boolean) {
     } catch {
       if (!signal.aborted) errorScreen("Снаряжение недоступно.");
     }
+    if (focusHeading && !signal.aborted)
+      stage.querySelector<HTMLElement>("#screen-title")?.focus();
     return;
   }
   if (route !== "battle" || !training) {

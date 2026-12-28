@@ -68,10 +68,10 @@
   cursor: default;
 }
 .eq-workshop button[aria-pressed="true"],
-.eq-confirm button:first-of-type,
-.eq-detail > button:first-of-type,
+.eq-confirm button:first-of-type:not(:disabled),
+.eq-detail > button:first-of-type:not(:disabled),
 .eq-rank > button:not(:disabled) {
-  background: linear-gradient(#60b1bb, #266f7a);
+  background: linear-gradient(#2e6670, #19454c);
   border-color: #b9dce1;
   color: white;
 }
@@ -80,7 +80,7 @@
   outline-offset: -2px;
 }
 .eq-workshop small {
-  color: #bfa783;
+  color: #f0dfa4;
   display: block;
   font-weight: 500;
   line-height: 1.16;
@@ -199,11 +199,19 @@
   gap: 4px;
 }
 .eq-bag h2,
-.eq-bag > p {
+.eq-bag > p,
+.eq-bag > a {
   grid-column: 1/-1;
 }
 .eq-bag h2 {
   font-size: 16px;
+}
+.eq-bag > a {
+  color: #30261d;
+  background: #f0dfb8;
+  border: 1px solid #937344;
+  padding-inline: 8px;
+  text-decoration: underline;
 }
 .eq-bag button {
   display: grid;
@@ -237,7 +245,7 @@
 .eq-detail,
 .eq-rank {
   display: flow-root;
-  scroll-margin-top: 6px;
+  scroll-margin-top: 56px;
 }
 .eq-detail button,
 .eq-rank button,
