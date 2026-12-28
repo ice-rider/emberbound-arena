@@ -1,0 +1,218 @@
+{
+  "extensionVersion": "wave2.v1",
+  "catalogVersion": "roster.v1-shoal.v1-wave2.v1",
+  "baseCatalogVersion": "roster.v1-shoal.v1",
+  "tickMs": 50,
+  "heroes": [
+    {
+      "heroId": "vorren",
+      "name": "Воррен",
+      "title": "Клепальщик сводов",
+      "school": "vault",
+      "role": "anchor",
+      "silhouette": "Низкая стойка; две широкие клёпаные створки, вынесенные симметрично за локти",
+      "baseStats": {
+        "hp": 1400,
+        "attack": 65,
+        "defense": 70,
+        "resistance": 62,
+        "intervalTicks": 34,
+        "rangeBands": 1
+      },
+      "signature": {
+        "id": "split-canopy",
+        "display": "Раскидной навес",
+        "effect": "guard",
+        "target": "own-front-row",
+        "attackBps": 11000,
+        "windupTicks": 8,
+        "recoveryTicks": 11,
+        "design": "Два малых щита на живом переднем ряду; на одном фронтовике теряется второй щит. Узкий тяжёлый удар выгоднее встречать одиночным большим укрытием.",
+        "motionCue": "Две створки расходятся от плеч; на двух передних фигурах короткие ребристые навесы."
+      },
+      "partner": "saeli",
+      "counter": "terrik",
+      "basicStyle": "contact"
+    },
+    {
+      "heroId": "mavira",
+      "name": "Мавира",
+      "title": "Переплётчица архивных лент",
+      "school": "vault",
+      "role": "mender",
+      "silhouette": "Высокая асимметричная стойка; вертикальная рамка с широкой лентой и открытый угол",
+      "baseStats": {
+        "hp": 895,
+        "attack": 89,
+        "defense": 40,
+        "resistance": 62,
+        "intervalTicks": 27,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "ribbon-return",
+        "display": "Обратная лента",
+        "effect": "heal",
+        "target": "single-ally-rear",
+        "attackBps": 18500,
+        "windupTicks": 7,
+        "recoveryTicks": 9,
+        "design": "Лечит один живой тыловой слот в направлении собственной линии, не по относительному HP. В переднем слоте направляет лечение к своему заднему краю; в тыловом слоте выбирает себя (нулевая дистанция), пока жива. Передний слот даёт адресную поддержку ценой личной безопасности; без живого тыла сигнатура не объявляется.",
+        "motionCue": "Лента проходит через открытую рамку и сворачивается у выбранного заднего бойца."
+      },
+      "partner": "vey",
+      "counter": "tovrin",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "terrik",
+      "name": "Террик",
+      "title": "Правщик закладных",
+      "school": "vault",
+      "role": "piercer",
+      "silhouette": "Две короткие рычажные щеки на одной руке; тяжёлый скошенный фартук, широкие колени",
+      "baseStats": {
+        "hp": 1110,
+        "attack": 121,
+        "defense": 65,
+        "resistance": 28,
+        "intervalTicks": 34,
+        "rangeBands": 1
+      },
+      "signature": {
+        "id": "setting-press",
+        "display": "Посадочная скоба",
+        "effect": "physical",
+        "target": "enemy-front",
+        "attackBps": 20000,
+        "windupTicks": 11,
+        "recoveryTicks": 12,
+        "design": "Мощный физический удар по занятой линии напротив своего слота, потом запасной фронт. Уязвим к броне, долгому замаху и собственному слабому сопротивлению; не преследует слабый тыл.",
+        "motionCue": "Рычажные щеки раскрываются, корпус проседает и смыкает инструмент; след идёт к выбранному переднему слоту."
+      },
+      "partner": "neme",
+      "counter": "orra",
+      "basicStyle": "contact"
+    },
+    {
+      "heroId": "ossin",
+      "name": "Оссин",
+      "title": "Счётчик грузовых заслонок",
+      "school": "vault",
+      "role": "disruptor",
+      "silhouette": "Плоский навес из узких мерных пластин и складной упор под рукой, сжатая поза",
+      "baseStats": {
+        "hp": 1140,
+        "attack": 80,
+        "defense": 70,
+        "resistance": 50,
+        "intervalTicks": 28,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "empty-notch",
+        "display": "Пустая насечка",
+        "effect": "drain",
+        "target": "enemy-front",
+        "energyPoints": 28,
+        "windupTicks": 5,
+        "recoveryTicks": 7,
+        "design": "Снимает до 28 энергии у визави переднего ряда; не блокирует обычные атаки или уже объявленную сигнатуру и не накладывает control. Перестановка передних меняет жертву.",
+        "motionCue": "Мерные пластины складываются внутрь, один заметный штрих на шкале цели исчезает."
+      },
+      "partner": "terrik",
+      "counter": "drost",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "lumea",
+      "name": "Лумея",
+      "title": "Смотрительница отражающих фонарей",
+      "school": "vault",
+      "role": "raider",
+      "silhouette": "Перекошенный прямоугольный фонарь на выносе, длинный подол с пустым зазором между ним и фонарём",
+      "baseStats": {
+        "hp": 820,
+        "attack": 108,
+        "defense": 30,
+        "resistance": 65,
+        "intervalTicks": 33,
+        "rangeBands": 3
+      },
+      "signature": {
+        "id": "vault-reflection",
+        "display": "Отражённый отблеск",
+        "effect": "arcane",
+        "target": "opposite-rear",
+        "attackBps": 14750,
+        "windupTicks": 10,
+        "recoveryTicks": 9,
+        "design": "Проверяет сопротивление одного соответствующего тылового слота вместо брони; смещение цели требует смены стороны. Хрупка, медленная подготовка. При пустом тыле срабатывает действующий fallback на фронт.",
+        "motionCue": "Фонарь наклоняется ребром, решётка открывает один непрерывный отсвет до тыла."
+      },
+      "partner": "kirsa",
+      "counter": "brannoc",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "radek",
+      "name": "Радек",
+      "title": "Прокатчик волноломных секций",
+      "school": "tide",
+      "role": "sweeper",
+      "silhouette": "Низкий двузубый водяной валик перед корпусом; две широкие опорные ноги и короткая куртка",
+      "baseStats": {
+        "hp": 1050,
+        "attack": 104,
+        "defense": 56,
+        "resistance": 38,
+        "intervalTicks": 37,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "breakwater-roll",
+        "display": "Прокат по причалу",
+        "effect": "physical",
+        "target": "enemy-front-row",
+        "attackBps": 11200,
+        "windupTicks": 12,
+        "recoveryTicks": 12,
+        "design": "Два физических удара одной сигнатурой по живому переднему ряду; броня снижает каждый. При пустом ряде сигнатура не объявляется. Отличие от магической волны — выбор оборонительной характеристики, а не только величина.",
+        "motionCue": "Опорный валик поворачивается двумя секциями; по одному ударному штриху на каждой живой передней позиции."
+      },
+      "partner": "veskar",
+      "counter": "orra",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "tesra",
+      "name": "Тесра",
+      "title": "Штопальщица ветровых стыков",
+      "school": "fold",
+      "role": "bulwark",
+      "silhouette": "Поднятая с одной стороны коленная рама; широкий раскрытый зажим и скат ткани на противоположном плече",
+      "baseStats": {
+        "hp": 1160,
+        "attack": 84,
+        "defense": 53,
+        "resistance": 70,
+        "intervalTicks": 31,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "loose-clamp",
+        "display": "Свободный зажим",
+        "effect": "guard",
+        "target": "wounded-ally",
+        "attackBps": 15000,
+        "windupTicks": 6,
+        "recoveryTicks": 9,
+        "design": "Выдаёт одноразовое укрытие живому союзнику с наименьшей относительной HP независимо от ряда; может выбрать себя. Не лечит, а цель закрепляется при объявлении; мелкий hit расходует щит, замена щита не суммируется.",
+        "motionCue": "Зажим поднимается выше головы, короткая скоба садится на бойца с наименьшей относительной HP."
+      },
+      "partner": "iven",
+      "counter": "tovrin",
+      "basicStyle": "projected"
+    }
+  ]
+}
