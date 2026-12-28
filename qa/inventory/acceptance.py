@@ -63,19 +63,47 @@ def main():
     with restart.process(BIN, DSN):
         a, b = Client(), Client()
         assert len(a.snapshot()["heroes"]) == 10 and a.snapshot()["items"] == []
-        # A first-clear equipment write fault must also undo coins, tickets, battle and receipt.
+        # These queries are for the isolated fixture, not authority to grant game resources.
+        def no_first_clear():
+            assert a.snapshot()["items"] == []
+            assert json.loads(a.call("/api/v1/profile/wallet")[1])["coins"] == "0"
+            assert json.loads(a.call("/api/v1/profile/recruitment")[1])["tickets"] == 0
+            owner = uuid.UUID(a.profile)
+            for table in ("resource_commands", "resource_lines", "resource_wallets",
+                          "guest_campaign_clears", "guest_campaign_battles",
+                          "guest_equipment_instances", "guest_ticket_grants"):
+                assert sql(f"SELECT count(*) FROM {table} WHERE profile_id='{owner}'") == "0", table
+
+        # Early failure inside the equipment first-clear trigger.
         sql("""CREATE FUNCTION reject_item_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture failure'; END $$;
          CREATE TRIGGER reject_item_test BEFORE INSERT ON guest_equipment_instances FOR EACH ROW EXECUTE FUNCTION reject_item_test();""")
         try:
             assert campaign(a, 1, "first", 503)["error"]["code"] == "campaign_unavailable"
-            assert a.snapshot()["items"] == []
-            assert json.loads(a.call("/api/v1/profile/wallet")[1])["coins"] == "0"
-            assert json.loads(a.call("/api/v1/profile/recruitment")[1])["tickets"] == 0
-            assert sql(f"SELECT count(*) FROM resource_commands WHERE profile_id='{uuid.UUID(a.profile)}'") == "0"
-            assert sql(f"SELECT count(*) FROM guest_campaign_clears WHERE profile_id='{uuid.UUID(a.profile)}'") == "0"
-            assert sql(f"SELECT count(*) FROM guest_campaign_battles WHERE profile_id='{uuid.UUID(a.profile)}'") == "0"
+            no_first_clear()
         finally:
             sql("DROP TRIGGER reject_item_test ON guest_equipment_instances; DROP FUNCTION reject_item_test()")
+        # Late failure at ledger receipt commit, only when ALL preceding mutations
+        # are visible inside the same transaction. If a write is missing, permit
+        # insert: the expected 503 assertion fails rather than faking the proof.
+        sql("""CREATE FUNCTION reject_campaign_receipt_test() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN
+            IF NEW.kind='campaign.battle' AND NEW.command_key='first'
+              AND (SELECT count(*) FROM guest_campaign_clears WHERE profile_id=NEW.profile_id)=1
+              AND (SELECT count(*) FROM guest_campaign_battles WHERE profile_id=NEW.profile_id)=1
+              AND (SELECT count(*) FROM guest_equipment_instances WHERE profile_id=NEW.profile_id)=2
+              AND (SELECT count(*) FROM guest_ticket_grants WHERE profile_id=NEW.profile_id)=1
+              AND (SELECT count(*) FROM resource_lines WHERE profile_id=NEW.profile_id AND command_key=NEW.command_key)=1
+              AND (SELECT balance FROM resource_wallets WHERE profile_id=NEW.profile_id AND currency='coins')=40
+            THEN RAISE EXCEPTION 'fixture failure after all campaign writes';
+            END IF;
+            RETURN NEW;
+          END $$;
+          CREATE TRIGGER reject_campaign_receipt_test BEFORE INSERT ON resource_commands FOR EACH ROW EXECUTE FUNCTION reject_campaign_receipt_test();""")
+        try:
+            assert campaign(a, 1, "first", 503)["error"]["code"] == "campaign_unavailable"
+            no_first_clear()
+        finally:
+            sql("DROP TRIGGER reject_campaign_receipt_test ON resource_commands; DROP FUNCTION reject_campaign_receipt_test()")
         assert campaign(a, 1, "first")["firstClear"]
         assert not campaign(a, 1, "second")["firstClear"]
         assert len(a.snapshot()["items"]) == 2 and not b.snapshot()["items"]
