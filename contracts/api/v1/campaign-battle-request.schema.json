@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Campaign battle intent",
+  "type": "object", "additionalProperties": false,
+  "required": ["nodeId", "formation"],
+  "properties": {
+    "nodeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "formation": { "$ref": "./simulate-request.schema.json#/properties/formation" }
+  }
+}

@@ -156,6 +156,12 @@ jobs:
           (cd ../backend && HERO_TEST_DSN="$GUEST_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/heroupgradepg)
           (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
           npx --no-install playwright test -c guest.config.mjs
+      - name: Replay an authoritative campaign battle across a real API process restart
+        env:
+          CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: |
+          python3 campaign/restart.py out/bin/guest-api
+          python3 campaign/hero_growth.py out/bin/guest-api
       - name: Generate guest session Allure report
         if: "${{ !cancelled() }}"
         run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report

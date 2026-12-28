@@ -30,6 +30,11 @@ type fixture struct {
 	handler http.Handler
 }
 
+func handler(s heroupgrade.Service) http.Handler {
+	m := http.NewServeMux()
+	api.HeroUpgradeRoutes(s)(m)
+	return m
+}
 func setup(t *testing.T) fixture {
 	t.Helper()
 	dsn := os.Getenv("HERO_TEST_DSN")
@@ -52,7 +57,7 @@ func setup(t *testing.T) fixture {
 		t.Fatal(err)
 	}
 	svc := heroupgrade.Service{Auth: auth, Commands: ledger.Service[heroupgrade.OwnedHero]{Auth: auth, Store: ledgerpg.New(db, heroupgradepg.Bind)}, View: heroupgradepg.Snapshot{DB: db}, Stats: heroupgrade.CatalogStats(catalog)}
-	return fixture{db, auth, svc, api.WithHeroUpgrade(http.NotFoundHandler(), svc)}
+	return fixture{db, auth, svc, handler(svc)}
 }
 func (f fixture) guest(t *testing.T, coins int64) (string, string) {
 	t.Helper()
@@ -189,7 +194,7 @@ func TestPostgresUpgradeAtomicity(t *testing.T) {
 		before = f.state(t, rich)
 		broken := f.svc
 		broken.Stats = func(string, int) (battle.Stats, error) { return battle.Stats{}, errors.New("projection unavailable") }
-		r := call(api.WithHeroUpgrade(http.NotFoundHandler(), broken), rt, "vey", "rollback", p.Next.Quote)
+		r := call(handler(broken), rt, "vey", "rollback", p.Next.Quote)
 		expect(t, r, 503)
 		if f.state(t, rich) != before {
 			t.Fatal("debit and/or level survived rollback")

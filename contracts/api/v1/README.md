@@ -55,3 +55,20 @@ The hosted Product E2E job runs two Chromium contexts against the compiled API a
 ## Wallet projection
 
 `GET /api/v1/profile/wallet` uses that same secure guest cookie and rejects all query parameters and request bodies. Returns e.g. `{"coins":"0"}` with private/no-store caching. The decimal string represents a nonnegative signed-64-bit integer without browser rounding. The authenticated server-side gameplay use cases own all postings; this API cannot grant, spend or select another player's wallet.
+
+### Stateful campaign (#69)
+
+`GET /api/v1/campaign` returns the authenticated player's versioned map, actual owned
+hero levels and encounter previews. Its statuses are `locked`, `available` and
+`cleared`; an AND junction opens only after every prerequisite clear. Unlike the
+anonymous trial, `POST /api/v1/campaign/battles` requires the guest cookie and an
+`Idempotency-Key`. Send only `nodeId` and the five `{slot,heroId}` picks. Keep the
+key for a transport retry; generate a new key for an intentional rematch.
+
+The server plays the shared `classic-skills-v2` simulation using stored levels and
+the published node seed/defenders. The envelope contains the v2 replay in `battle`,
+plus `nodeId`, `firstClear`, and `coinsGranted`. It commits the replay, first-clear
+record, any idle-rate checkpoint and coin journal together. A lost response can
+be retried after restart; retries never recalculate from newer levels. A defeat,
+draw, or new win on an already cleared node grants zero coins. No public money,
+ownership, seed, level, outcome, or wall-clock override exists.

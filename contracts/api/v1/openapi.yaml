@@ -129,6 +129,52 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
         '412': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /api/v1/campaign:
+    get:
+      operationId: readCampaign
+      security: [{ guestCookie: [] }]
+      summary: Read the authenticated profile's campaign map, encounter previews and owned hero levels
+      responses:
+        '200':
+          description: Snapshot of the profile at one committed revision. No execution seed is returned.
+          content:
+            application/json:
+              schema: { $ref: './campaign-map.schema.json' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/campaign/battles:
+    post:
+      operationId: resolveCampaignBattle
+      security: [{ guestCookie: [] }]
+      summary: Simulate the authored node with owned heroes; award first-clear coins once
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, maxLength: 128, pattern: '^[A-Za-z0-9][A-Za-z0-9._:/-]*$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './campaign-battle-request.schema.json' }
+      responses:
+        '200':
+          description: First result or its byte-identical replay for the same key and intent.
+          content:
+            application/json:
+              schema: { $ref: './campaign-battle-result.schema.json' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/battles/simulate:
     post:
       operationId: simulateGuestBattle

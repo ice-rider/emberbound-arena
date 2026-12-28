@@ -89,10 +89,7 @@ func HeroUpgrade(s HeroGrowth) http.Handler {
 	})
 }
 
-// WithHeroUpgrade installs the private resource without shadowing any sibling route.
-func WithHeroUpgrade(next http.Handler, growth HeroGrowth) http.Handler {
-	mux := http.NewServeMux()
-	mux.Handle(HeroUpgradePath, HeroUpgrade(growth))
-	mux.Handle("/", next)
-	return mux
+// HeroUpgradeRoutes registers only the authenticated upgrade resource.
+func HeroUpgradeRoutes(s HeroGrowth) func(*http.ServeMux) {
+	return func(m *http.ServeMux) { m.Handle(HeroUpgradePath, HeroUpgrade(s)) }
 }
