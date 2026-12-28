@@ -177,7 +177,12 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
       expect(await ids()).toEqual(expectedFormation.map((p) => p.heroId));
     });
     await use(page.getByRole("link", { name: /Лагерь/ }));
-    await page.waitForURL("**/#camp");
+    await page.waitForURL(
+      (url) =>
+        url.pathname === "/" &&
+        url.searchParams.get("mode") === "training" &&
+        url.hash === "#camp",
+    );
     await expect(page.locator(".patrol-unit")).toHaveCount(5);
     const lineup = () => page.locator(".partystrip a").allTextContents();
     const before = await lineup();
