@@ -18,6 +18,7 @@ import (
 	"github.com/ice-rider/emberbound-arena/backend/internal/api"
 	"github.com/ice-rider/emberbound-arena/backend/internal/campaign"
 	"github.com/ice-rider/emberbound-arena/backend/internal/campaignpg"
+	"github.com/ice-rider/emberbound-arena/backend/internal/equipment"
 	"github.com/ice-rider/emberbound-arena/backend/internal/guest"
 	"github.com/ice-rider/emberbound-arena/backend/internal/guestpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledger"
@@ -42,7 +43,7 @@ func setup(t *testing.T, roll func() (int, error)) rig {
 	t.Helper()
 	dsn := os.Getenv("RECRUITMENT_TEST_DSN")
 	if dsn == "" {
-		t.Skip("requires disposable PostgreSQL with 0001..0006")
+		t.Skip("requires disposable PostgreSQL with 0001..0007")
 	}
 	db, e := sql.Open("postgres", dsn)
 	if e != nil {
@@ -73,8 +74,12 @@ func setup(t *testing.T, roll func() (int, error)) rig {
 		t.Fatal(e)
 	}
 	g := guest.Service{Store: guestpg.Store{DB: db}}
+	equip, e := equipment.ReadRules(open("equipment/v1/equipment.json"))
+	if e != nil {
+		t.Fatal(e)
+	}
 	pg := campaignpg.New(db, nil)
-	camp := campaign.Service{Catalog: nodes, HasHero: cat.HasHero, Reader: pg, Engine: trialengine.Engine{Catalog: cat}, Ledger: ledger.Service[campaign.Tx]{Auth: g, Store: ledgerpg.New(db, pg.Bind)}}
+	camp := campaign.Service{Catalog: nodes, HasHero: cat.HasHero, Reader: pg, Engine: trialengine.Engine{Catalog: cat, Equipment: equip}, Ledger: ledger.Service[campaign.Tx]{Auth: g, Store: ledgerpg.New(db, pg.Bind)}}
 	m := http.NewServeMux()
 	recruits := recruitment.Service{Rules: rules, Reader: recruitmentpg.Store{DB: db}, Commands: ledger.Service[recruitment.Port]{Auth: g, Store: ledgerpg.New(db, recruitmentpg.Bind)}, Roll: roll}
 	api.RecruitmentRoutes(recruits)(m)

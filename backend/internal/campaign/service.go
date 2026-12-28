@@ -8,6 +8,7 @@ import (
 	"errors"
 
 	"github.com/ice-rider/emberbound-arena/backend/internal/battle"
+	"github.com/ice-rider/emberbound-arena/backend/internal/equipment"
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledger"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 )
@@ -36,14 +37,15 @@ type Receipt struct {
 type Tx interface {
 	State(context.Context, string) (State, error)
 	Clear(context.Context, string, Node) (bool, error)
-	Archive(context.Context, string, json.RawMessage) (Receipt, error)
+	Loadouts(context.Context) (map[string]equipment.Loadout, error)
+	Archive(context.Context, string, json.RawMessage, Snapshot) (Receipt, error)
 }
 type Reader interface {
 	State(context.Context, string, string) (State, error)
 	Replay(context.Context, Receipt) (json.RawMessage, error)
 }
 type Engine interface {
-	Campaign(context.Context, trial.Input, map[string]int) (battle.ResultV2, error)
+	Campaign(context.Context, trial.Input, map[string]Owned) (battle.ResultV2, Snapshot, error)
 }
 type Service struct {
 	Catalog Catalog
@@ -81,16 +83,27 @@ func (s Service) Battle(ctx context.Context, token, key string, req Selection) (
 		if status(n, state) == "locked" {
 			return nil, ErrLocked
 		}
+		loads, err := p.Loadouts(ctx)
+		if err != nil {
+			return nil, err
+		}
+		owned := make(map[string]Owned, len(team))
 		for _, pick := range team {
-			if _, ok := state.Levels[pick.HeroID]; !ok {
+			level, ok := state.Levels[pick.HeroID]
+			if !ok {
 				return nil, trial.ErrHero
 			}
+			gear, exists := loads[pick.HeroID]
+			if !exists {
+				return nil, errors.New("missing authoritative loadout for owned hero")
+			}
+			owned[pick.HeroID] = Owned{Level: level, Loadout: gear}
 		}
 		var nonce [16]byte
 		if _, err = rand.Read(nonce[:]); err != nil {
 			return nil, err
 		}
-		replay, err := s.Engine.Campaign(ctx, trial.Input{BattleID: "b-" + hex.EncodeToString(nonce[:]), Seed: n.Seed, EncounterID: n.ID, Attackers: team, Defenders: n.Defenders}, state.Levels)
+		replay, snapshot, err := s.Engine.Campaign(ctx, trial.Input{BattleID: "b-" + hex.EncodeToString(nonce[:]), Seed: n.Seed, EncounterID: n.ID, Attackers: team, Defenders: n.Defenders}, owned)
 		if err != nil {
 			return nil, err
 		}
@@ -112,7 +125,7 @@ func (s Service) Battle(ctx context.Context, token, key string, req Selection) (
 		if err != nil {
 			return nil, err
 		}
-		receipt, err := p.Archive(ctx, replay.BattleID, fresh)
+		receipt, err := p.Archive(ctx, replay.BattleID, fresh, snapshot)
 		if err != nil {
 			return nil, err
 		}

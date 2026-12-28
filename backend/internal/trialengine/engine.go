@@ -5,30 +5,43 @@ import (
 	"context"
 
 	"github.com/ice-rider/emberbound-arena/backend/internal/battle"
-	"github.com/ice-rider/emberbound-arena/backend/internal/progression"
+	"github.com/ice-rider/emberbound-arena/backend/internal/campaign"
+	"github.com/ice-rider/emberbound-arena/backend/internal/equipment"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialcatalog"
 )
 
-type Engine struct{ Catalog trialcatalog.Catalog }
+type Engine struct {
+	Catalog   trialcatalog.Catalog
+	Equipment equipment.Rules
+}
 
 func (e Engine) Simulate(ctx context.Context, in trial.Input) (battle.ResultV2, error) {
-	return e.resolve(ctx, in, nil)
-}
-
-// Campaign applies persisted attacker levels only. Defenders remain the published L1 roster.
-// The anonymous trial is deliberately unchanged.
-func (e Engine) Campaign(ctx context.Context, in trial.Input, levels map[string]int) (battle.ResultV2, error) {
-	if levels == nil {
-		return battle.ResultV2{}, trial.ErrHero
-	}
-	return e.resolve(ctx, in, levels)
-}
-func (e Engine) resolve(ctx context.Context, in trial.Input, levels map[string]int) (battle.ResultV2, error) {
-	if err := ctx.Err(); err != nil {
+	// Training always resolves immutable catalog base stats. It never consults any account loadout.
+	fighters, err := e.prepare(in, nil)
+	if err != nil {
 		return battle.ResultV2{}, err
 	}
-	refs := battle.Refs{Rules: battle.RulesVersionV2, Catalog: trialcatalog.Version, Snapshot: "s-" + in.BattleID}
+	return e.simulate(ctx, in, fighters)
+}
+func (e Engine) Campaign(ctx context.Context, in trial.Input, owned map[string]campaign.Owned) (battle.ResultV2, campaign.Snapshot, error) {
+	if owned == nil {
+		return battle.ResultV2{}, campaign.Snapshot{}, trial.ErrHero
+	}
+	fighters, err := e.prepare(in, owned)
+	if err != nil {
+		return battle.ResultV2{}, campaign.Snapshot{}, err
+	}
+	snapshot := campaign.Snapshot{Format: "campaign-input.v1", BattleID: in.BattleID, EncounterID: in.EncounterID, Seed: in.Seed,
+		RulesVersion: battle.RulesVersionV2, ProgressionVersion: "progression.v1", EquipmentVersion: equipment.Version,
+		CatalogVersions: []string{e.catalogVersion(fighters)}, Attackers: owned, Fighters: fighters}
+	replay, err := e.simulate(ctx, in, fighters)
+	if err != nil {
+		return battle.ResultV2{}, campaign.Snapshot{}, err
+	}
+	return replay, snapshot, nil
+}
+func (e Engine) prepare(in trial.Input, owned map[string]campaign.Owned) ([]battle.SkillLoadout, error) {
 	fighters := make([]battle.SkillLoadout, 0, 2*trial.TeamSize)
 	for i, team := range [2][trial.TeamSize]trial.Pick{in.Attackers, in.Defenders} {
 		side, prefix := battle.Attacker, "a"
@@ -38,35 +51,44 @@ func (e Engine) resolve(ctx context.Context, in trial.Input, levels map[string]i
 		for _, pick := range team {
 			h, ok := e.Catalog.Hero(pick.HeroID)
 			if !ok {
-				return battle.ResultV2{}, trial.ErrHero
-			}
-			if e.Catalog.IsRecruit(h.HeroID) {
-				refs.Catalog = trialcatalog.ExtendedVersion
+				return nil, trial.ErrHero
 			}
 			stats := battle.Stats(h.BaseStats)
-			if levels != nil && side == battle.Attacker {
-				level, owned := levels[h.HeroID]
-				if !owned {
-					return battle.ResultV2{}, trial.ErrHero
+			if owned != nil && side == battle.Attacker {
+				src, exists := owned[h.HeroID]
+				if !exists {
+					return nil, trial.ErrHero
 				}
 				var err error
-				stats, err = progression.Scale(stats, level)
+				stats, err = e.Equipment.Project(stats, h.Role, src.Level, src.Loadout)
 				if err != nil {
-					return battle.ResultV2{}, err
+					return nil, err
 				}
 			}
-			fighters = append(fighters, battle.SkillLoadout{
-				Loadout:   battle.Loadout{Fighter: battle.Fighter{ID: prefix + "." + h.HeroID, Side: side, Slot: uint8(pick.Slot)}, HeroID: h.HeroID, Role: h.Role, Stats: stats},
-				Signature: battle.Signature(h.Signature),
-			})
+			fighters = append(fighters, battle.SkillLoadout{Loadout: battle.Loadout{Fighter: battle.Fighter{ID: prefix + "." + h.HeroID, Side: side, Slot: uint8(pick.Slot)}, HeroID: h.HeroID, Role: h.Role, Stats: stats}, Signature: battle.Signature(h.Signature)})
 		}
 	}
-	result, err := battle.SimulateV2(battle.Request{Refs: refs, Seed: in.Seed}, refs, fighters, in.BattleID)
-	if err != nil {
-		return battle.ResultV2{}, err
+	return fighters, nil
+}
+func (e Engine) catalogVersion(fighters []battle.SkillLoadout) string {
+	for _, f := range fighters {
+		if e.Catalog.IsRecruit(f.HeroID) {
+			return trialcatalog.ExtendedVersion
+		}
 	}
+	return trialcatalog.Version
+}
+func (e Engine) simulate(ctx context.Context, in trial.Input, fighters []battle.SkillLoadout) (battle.ResultV2, error) {
 	if err := ctx.Err(); err != nil {
 		return battle.ResultV2{}, err
 	}
-	return result, nil
+	refs := battle.Refs{Rules: battle.RulesVersionV2, Catalog: e.catalogVersion(fighters), Snapshot: "s-" + in.BattleID}
+	replay, err := battle.SimulateV2(battle.Request{Refs: refs, Seed: in.Seed}, refs, fighters, in.BattleID)
+	if err != nil {
+		return battle.ResultV2{}, err
+	}
+	if err = ctx.Err(); err != nil {
+		return battle.ResultV2{}, err
+	}
+	return replay, nil
 }

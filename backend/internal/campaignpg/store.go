@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/ice-rider/emberbound-arena/backend/internal/campaign"
+	"github.com/ice-rider/emberbound-arena/backend/internal/equipment"
+	"github.com/ice-rider/emberbound-arena/backend/internal/equipmentpg"
 )
 
 type RateCheckpoint func(ctx context.Context, tx *sql.Tx, profileID string, now time.Time, coinsPerHour int64) error
@@ -85,8 +87,15 @@ func (b bound) Clear(ctx context.Context, version string, n campaign.Node) (bool
 	}
 	return e == nil, e
 }
-func (b bound) Archive(ctx context.Context, id string, body json.RawMessage) (campaign.Receipt, error) {
-	_, err := b.tx.ExecContext(ctx, "INSERT INTO guest_campaign_battles(profile_id,battle_id,result) VALUES($1,$2,$3)", b.owner, id, []byte(body))
+func (b bound) Loadouts(ctx context.Context) (map[string]equipment.Loadout, error) {
+	return equipmentpg.All(ctx, b.tx, b.owner)
+}
+func (b bound) Archive(ctx context.Context, id string, body json.RawMessage, snapshot campaign.Snapshot) (campaign.Receipt, error) {
+	raw, err := json.Marshal(snapshot)
+	if err != nil {
+		return campaign.Receipt{}, err
+	}
+	_, err = b.tx.ExecContext(ctx, "INSERT INTO guest_campaign_battles(profile_id,battle_id,result,snapshot) VALUES($1,$2,$3,$4)", b.owner, id, []byte(body), raw)
 	return campaign.Receipt{Owner: b.owner, BattleID: id}, err
 }
 func (s *Store) Replay(ctx context.Context, r campaign.Receipt) (json.RawMessage, error) {

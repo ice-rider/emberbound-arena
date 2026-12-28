@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/ice-rider/emberbound-arena/backend/internal/api"
+	"github.com/ice-rider/emberbound-arena/backend/internal/equipment"
 	"github.com/ice-rider/emberbound-arena/backend/internal/inventory"
 	"github.com/ice-rider/emberbound-arena/backend/internal/inventorypg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledger"
@@ -14,26 +15,20 @@ import (
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialcatalog"
 )
 
-func inventoryRoutes(db *sql.DB, auth ledger.Auth, catalog trialcatalog.Catalog, rosterPath string) (func(*http.ServeMux), error) {
+func loadEquipment(rosterPath string) (equipment.Rules, error) {
 	path := os.Getenv("EQUIPMENT_CATALOG_PATH")
 	if path == "" {
 		path = filepath.Join(filepath.Dir(rosterPath), "../../equipment/v1/equipment.json")
 	}
 	f, e := os.Open(path)
 	if e != nil {
-		return nil, e
+		return equipment.Rules{}, e
 	}
 	defer func() { _ = f.Close() }()
-	rules, e := inventory.Parse(f)
-	if e != nil {
-		return nil, e
-	}
-	role := func(id string) string {
-		if h, ok := catalog.Hero(id); ok {
-			return h.Role
-		}
-		return ""
-	}
-	s := inventory.Service{Auth: auth, Rules: rules, Role: role, Reader: inventorypg.Reader{DB: db}, Commands: ledger.Service[inventory.Work]{Auth: auth, Store: ledgerpg.New(db, inventorypg.Bind)}}
-	return api.InventoryRoutes(s), nil
+	return equipment.ReadRules(f)
+}
+func inventoryRoutes(db *sql.DB, auth ledger.Auth, catalog trialcatalog.Catalog, rules equipment.Rules) func(*http.ServeMux) {
+	role := func(id string) string { h, _ := catalog.Hero(id); return h.Role }
+	svc := inventory.Service{Auth: auth, Rules: rules, Role: role, Reader: inventorypg.Reader{DB: db}, Commands: ledger.Service[inventory.Work]{Auth: auth, Store: ledgerpg.New(db, inventorypg.Bind)}}
+	return api.InventoryRoutes(svc)
 }
