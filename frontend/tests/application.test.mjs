@@ -13,7 +13,7 @@ it("mounts the shipped HTML, follows its primary actions, and deploys the select
     "utf8",
   );
   const { window, document } = parseHTML(html);
-  const location = new URL("https://atlas.test/");
+  const location = new URL("https://atlas.test/?mode=training");
   vi.stubGlobal("document", document);
   vi.stubGlobal("window", window);
   vi.stubGlobal("location", location);

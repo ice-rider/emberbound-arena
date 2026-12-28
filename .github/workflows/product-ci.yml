@@ -155,6 +155,13 @@ jobs:
           for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
           (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
           npx --no-install playwright test -c guest.config.mjs
+      - name: Play campaign and recover a lost chest receipt on real PostgreSQL
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c campaign-ui.config.mjs
+      - name: Generate native campaign UI Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/campaign-ui-allure-results -o out/campaign-ui-report
       - name: Generate guest session Allure report
         if: "${{ !cancelled() }}"
         run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report
@@ -195,6 +202,8 @@ jobs:
             qa/out/product-playwright/**/*.png
             qa/out/guest-allure-results/
             qa/out/guest-report/
+            qa/out/campaign-ui-allure-results/
+            qa/out/campaign-ui-report/
             qa/out/battle-allure-results/
             qa/out/battle-report/
             qa/out/battle-playwright/**/trace.zip

@@ -1,0 +1,272 @@
+.expedition {
+  color: #f4e4c2;
+  min-height: calc(100svh - var(--nav));
+  padding: clamp(12px, 3vw, 42px);
+  background: #172623 linear-gradient(115deg, #273d37, #1a2828 60%, #26352e);
+  max-width: 100%;
+}
+.exp-title,
+.exp-layout {
+  max-width: 1080px;
+  margin: auto;
+}
+.exp-title small,
+.exp-post small,
+.exp-chest small {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  color: #dbc598;
+}
+.exp-title h1,
+.exp-post h2,
+.exp-chest h2 {
+  font-family: Georgia, serif;
+  font-weight: normal;
+  margin: 0.1em 0 0.35em;
+}
+.exp-title h1 {
+  font-size: clamp(28px, 5vw, 46px);
+}
+.exp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(12px, 3vw, 32px);
+}
+.exp-chart {
+  border: 1px solid #a48d62;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #323d31;
+  box-shadow: 0 6px 16px #0e161844;
+}
+.exp-switch,
+.exp-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px;
+  background: #1f2c27;
+}
+.exp-switch button,
+.expedition button,
+.exp-return {
+  color: inherit;
+  min-height: 44px;
+}
+.expedition button {
+  border: 1px solid #8a7959;
+  background: #34443a;
+  border-radius: 4px;
+  padding: 0 12px;
+}
+.exp-switch button {
+  min-width: 80px;
+  background: transparent;
+  border-color: transparent;
+}
+.exp-switch [aria-pressed="true"] {
+  color: #ffe0a2;
+  border-bottom-color: #d6b574;
+}
+.exp-legend {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  min-height: 26px;
+}
+.exp-terrain {
+  isolation: isolate;
+  position: relative;
+  height: clamp(340px, 56svh, 575px);
+  background-size: cover;
+  background-position: center;
+}
+.expedition[data-chapter="2"] .exp-terrain {
+  background-color: #648187;
+  background-blend-mode: luminosity;
+}
+.exp-terrain > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ddc593;
+  stroke-width: 1;
+  stroke-dasharray: 1.6 1;
+  filter: drop-shadow(0 1px 1px #10231e);
+}
+.exp-terrain path.open {
+  stroke: #fae3aa;
+  stroke-dasharray: none;
+}
+.expedition .exp-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font:
+    bold 16px Georgia,
+    serif;
+  color: #f8e4ba;
+  isolation: isolate;
+}
+.exp-node:before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #9fa48a;
+  border-radius: 4px;
+  transform: rotate(45deg);
+  background: #37473e;
+  z-index: -1;
+  box-shadow: 0 2px 6px #0e1e1b;
+}
+.exp-node.available:before {
+  background: #7f542c;
+  border-color: #ffc875;
+}
+.exp-node.cleared:before {
+  background: #2d574c;
+  border-color: #a6cd9f;
+}
+.exp-node[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff0b5;
+  border-radius: 5px;
+  transform: rotate(45deg);
+}
+.exp-side {
+  min-width: 0;
+}
+.exp-post,
+.exp-chest {
+  border-left: 3px solid #a3895c;
+  padding: 12px;
+  background: #111f1e88;
+}
+.exp-post h2 {
+  font-size: clamp(24px, 3vw, 35px);
+}
+.exp-post p,
+.exp-chest p,
+.exp-notice {
+  margin: 6px 0 10px;
+  line-height: 1.4;
+}
+.exp-enemies {
+  display: flex;
+  gap: 4px;
+}
+.exp-enemies i {
+  display: block;
+  width: 40px;
+  height: 40px;
+  outline: 1px solid #867758;
+}
+.exp-post .exp-fight,
+.exp-chest button {
+  background: #e2b875;
+  color: #25251c;
+  font-weight: 750;
+}
+.expedition button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.exp-return {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  color: #eed4a6;
+}
+.exp-chest {
+  margin-top: 11px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.exp-chest-icon {
+  font:
+    30px Georgia,
+    serif;
+  color: #e9be78;
+}
+.exp-chest p,
+.exp-history {
+  font-size: 12px;
+}
+.exp-chest progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #c49d60;
+}
+.exp-chest h2 {
+  font-size: 24px;
+}
+.exp-notice:not(:empty) {
+  padding: 6px;
+  color: #ffdc95;
+}
+.exp-notice button {
+  margin: 4px;
+}
+.exp-history > summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.exp-history ol {
+  padding-left: 22px;
+  line-height: 1.7;
+}
+@media (max-width: 650px) {
+  .expedition {
+    padding: 10px;
+  }
+  .exp-layout {
+    display: block;
+  }
+  .exp-side {
+    margin-top: 9px;
+  }
+  .exp-terrain {
+    height: clamp(275px, 44svh, 420px);
+  }
+  .exp-chest-icon {
+    display: none;
+  }
+  .exp-chest {
+    grid-template-columns: 1fr auto;
+  }
+  .exp-post {
+    padding: 10px;
+  }
+  .exp-title small {
+    font-size: 9px;
+  }
+  .exp-legend {
+    min-height: 22px;
+  }
+}
+.exp-wallet {
+  margin: 8px 0;
+  color: #e5c992;
+  font-weight: 650;
+}
+.exp-chest p button {
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 0;
+  text-decoration: underline;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+}

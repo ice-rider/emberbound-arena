@@ -10,7 +10,7 @@ export function registerNavigationJourney({ test, expect, AxeBuilder }) {
         ? route.continue()
         : route.abort(),
     );
-    expect((await page.goto("/")).status()).toBe(200);
+    expect((await page.goto("/?mode=training")).status()).toBe(200);
     const use = async (locator) => {
       if (mobile) await locator.tap();
       else {

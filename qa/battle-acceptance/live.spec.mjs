@@ -36,7 +36,7 @@ async function press(locator, mobile) {
   else await locator.click();
 }
 async function openFormation(page, id) {
-  await page.goto("/#formation");
+  await page.goto("/?mode=training#formation");
   await page.getByLabel("Столкновение", { exact: true }).selectOption(id);
   await expect(page.locator(".muster-slots [data-slot]")).toHaveCount(5);
 }
