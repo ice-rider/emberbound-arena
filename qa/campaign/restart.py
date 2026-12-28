@@ -16,11 +16,13 @@ INTENT = {"nodeId": "stage-1-1", "formation": [
 ]}
 
 
-def request(method, path, *, token=None, key=None, intent=None, quote=None, profile=None):
+def request(method, path, *, token=None, key=None, intent=None, quote=None, profile=None, recruitment_quote=None):
     connection = http.client.HTTPConnection("127.0.0.1", PORT, timeout=5)
     headers = {"Content-Type": "application/json"}
     if profile:
         headers["X-Expected-Profile"] = profile
+    if recruitment_quote:
+        headers["X-Recruitment-Quote"] = recruitment_quote
     if quote:
         headers["X-Upgrade-Quote"] = quote
     if token:
