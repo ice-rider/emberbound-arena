@@ -16,9 +16,13 @@ INTENT = {"nodeId": "stage-1-1", "formation": [
 ]}
 
 
-def request(method, path, *, token=None, key=None, intent=None):
+def request(method, path, *, token=None, key=None, intent=None, quote=None, profile=None):
     connection = http.client.HTTPConnection("127.0.0.1", PORT, timeout=5)
     headers = {"Content-Type": "application/json"}
+    if profile:
+        headers["X-Expected-Profile"] = profile
+    if quote:
+        headers["X-Upgrade-Quote"] = quote
     if token:
         headers["Cookie"] = token
     if key:
@@ -62,15 +66,16 @@ def main():
     binary, dsn = str(Path(sys.argv[1]).resolve()), os.environ["CAMPAIGN_TEST_DSN"]
     url = "/api/v1/campaign/battles"
     with process(binary, dsn):
-        status, cookie, _ = request("POST", "/api/v1/session/guest")
+        status, cookie, profile_json = request("POST", "/api/v1/session/guest")
+        profile = json.loads(profile_json)["id"]
         assert status == 201 and cookie
         token = cookie.split(";", 1)[0]
-        status, _, first = request("POST", url, token=token, key="smoke-first", intent=INTENT)
+        status, _, first = request("POST", url, token=token, key="smoke-first", intent=INTENT, profile=profile)
         data = json.loads(first)
         assert status == 200 and data["firstClear"] and data["coinsGranted"] == 40
         assert data["battle"]["outcome"] == "attacker_win" and len(data["battle"]["initialFighters"]) == 10
     with process(binary, dsn):
-        status, _, retry = request("POST", url, token=token, key="smoke-first", intent=INTENT)
+        status, _, retry = request("POST", url, token=token, key="smoke-first", intent=INTENT, profile=profile)
         assert status == 200 and first == retry
         status, _, money = request("GET", "/api/v1/profile/wallet", token=token)
         assert status == 200 and json.loads(money) == {"coins": "40"}

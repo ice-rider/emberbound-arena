@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Server-owned hero upgrade presentation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "progressionVersion",
+    "heroId",
+    "level",
+    "maxLevel",
+    "stats",
+    "next",
+    "coins",
+    "canAfford"
+  ],
+  "properties": {
+    "progressionVersion": {
+      "const": "progression.v1"
+    },
+    "heroId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "level": {
+      "$ref": "#/$defs/level"
+    },
+    "maxLevel": {
+      "const": 10
+    },
+    "stats": {
+      "$ref": "#/$defs/stats"
+    },
+    "next": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/offer"
+        }
+      ]
+    },
+    "coins": {
+      "$ref": "#/$defs/coins"
+    },
+    "canAfford": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "coins": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$"
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hp",
+        "attack",
+        "defense",
+        "resistance",
+        "intervalTicks",
+        "rangeBands"
+      ],
+      "properties": {
+        "hp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "defense": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resistance": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intervalTicks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rangeBands": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "cost",
+        "stats",
+        "quote"
+      ],
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/level"
+        },
+        "cost": {
+          "$ref": "#/$defs/coins"
+        },
+        "stats": {
+          "$ref": "#/$defs/stats"
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
