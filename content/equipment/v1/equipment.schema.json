@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "equipmentVersion": {
+      "const": "equipment.v1"
+    },
+    "rosterVersion": {
+      "const": "roster.v1"
+    },
+    "progressionVersion": {
+      "const": "progression.v1"
+    },
+    "campaignVersion": {
+      "const": "campaign.v1"
+    },
+    "rulesVersion": {
+      "const": "classic-skills-v2"
+    },
+    "resourceKind": {
+      "const": "hero_copy"
+    },
+    "slots": {
+      "const": [
+        "grip",
+        "mantle",
+        "stride",
+        "seal"
+      ]
+    },
+    "classes": {
+      "type": "object",
+      "properties": {
+        "warden": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "striker": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "weaver": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "warden",
+        "striker",
+        "weaver"
+      ],
+      "additionalProperties": false
+    },
+    "capsBps": {
+      "type": "object",
+      "properties": {
+        "hp": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -3000,
+              "maximum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "attack": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -3000,
+              "maximum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "defense": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -3000,
+              "maximum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "resistance": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -3000,
+              "maximum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "intervalTicks": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -3000,
+              "maximum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3000
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "hp",
+        "attack",
+        "defense",
+        "resistance",
+        "intervalTicks"
+      ],
+      "additionalProperties": false
+    },
+    "ranks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "minLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "copies": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "openedSlots": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "grip",
+                "mantle",
+                "stride",
+                "seal"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "rank",
+          "minLevel",
+          "copies",
+          "openedSlots"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slot": {
+            "enum": [
+              "grip",
+              "mantle",
+              "stride",
+              "seal"
+            ]
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "warden",
+                "striker",
+                "weaver"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "bps": {
+            "type": "object",
+            "properties": {
+              "hp": {
+                "type": "integer",
+                "minimum": -3000,
+                "maximum": 3000,
+                "not": {
+                  "const": 0
+                }
+              },
+              "attack": {
+                "type": "integer",
+                "minimum": -3000,
+                "maximum": 3000,
+                "not": {
+                  "const": 0
+                }
+              },
+              "defense": {
+                "type": "integer",
+                "minimum": -3000,
+                "maximum": 3000,
+                "not": {
+                  "const": 0
+                }
+              },
+              "resistance": {
+                "type": "integer",
+                "minimum": -3000,
+                "maximum": 3000,
+                "not": {
+                  "const": 0
+                }
+              },
+              "intervalTicks": {
+                "type": "integer",
+                "minimum": -3000,
+                "maximum": 3000,
+                "not": {
+                  "const": 0
+                }
+              }
+            },
+            "minProperties": 2,
+            "maxProperties": 2,
+            "additionalProperties": false
+          },
+          "nodeId": {
+            "type": "string",
+            "pattern": "^stage-[12]-[1-6]$"
+          },
+          "minRank": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slot",
+          "classes",
+          "bps",
+          "nodeId",
+          "minRank"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 8,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "starterCopyChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "quantity",
+        "eligibleHeroIds"
+      ],
+      "properties": {
+        "nodeId": {
+          "const": "stage-1-6"
+        },
+        "quantity": {
+          "const": 1
+        },
+        "eligibleHeroIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 10,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]+$"
+          }
+        }
+      }
+    },
+    "acquisitionVersion": {
+      "const": "shoal.v1"
+    }
+  },
+  "required": [
+    "equipmentVersion",
+    "rosterVersion",
+    "progressionVersion",
+    "campaignVersion",
+    "rulesVersion",
+    "resourceKind",
+    "slots",
+    "classes",
+    "capsBps",
+    "ranks",
+    "items",
+    "starterCopyChoice",
+    "acquisitionVersion"
+  ],
+  "additionalProperties": false
+}

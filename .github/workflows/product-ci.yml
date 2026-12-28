@@ -113,6 +113,9 @@ jobs:
         run: |
           "$RUNNER_TEMP/contract-env/bin/python" validate.py
           "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_campaign.py
+      - name: Validate equipment sources, compatibility and hand-calculated loadouts
+        working-directory: content/equipment/v1
+        run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_equipment.py'
       - name: Validate progression and campaign purchasing power
         working-directory: content/progression/v1
         run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_progression.py'
