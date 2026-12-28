@@ -15,6 +15,16 @@ test("real map, capped chest response loss/recovery, battle and chapter progress
  await nativeAudit();
  const targets=await page.locator(".exp-fight,.exp-field-chest,.exp-open-chest,.exp-switch button,.exp-node").evaluateAll(items=>items.map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,bottom:r.bottom};}));
  expect(targets.every(r=>r.width>=44&&r.height>=44&&r.bottom<=page.viewportSize().height+1)).toBe(true);
+ const assertChestAboveStatus=async()=>{
+  const chest=await page.locator(".exp-field-chest").boundingBox();
+  const patrol=await page.locator(".exp-patrol").boundingBox();
+  const status=await page.locator(".exp-post-status").boundingBox();
+  expect(chest).not.toBeNull();expect(patrol).not.toBeNull();expect(status).not.toBeNull();
+  expect(chest.y).toBeGreaterThanOrEqual(patrol.y-1);
+  expect(chest.y+chest.height).toBeLessThanOrEqual(status.y);
+  await info.attach("chest-layout-"+info.project.name,{body:JSON.stringify({chest,patrol,status}),contentType:"application/json"});
+ };
+ await assertChestAboveStatus();
  await screenshot("initial-map-"+info.project.name);
  const id=await page.evaluate(async()=>(await(await fetch("/api/v1/profile")).json()).id);
  expect(id).toMatch(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
@@ -109,6 +119,7 @@ test("real map, capped chest response loss/recovery, battle and chapter progress
  await page.reload();await page.getByRole("button",{name:/Глава II:/}).click();
  await expect(page.locator('[data-node="stage-2-1"]')).toHaveClass(/available/);
  await expect(page.locator(".exp-fight")).toBeEnabled();
+ await assertChestAboveStatus();
  await screenshot("chapter-two-"+info.project.name);
  expect(errors).toEqual([]);
 });

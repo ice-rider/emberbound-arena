@@ -671,7 +671,7 @@
 .exp-field-chest {
   position: absolute;
   left: 50%;
-  bottom: 106px;
+  bottom: 8px;
   transform: translateX(-50%);
   z-index: 2;
   width: 60px;
@@ -704,14 +704,13 @@
 }
 @media (min-width: 760px) {
   .exp-field-chest {
-    bottom: 111px;
     width: 92px;
     height: 78px;
   }
 }
 @media (max-width: 759px) and (max-height: 660px) {
   .exp-field-chest {
-    bottom: 80px;
+    bottom: 4px;
     width: 46px;
     height: 44px;
   }
