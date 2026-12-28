@@ -143,7 +143,7 @@ export function renderFormation(
     );
     const stats = node("div", "muster-stat");
     stats.append(
-      node("small", "", "УР. 1"),
+      node("small", "", "ЗДОРОВЬЕ"),
       node("strong", "", current.baseStats.hp + " HP"),
     );
     detail.append(visual(current, "portrait"), info, stats);

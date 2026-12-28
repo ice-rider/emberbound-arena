@@ -107,3 +107,61 @@
   outline: 3px solid #ffecad;
   outline-offset: 2px;
 }
+.eb-debrief {
+  inset: auto 0 max(3.75rem, env(safe-area-inset-bottom)) 0;
+  border: 1px solid #aa9566;
+  border-top: 0;
+  text-align: center;
+  padding: 1.15rem 1rem 1rem;
+  background: linear-gradient(175deg, #263a3be8, #112327f5 65%);
+  box-shadow: 0 0.6rem 2rem #07161b66;
+}
+.eb-debrief:before {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 7px;
+  margin: 0 auto 13px;
+  background: var(--ink);
+  clip-path: polygon(
+    0 42%,
+    37% 42%,
+    43% 0,
+    50% 42%,
+    57% 0,
+    63% 42%,
+    100% 42%,
+    63% 66%,
+    50% 100%,
+    37% 66%
+  );
+}
+.eb-debrief::backdrop {
+  background: linear-gradient(0deg, #0d1d24a8, transparent 58%);
+}
+.eb-debrief h2 {
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.eb-debrief details {
+  text-align: left;
+  margin: 12px 0;
+  border-top: 1px solid #79816d77;
+}
+.eb-debrief summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  color: #e3ddc7;
+  font-weight: 650;
+}
+.eb-debrief footer button {
+  border-radius: 2px;
+}
+.eb-debrief[data-outcome="attacker_win"] > small {
+  color: #f3daa0;
+}
+.eb-debrief footer:has(:nth-child(3)) button:first-child {
+  flex-basis: 100%;
+}

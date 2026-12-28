@@ -5,6 +5,7 @@ export interface DebriefOptions {
   arenaName?: string;
   heroNames?: Readonly<Record<string, string>>;
   skillNames?: Readonly<Record<string, string>>;
+  nextEncounter?(): void;
   replay(): void;
   formation(): void;
 }
@@ -72,7 +73,9 @@ export function showDebrief(
     "strong",
     "В строю: свои " + remaining.attacker + " · враги " + remaining.defender,
   );
-  const list = add(dialog, "dl");
+  const breakdown = add(dialog, "details");
+  add(breakdown, "summary", "Хроника столкновения");
+  const list = add(breakdown, "dl");
   function entry(
     heading: string,
     tick: number | undefined,
@@ -116,10 +119,14 @@ export function showDebrief(
     if (dialog.open) dialog.close();
     dialog.remove();
   };
-  for (const [label, action] of [
-    ["Повтор", options.replay],
+  const choices: [string, () => void][] = [];
+  if (result.outcome === "attacker_win" && options.nextEncounter)
+    choices.push(["Следующая вылазка", options.nextEncounter]);
+  choices.push(
     ["Изменить строй", options.formation],
-  ] as const) {
+    ["Повтор", options.replay],
+  );
+  for (const [label, action] of choices) {
     const button = add(actions, "button", label);
     button.type = "button";
     button.onclick = () => {
