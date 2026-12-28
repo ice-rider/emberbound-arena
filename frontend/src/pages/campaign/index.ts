@@ -7,6 +7,7 @@ import {
   claim,
   journal,
   message,
+  ownerChanged,
   type Campaign,
   type Idle,
   type Picks,
@@ -71,6 +72,7 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
       '<header class="exp-title"><small>EMBERBOUND / КАМПАНИЯ</small><h1 id="screen-title" tabindex="-1">Дорога дозора</h1></header><p class="exp-notice" role="status">Разворачиваем карту…</p>';
   };
   paintLoading();
+  let invalid = false;
   let data: Campaign,
     chest: Idle,
     wallet: { coins: string },
@@ -80,6 +82,7 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
     busy = false,
     notice = "";
   function failLoad(e: unknown) {
+    invalid = true;
     if (!alive()) return;
     paintLoading();
     const n = zone.querySelector("p")!;
@@ -91,11 +94,13 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
   }
   async function load() {
     try {
+      invalid = false;
+      notice = "";
       book = await activeBook();
       const [m, c, w] = await Promise.all([
-        readMap(),
-        readChest(),
-        readWallet(),
+        readMap(book.owner),
+        readChest(book.owner),
+        readWallet(book.owner),
       ]);
       wallet = w;
       if (!alive()) return;
@@ -144,19 +149,27 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
       if (!alive()) return;
       try {
         [data, chest, wallet] = await Promise.all([
-          readMap(),
-          readChest(),
-          readWallet(),
+          readMap(book.owner),
+          readChest(book.owner),
+          readWallet(book.owner),
         ]);
-      } catch {
+      } catch (e) {
+        if (ownerChanged(e)) {
+          failLoad(e);
+          return;
+        }
         notice += " · Не удалось обновить остаток.";
       }
     } catch (e) {
       book.reject(p, e);
+      if (ownerChanged(e)) {
+        failLoad(e);
+        return;
+      }
       notice = message(e);
     } finally {
       busy = false;
-      if (alive()) draw();
+      if (alive() && !invalid) draw();
     }
   }
   function draw() {
@@ -320,12 +333,19 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
         busy = true;
         draw();
         try {
-          [chest, wallet] = await Promise.all([readChest(), readWallet()]);
+          [chest, wallet] = await Promise.all([
+            readChest(book.owner),
+            readWallet(book.owner),
+          ]);
         } catch (e) {
+          if (ownerChanged(e)) {
+            failLoad(e);
+            return;
+          }
           notice = message(e);
         } finally {
           busy = false;
-          if (alive()) draw();
+          if (alive() && !invalid) draw();
         }
       },
     );

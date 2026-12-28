@@ -44,9 +44,17 @@ class ResponseError extends Error {
     super(code);
   }
 }
+export function ownerChanged(e: unknown): boolean {
+  return (
+    e instanceof ResponseError &&
+    (e.status === 401 || e.code === "profile_changed")
+  );
+}
 export function message(e: unknown): string {
   if (!(e instanceof ResponseError))
     return "Связь прервалась. Можно безопасно повторить.";
+  if (e.code === "profile_changed")
+    return "Профиль сменился. Старое действие сохранено для прежнего профиля.";
   if (e.code === "unauthenticated")
     return "Сессия истекла. Сервер не подтвердил профиль.";
   if (e.code === "node_locked") return "Путь закрыт. Обнови карту.";
@@ -77,17 +85,21 @@ export function enter(): Promise<string> {
       if (!p.id) throw Error("missing profile");
       return p.id;
     })
-    .catch((e) => {
+    .finally(() => {
       guest = undefined;
-      throw e;
     }));
 }
-export const readMap = () => request<Campaign>("campaign");
-export const readWallet = () => request<{ coins: string }>("profile/wallet");
-export const readChest = () => request<Idle>("profile/idle");
-export type Pending =
+const expected = (owner: string) => ({ "X-Expected-Profile": owner });
+export const readMap = (owner: string) =>
+  request<Campaign>("campaign", { headers: expected(owner) });
+export const readWallet = (owner: string) =>
+  request<{ coins: string }>("profile/wallet", { headers: expected(owner) });
+export const readChest = (owner: string) =>
+  request<Idle>("profile/idle", { headers: expected(owner) });
+type Intent =
   | { kind: "claim"; key: string }
   | { kind: "battle"; key: string; nodeId: string; formation: Picks };
+export type Pending = Intent & { owner: string };
 type Journal = { pending?: Pending; receipts: { id: string; text: string }[] };
 /** Session-scoped retry envelope; retains only server receipts, never account state or credentials. */
 export function journal(owner: string) {
@@ -95,7 +107,17 @@ export function journal(owner: string) {
   let state: Journal = { receipts: [] };
   try {
     const v = sessionStorage.getItem(key);
-    if (v) state = JSON.parse(v);
+    if (v) {
+      state = JSON.parse(v);
+      // v1 envelopes had no owner field but were stored under the authenticated owner key.
+      if (state.pending)
+        state.pending = {
+          ...state.pending,
+          owner: state.pending.owner ?? owner,
+        };
+      if (state.pending?.owner !== undefined && state.pending.owner !== owner)
+        delete state.pending;
+    }
   } catch {
     /* Storage may be disabled. */
   }
@@ -107,17 +129,18 @@ export function journal(owner: string) {
     }
   };
   return {
+    owner,
     get pending() {
       return state.pending;
     },
     get receipts() {
       return state.receipts;
     },
-    start(p: Pending) {
+    start(p: Intent) {
       if (state.pending) return state.pending;
-      state.pending = p;
+      state.pending = { ...p, owner };
       save();
-      return p;
+      return state.pending;
     },
     complete(p: Pending, text: string) {
       if (state.pending?.key !== p.key) return;
@@ -133,6 +156,7 @@ export function journal(owner: string) {
         e instanceof ResponseError &&
         e.status >= 400 &&
         e.status < 500 &&
+        !ownerChanged(e) &&
         e.status !== 408 &&
         e.status !== 429 &&
         state.pending?.key === p.key
@@ -146,13 +170,17 @@ export function journal(owner: string) {
 export function claim(p: Pending) {
   return request<Claim>("profile/idle/claim", {
     method: "POST",
-    headers: { "Idempotency-Key": p.key },
+    headers: { ...expected(p.owner), "Idempotency-Key": p.key },
   });
 }
 export function fight(p: Extract<Pending, { kind: "battle" }>) {
   return request<BattleReceipt>("campaign/battles", {
     method: "POST",
-    headers: { "Idempotency-Key": p.key, "Content-Type": "application/json" },
+    headers: {
+      ...expected(p.owner),
+      "Idempotency-Key": p.key,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({ nodeId: p.nodeId, formation: p.formation }),
   });
 }

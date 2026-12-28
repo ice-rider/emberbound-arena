@@ -6,6 +6,7 @@ import {
   readMap,
   submitBattle,
   message,
+  ownerChanged,
   type BattleReceipt,
 } from "../features/campaign/index.js";
 import type { Battlefield } from "../widgets/battlefield/index.js";
@@ -26,6 +27,9 @@ export async function renderNative(
   const heroNames = Object.fromEntries(
     state.catalog.heroes.map((h) => [h.heroId, h.name]),
   );
+  const skillNames = Object.fromEntries(
+    state.catalog.heroes.map((h) => [h.signature.id, h.signature.display]),
+  );
   const onBattle = async (r: BattleReceipt, name: string) => {
     const { mountBattlefield } =
       await import("../widgets/battlefield/index.js");
@@ -43,6 +47,7 @@ export async function renderNative(
         onFinish(result) {
           close = showDebrief(stage, result, {
             heroNames,
+            skillNames,
             arenaName: name,
             receipt: r.firstClear
               ? "Первая победа: +" + r.coinsGranted + " мон."
@@ -59,6 +64,16 @@ export async function renderNative(
         },
       },
     );
+    if (signal.aborted) {
+      field.dispose();
+      return;
+    }
+    const title = stage.querySelector("h1");
+    if (title) {
+      title.id = "screen-title";
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
     setBattle({
       replay: field.replay,
       restart: () => field.restart(),
@@ -81,7 +96,7 @@ export async function renderNative(
     return;
   }
   const book = await activeBook();
-  const map = await readMap();
+  const map = await readMap(book.owner);
   if (signal.aborted) return;
   const nodes = map.nodes.filter((n) => n.status !== "locked");
   const first =
@@ -126,6 +141,17 @@ export async function renderNative(
         if (!signal.aborted) await onBattle(receipt, node.name);
       } catch (e) {
         if (signal.aborted) return;
+        if (ownerChanged(e)) {
+          stage.replaceChildren();
+          const retry = document.createElement("button");
+          retry.textContent = "Обновить профиль";
+          retry.onclick = () => void draw(true);
+          const warning = document.createElement("p");
+          warning.setAttribute("role", "alert");
+          warning.textContent = message(e);
+          stage.append(warning, retry);
+          return;
+        }
         const err = document.createElement("p");
         err.setAttribute("role", "alert");
         err.textContent = message(e);
