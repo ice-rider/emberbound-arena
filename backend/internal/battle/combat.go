@@ -61,7 +61,7 @@ type combatWorld struct {
 
 func allowedRole(role string) bool {
 	switch role {
-	case "anchor", "bulwark", "mender", "row-mender", "raider", "sweeper", "piercer", "disruptor", "finisher", "battery":
+	case "anchor", "bulwark", "mender", "row-mender", "raider", "sweeper", "piercer", "disruptor", "finisher", "battery", "row-warden", "rear-mender", "line-breaker":
 		return true
 	}
 	return false

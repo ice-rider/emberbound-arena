@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Earned campaign recruitment",
+  "$defs": {
+    "intent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "poolVersion",
+            "mode"
+          ],
+          "properties": {
+            "poolVersion": {
+              "const": "shoal.v1"
+            },
+            "mode": {
+              "const": "draw"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "poolVersion",
+            "mode",
+            "heroId"
+          ],
+          "properties": {
+            "poolVersion": {
+              "const": "shoal.v1"
+            },
+            "mode": {
+              "const": "choose"
+            },
+            "heroId": {
+              "enum": [
+                "avren",
+                "liora",
+                "veskar"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heroId",
+        "bp",
+        "owned",
+        "copies"
+      ],
+      "properties": {
+        "heroId": {
+          "enum": [
+            "avren",
+            "liora",
+            "veskar"
+          ]
+        },
+        "bp": {
+          "enum": [
+            4000,
+            3500,
+            2500
+          ]
+        },
+        "owned": {
+          "type": "boolean"
+        },
+        "copies": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "poolVersion",
+        "tickets",
+        "misses",
+        "entries",
+        "choiceRequired",
+        "drawCost",
+        "choiceCost",
+        "selectable",
+        "newBp",
+        "quote"
+      ],
+      "properties": {
+        "poolVersion": {
+          "const": "shoal.v1"
+        },
+        "tickets": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "misses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "choiceRequired": {
+          "type": "boolean"
+        },
+        "drawCost": {
+          "const": 1
+        },
+        "choiceCost": {
+          "enum": [
+            1,
+            3
+          ]
+        },
+        "selectable": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "avren",
+              "liora",
+              "veskar"
+            ]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "newBp": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "poolVersion",
+        "mode",
+        "ticketsSpent",
+        "tickets",
+        "heroId",
+        "outcome",
+        "grant",
+        "missesBefore",
+        "missesAfter"
+      ],
+      "properties": {
+        "poolVersion": {
+          "const": "shoal.v1"
+        },
+        "mode": {
+          "enum": [
+            "draw",
+            "choose"
+          ]
+        },
+        "ticketsSpent": {
+          "enum": [
+            1,
+            3
+          ]
+        },
+        "tickets": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "heroId": {
+          "enum": [
+            "avren",
+            "liora",
+            "veskar"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "new",
+            "duplicate"
+          ]
+        },
+        "grant": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "units"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "hero_level_1",
+                "hero_copy"
+              ]
+            },
+            "units": {
+              "const": 1
+            }
+          }
+        },
+        "missesBefore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "missesAfter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    }
+  }
+}
