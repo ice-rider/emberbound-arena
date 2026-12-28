@@ -51,3 +51,7 @@ Call `POST /api/v1/session/guest` with no body or query string on the game's ori
 The host-only, HttpOnly cookie is Secure and SameSite=Lax, valid for 30 days from issue with no sliding refresh. Serve the game and API over HTTPS on the same origin; Chromium loopback is supported for tests. Cross-origin browser writes are rejected. Personalized responses, including errors, must not be cached. PostgreSQL stores the digest of a random 256-bit bearer, never the clear bearer. Do not log cookie headers. Apply the numbered SQL migrations in order before enabling traffic.
 
 The hosted Product E2E job runs two Chromium contexts against the compiled API and PostgreSQL, restarts that process with the browsers still open, and checks distinct fixture items, ownership and revocation/expiry. Sanitized guest evidence is in the guest Allure report under the browser-evidence artifact; the security assertions do not publish bearer values or session traces.
+
+## Wallet projection
+
+`GET /api/v1/profile/wallet` uses that same secure guest cookie and rejects all query parameters and request bodies. Returns e.g. `{"coins":"0"}` with private/no-store caching. The decimal string represents a nonnegative signed-64-bit integer without browser rounding. The authenticated server-side gameplay use cases own all postings; this API cannot grant, spend or select another player's wallet.

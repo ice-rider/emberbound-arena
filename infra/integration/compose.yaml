@@ -35,3 +35,11 @@ services:
       - ../../content/catalog/v1/roster.json:/data/roster.json:ro
     ports:
       - "127.0.0.1::8080"
+  ledger-test:
+    profiles: [acceptance]
+    build:
+      context: ../../backend
+      target: build
+    environment:
+      LEDGER_TEST_DSN: postgres://fixture:local_fixture_only@db:5432/arena?sslmode=disable
+    command: ["go", "test", "-mod=readonly", "-race", "-count=1", "-v", "./internal/ledger..."]
