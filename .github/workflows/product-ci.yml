@@ -153,6 +153,7 @@ jobs:
           GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
         run: |
           for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
+          (cd ../backend && HERO_TEST_DSN="$GUEST_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/heroupgradepg)
           (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
           npx --no-install playwright test -c guest.config.mjs
       - name: Generate guest session Allure report

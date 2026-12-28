@@ -10,6 +10,7 @@ import (
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledger"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -61,7 +62,7 @@ func HeroUpgrade(s HeroGrowth) http.Handler {
 				fail(w, 400, "invalid_request")
 				return
 			}
-			if _, err := hex.DecodeString(quotes[0]); err != nil {
+			if _, err := hex.DecodeString(quotes[0]); err != nil || strings.ToLower(quotes[0]) != quotes[0] {
 				fail(w, 400, "invalid_request")
 				return
 			}
