@@ -53,7 +53,7 @@ def signature(person):
     owner = uuid.UUID(person.owner)
     tables = ("guest_heroes", "guest_campaign_clears", "guest_campaign_battles", "guest_idle_cursors",
               "resource_wallets", "resource_lines", "guest_equipment_instances", "guest_equipped_items",
-              "guest_ticket_grants", "guest_starter_copy_choices")
+              "guest_ticket_grants", "guest_recruitment", "guest_hero_copies", "guest_starter_copy_choices")
     return [subprocess.check_output(["psql", "-XAt", "-v", "ON_ERROR_STOP=1", DSN, "-c",
         f"SELECT md5(COALESCE(string_agg(to_jsonb(t)::text, '|' ORDER BY to_jsonb(t)::text), '')) FROM {table} t WHERE profile_id='{owner}'"],
         text=True).strip() for table in tables]
@@ -111,7 +111,7 @@ def run():
         played=a.call(trial,"match",match,practice_quote=active["quote"])[1]
         result=json.loads(played); contract("battleRequest",match); contract("battleResult",result)
         # Demonstrate specifically that a victory grants nothing, not just a loss.
-        winning=result["battle"]["outcome"]=="attacker_win"
+        outcomes={pre_battle["battle"]["outcome"],result["battle"]["outcome"]}
         # Test varied formations, not a spin on the same RNG state.
         formations = [
             ("sluice-echo", ("orra","vey","iven","saeli","kirsa")),
@@ -120,13 +120,13 @@ def run():
             ("sluice-echo", ("brannoc","orra","tovrin","neme","elun")),
         ]
         for attempt in range(16):
-            if winning:
+            if {"attacker_win","defender_win"} <= outcomes:
                 break
             encounter, team=formations[attempt % len(formations)]
             witness={"encounterId":encounter,"formation":[{"slot":i,"heroId":h} for i,h in enumerate(team,1)]}
             candidate=json.loads(a.call(trial,f"victory-witness-{attempt}",witness,practice_quote=active["quote"])[1])
-            winning=candidate["battle"]["outcome"]=="attacker_win"
-        assert winning, "no winning practice witness"
+            outcomes.add(candidate["battle"]["outcome"])
+        assert {"attacker_win","defender_win"} <= outcomes, f"missing win/loss practice witness: {outcomes}"
 
         selected=[hero(active,p["heroId"]) for p in match["formation"]]
         assert result["attackers"]==selected and result["mode"]=="practice.v1"
@@ -148,7 +148,7 @@ def run():
         b.call(trial,"match",match,409,profile=a.owner,practice_quote=active["quote"])
         assert signature(a)==permanent and signature(b)==other
     print(f'PASS practice: Vey HP {v0["stats"]["hp"]} -> {v1["stats"]["hp"]} -> {hero(cleared,"vey")["stats"]["hp"]}; '
-          f'{len(played)} replay bytes identical after restart; {result["battle"]["outcome"]}; a victory grants nothing; 2 profiles and 10 permanent tables unchanged; historical campaign replay exact.')
+          f'{len(played)} replay bytes identical after restart; {result["battle"]["outcome"]}; both win and loss grant nothing; 2 profiles and 12 permanent tables unchanged; historical campaign replay exact.')
 
 
 if __name__=="__main__":
