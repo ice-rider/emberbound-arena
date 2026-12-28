@@ -156,7 +156,10 @@ func TestPostgresCommandLifecycle(t *testing.T) {
 	}
 	close(start)
 	a, b := <-spending, <-spending
-	if !((a == nil && errors.Is(b, ledger.ErrInsufficient)) || (b == nil && errors.Is(a, ledger.ErrInsufficient))) {
+	if a != nil {
+		a, b = b, a
+	}
+	if a != nil || !errors.Is(b, ledger.ErrInsufficient) {
 		t.Fatalf("race: %v / %v", a, b)
 	}
 	state(t, db, owner, snapshot{10, 2, 2, 10, 0})
