@@ -87,6 +87,48 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/heroes/{heroId}/upgrade:
+    parameters:
+      - name: heroId
+        in: path
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 64 }
+    get:
+      operationId: previewOwnHeroUpgrade
+      summary: Read the owned hero's current stats, next price and authoritative wallet together
+      security: [{ guestCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/HeroUpgrade' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: upgradeOwnHero
+      summary: Accept one offer in a single transaction with an exact idempotent receipt
+      description: No body or query parameters. For a retry, send the same two headers. A new accepted offer needs a fresh key. On 412 refresh the preview before deciding again.
+      security: [{ guestCookie: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$' }
+        - name: X-Upgrade-Quote
+          in: header
+          required: true
+          description: The opaque next.quote from the preceding GET.
+          schema: { type: string, pattern: '^[0-9a-f]{64}$' }
+      responses:
+        '200': { $ref: '#/components/responses/HeroUpgrade' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '412': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/battles/simulate:
     post:
       operationId: simulateGuestBattle
@@ -124,6 +166,12 @@ components:
         id: { type: string, format: uuid }
         createdAt: { type: string, format: date-time }
   responses:
+    HeroUpgrade:
+      description: Server snapshot; next is null at the cap. A replay returns the original receipt, not a freshly calculated preview.
+      headers: { Cache-Control: { schema: { type: string, const: 'private, no-store' } } }
+      content:
+        application/json:
+          schema: { $ref: './hero-upgrade.schema.json' }
     Profile:
       description: Authenticated guest's persisted profile, never a bearer token.
       headers: { Cache-Control: { schema: { type: string, const: 'private, no-store' } } }
