@@ -56,6 +56,12 @@ func IdleRoutes(s IdleService) func(*http.ServeMux) {
 		token := cookies[0].Value
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
+		var valid bool
+		ctx, valid = expectedProfile(ctx, r, write)
+		if !valid {
+			fail(w, 400, "invalid_request")
+			return
+		}
 		var body any
 		if write {
 			keys := r.Header.Values("Idempotency-Key")
@@ -70,6 +76,8 @@ func IdleRoutes(s IdleService) func(*http.ServeMux) {
 		switch {
 		case errors.Is(e, guest.ErrUnauthenticated):
 			fail(w, 401, "unauthenticated")
+		case errors.Is(e, guest.ErrProfileChanged):
+			fail(w, 409, "profile_changed")
 		case errors.Is(e, ledger.ErrConflict):
 			fail(w, 409, "idempotency_conflict")
 		case errors.Is(e, ledger.ErrInvalid):

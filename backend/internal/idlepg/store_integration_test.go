@@ -96,6 +96,7 @@ func TestPostgresPreviewAcrossClearsAndConcurrentClaims(t *testing.T) {
 			<-gate
 			req := httptest.NewRequest(http.MethodPost, api.IdleClaimPath, nil)
 			req.Header.Set("Idempotency-Key", key)
+			req.Header.Set("X-Expected-Profile", p.ID)
 			req.AddCookie(&http.Cookie{Name: "__Host-ember_guest", Value: tok})
 			w := httptest.NewRecorder()
 			h := http.NewServeMux()

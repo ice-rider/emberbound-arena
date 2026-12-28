@@ -169,6 +169,7 @@ jobs:
         run: |
           python3 campaign/restart.py out/bin/guest-api
           python3 campaign/hero_growth.py out/bin/guest-api
+          python3 campaign/owner_guard.py out/bin/guest-api
       - name: Generate guest session Allure report
         if: "${{ !cancelled() }}"
         run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report

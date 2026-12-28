@@ -94,6 +94,12 @@ func (r rig) request(token, key, path, body string) (int, []byte) {
 	}
 	if key != "" {
 		q.Header.Set("Idempotency-Key", key)
+		if token != "" && method == "POST" {
+			p, e := r.auth.Authenticate(context.Background(), token)
+			if e == nil {
+				q.Header.Set("X-Expected-Profile", p.ID)
+			}
+		}
 	}
 	w := httptest.NewRecorder()
 	r.http.ServeHTTP(w, q)

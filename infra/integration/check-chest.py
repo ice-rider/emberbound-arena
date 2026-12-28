@@ -11,9 +11,12 @@ def run(url):
     assert endpoint.hostname in ("127.0.0.1", "localhost"), "disposable loopback only"
     connection = http.client.HTTPConnection(endpoint.hostname, endpoint.port, timeout=5)
     cookie = ""
+    profile = None
 
     def request(method, path, body=None, key=None):
         headers = {"Cookie": cookie} if cookie else {}
+        if profile:
+            headers["X-Expected-Profile"] = profile
         if key:
             headers["Idempotency-Key"] = key
         data = None
@@ -27,7 +30,8 @@ def run(url):
         return payload, response.getheader("Set-Cookie")
 
     try:
-        _, issued = request("POST", "/api/v1/session/guest")
+        identity, issued = request("POST", "/api/v1/session/guest")
+        profile = identity["id"]
         jar = SimpleCookie()
         jar.load(issued)
         cookie = "__Host-ember_guest=" + jar["__Host-ember_guest"].value

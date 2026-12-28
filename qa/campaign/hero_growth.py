@@ -12,13 +12,14 @@ def main():
     url = "/api/v1/profile/heroes/vey/upgrade"
     battles = "/api/v1/campaign/battles"
     with process(binary, dsn):
-        status, cookie, _ = request("POST", "/api/v1/session/guest")
+        status, cookie, profile_json = request("POST", "/api/v1/session/guest")
+        profile = json.loads(profile_json)["id"]
         assert status == 201 and cookie
         token = cookie.split(";", 1)[0]
 
         def play(node, key):
             status, _, receipt = request("POST", battles, token=token, key=key,
-                                        intent={**INTENT, "nodeId": node})
+                                        intent={**INTENT, "nodeId": node}, profile=profile)
             assert status == 200
             return json.loads(receipt)
 
@@ -33,7 +34,7 @@ def main():
         status, _, raw = request("GET", url, token=token)
         state = json.loads(raw)
         assert status == 200 and state["coins"] == "88" and state["next"]["cost"] == "45"
-        command = dict(token=token, key="upgrade-vey-once", quote=state["next"]["quote"])
+        command = dict(token=token, key="upgrade-vey-once", quote=state["next"]["quote"], profile=profile)
         status, _, receipt = request("POST", url, **command)
         after = json.loads(receipt)
         assert status == 200 and after["level"] == 2 and after["coins"] == "43"

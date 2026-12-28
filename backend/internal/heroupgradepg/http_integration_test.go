@@ -86,7 +86,11 @@ type response struct {
 	body string
 }
 
-func call(h http.Handler, token, hero, key, quote string) response {
+func (f fixture) call(h http.Handler, token, hero, key, quote string) response {
+	p, _ := f.auth.Authenticate(context.Background(), token)
+	return callExpected(h, token, p.ID, hero, key, quote)
+}
+func callExpected(h http.Handler, token, expected, hero, key, quote string) response {
 	method := http.MethodGet
 	if key != "" {
 		method = http.MethodPost
@@ -94,6 +98,9 @@ func call(h http.Handler, token, hero, key, quote string) response {
 	r := httptest.NewRequest(method, "/api/v1/profile/heroes/"+hero+"/upgrade", nil)
 	if token != "" {
 		r.AddCookie(&http.Cookie{Name: "__Host-ember_guest", Value: token})
+	}
+	if expected != "" {
+		r.Header.Set("X-Expected-Profile", expected)
 	}
 	if key != "" {
 		r.Header.Set("Idempotency-Key", key)
@@ -131,11 +138,11 @@ func (f fixture) state(t *testing.T, id string) state {
 	}
 	return x
 }
-func race(h http.Handler, tok, q, k1, k2 string) (response, response) {
+func (f fixture) race(h http.Handler, tok, q, k1, k2 string) (response, response) {
 	start := make(chan struct{})
 	end := make(chan response, 2)
 	for _, key := range []string{k1, k2} {
-		go func() { <-start; end <- call(h, tok, "vey", key, q) }()
+		go func() { <-start; end <- f.call(h, tok, "vey", key, q) }()
 	}
 	close(start)
 	return <-end, <-end
@@ -145,11 +152,11 @@ func TestPostgresUpgradeAtomicity(t *testing.T) {
 	t.Run("exact_funds_concurrent_duplicate_and_replay", func(t *testing.T) {
 		id, tok := f.guest(t, 45)
 		other, ot := f.guest(t, 0)
-		first := expect(t, call(f.handler, tok, "vey", "", ""), 200)
+		first := expect(t, f.call(f.handler, tok, "vey", "", ""), 200)
 		if first.Stats.HP != 890 || first.Next == nil || first.Next.Stats.HP != 970 || first.Next.Stats.Attack != 107 || first.Next.Cost != "45" || !first.CanAfford {
 			t.Fatal(first)
 		}
-		a, b := race(f.handler, tok, first.Next.Quote, "same", "same")
+		a, b := f.race(f.handler, tok, first.Next.Quote, "same", "same")
 		p := expect(t, a, 200)
 		if a != b || p.Level != 2 || p.Coins != "0" || p.CanAfford || first.Next.Stats != p.Stats || p.Next.Cost != "60" {
 			t.Fatal(a, b)
@@ -157,19 +164,19 @@ func TestPostgresUpgradeAtomicity(t *testing.T) {
 		if got := f.state(t, id); got != (state{2, 0, 2, 2}) {
 			t.Fatal(got)
 		}
-		if call(f.handler, tok, "vey", "same", first.Next.Quote) != a {
+		if f.call(f.handler, tok, "vey", "same", first.Next.Quote) != a {
 			t.Fatal("not exact replay")
 		}
-		expect(t, call(f.handler, tok, "orra", "same", first.Next.Quote), 409)
-		expect(t, call(f.handler, ot, "vey", "same", first.Next.Quote), 409)
+		expect(t, f.call(f.handler, tok, "orra", "same", first.Next.Quote), 409)
+		expect(t, f.call(f.handler, ot, "vey", "same", first.Next.Quote), 409)
 		if got := f.state(t, other); got != (state{1, 0, 0, 0}) {
 			t.Fatal(got)
 		}
 	})
 	t.Run("different_keys_same_offer_with_surplus_do_not_double_charge", func(t *testing.T) {
 		id, tok := f.guest(t, 200)
-		p := expect(t, call(f.handler, tok, "vey", "", ""), 200)
-		a, b := race(f.handler, tok, p.Next.Quote, "one", "two")
+		p := expect(t, f.call(f.handler, tok, "vey", "", ""), 200)
+		a, b := f.race(f.handler, tok, p.Next.Quote, "one", "two")
 		if a.code == 412 {
 			a, b = b, a
 		}
@@ -181,12 +188,12 @@ func TestPostgresUpgradeAtomicity(t *testing.T) {
 	})
 	t.Run("insufficient_and_failed_transaction_leave_zero_changes", func(t *testing.T) {
 		id, tok := f.guest(t, 44)
-		p := expect(t, call(f.handler, tok, "vey", "", ""), 200)
+		p := expect(t, f.call(f.handler, tok, "vey", "", ""), 200)
 		before := f.state(t, id)
 		if p.CanAfford {
 			t.Fatal("one coin short")
 		}
-		expect(t, call(f.handler, tok, "vey", "short", p.Next.Quote), 409)
+		expect(t, f.call(f.handler, tok, "vey", "short", p.Next.Quote), 409)
 		if f.state(t, id) != before {
 			t.Fatal("changed on insufficient")
 		}
@@ -194,12 +201,12 @@ func TestPostgresUpgradeAtomicity(t *testing.T) {
 		before = f.state(t, rich)
 		broken := f.svc
 		broken.Stats = func(string, int) (battle.Stats, error) { return battle.Stats{}, errors.New("projection unavailable") }
-		r := call(handler(broken), rt, "vey", "rollback", p.Next.Quote)
+		r := f.call(handler(broken), rt, "vey", "rollback", p.Next.Quote)
 		expect(t, r, 503)
 		if f.state(t, rich) != before {
 			t.Fatal("debit and/or level survived rollback")
 		}
-		expect(t, call(f.handler, rt, "vey", "rollback", p.Next.Quote), 200)
+		expect(t, f.call(f.handler, rt, "vey", "rollback", p.Next.Quote), 200)
 	})
 	t.Run("ownership_cap_and_untrusted_inputs", func(t *testing.T) {
 		id, tok := f.guest(t, 200)
@@ -207,18 +214,18 @@ func TestPostgresUpgradeAtomicity(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		expect(t, call(f.handler, tok, "orra", "", ""), 404)
-		expect(t, call(f.handler, tok, "orra", "foreign", strings.Repeat("0", 64)), 404)
-		expect(t, call(f.handler, "", "vey", "", ""), 401)
+		expect(t, f.call(f.handler, tok, "orra", "", ""), 404)
+		expect(t, f.call(f.handler, tok, "orra", "foreign", strings.Repeat("0", 64)), 404)
+		expect(t, f.call(f.handler, "", "vey", "", ""), 401)
 		_, e = f.db.ExecContext(t.Context(), "UPDATE guest_heroes SET level=10 WHERE profile_id=$1 AND hero_id='vey'", id)
 		if e != nil {
 			t.Fatal(e)
 		}
-		p := expect(t, call(f.handler, tok, "vey", "", ""), 200)
+		p := expect(t, f.call(f.handler, tok, "vey", "", ""), 200)
 		if p.Next != nil || p.CanAfford {
 			t.Fatal(p)
 		}
-		expect(t, call(f.handler, tok, "vey", "cap", strings.Repeat("0", 64)), 409)
+		expect(t, f.call(f.handler, tok, "vey", "cap", strings.Repeat("0", 64)), 409)
 		if got := f.state(t, id); got != (state{10, 200, 1, 1}) {
 			t.Fatal(got)
 		}
@@ -236,4 +243,39 @@ func TestPostgresUpgradeAtomicity(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestExpectedProfileRejectsRotatedCookieBeforeDebitOrReplay(t *testing.T) {
+	f := setup(t)
+	a, at := f.guest(t, 45)
+	b, bt := f.guest(t, 45)
+	p := expect(t, callExpected(f.handler, at, a, "vey", "", ""), 200)
+	beforeA, beforeB := f.state(t, a), f.state(t, b)
+	const errBody = "{\"error\":{\"code\":\"profile_changed\"}}\n"
+	check := func(r response) {
+		t.Helper()
+		if r.code != 409 || r.body != errBody {
+			t.Fatal(r)
+		}
+	}
+	check(callExpected(f.handler, bt, a, "vey", "", ""))
+	check(callExpected(f.handler, bt, a, "vey", "rotate", p.Next.Quote))
+	if got := f.state(t, b); got != beforeB {
+		t.Fatal(got)
+	}
+	if got := f.state(t, a); got != beforeA {
+		t.Fatal(got)
+	}
+	orig := callExpected(f.handler, at, a, "vey", "rotate", p.Next.Quote)
+	expect(t, orig, 200)
+	check(callExpected(f.handler, bt, a, "vey", "rotate", p.Next.Quote))
+	if got := f.state(t, b); got != beforeB {
+		t.Fatal(got)
+	}
+	if replay := callExpected(f.handler, at, a, "vey", "rotate", p.Next.Quote); replay != orig {
+		t.Fatal(replay)
+	}
+	expect(t, callExpected(f.handler, bt, "", "vey", "missing", p.Next.Quote), 400)
+	expect(t, callExpected(f.handler, bt, "wrong", "vey", "malformed", p.Next.Quote), 400)
+	expect(t, callExpected(f.handler, "", a, "vey", "unauthenticated", p.Next.Quote), 401)
 }

@@ -45,6 +45,7 @@ func TestIdleHTTPTrustBoundary(t *testing.T) {
 			}
 			if c.key != "" {
 				r.Header.Set("Idempotency-Key", c.key)
+				r.Header.Set("X-Expected-Profile", "00000000-0000-0000-0000-000000000001")
 			}
 			if c.origin != "" {
 				r.Header.Set("Origin", c.origin)

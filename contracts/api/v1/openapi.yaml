@@ -31,10 +31,13 @@ paths:
     get:
       operationId: readOwnProfile
       security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileOptional'
       responses:
         '200': { $ref: '#/components/responses/Profile' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
   /api/v1/profile/inventory:
@@ -42,6 +45,8 @@ paths:
       operationId: readOwnInventory
       summary: Read only the authenticated profile's inventory; no owner selector accepted
       security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileOptional'
       responses:
         '200':
           description: Empty array for a new guest. No starter grants in this version.
@@ -64,6 +69,7 @@ paths:
                         key: { type: string, minLength: 1, maxLength: 128 }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
   /api/v1/profile/wallet:
@@ -71,6 +77,8 @@ paths:
       operationId: readOwnWallet
       summary: Read the current PostgreSQL balance for the cookie owner; no query or body
       security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileOptional'
       responses:
         '200':
           description: A new profile has zero coins. Decimal strings avoid JavaScript int64 rounding.
@@ -85,6 +93,7 @@ paths:
                   coins: { type: string, pattern: '^(0|[1-9][0-9]{0,18})$', examples: ['0', '125'] }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
   /api/v1/profile/heroes/{heroId}/upgrade:
@@ -97,19 +106,23 @@ paths:
       operationId: previewOwnHeroUpgrade
       summary: Read the owned hero's current stats, next price and authoritative wallet together
       security: [{ guestCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileOptional'
       responses:
         '200': { $ref: '#/components/responses/HeroUpgrade' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
     post:
       operationId: upgradeOwnHero
       summary: Accept one offer in a single transaction with an exact idempotent receipt
-      description: No body or query parameters. For a retry, send the same two headers. A new accepted offer needs a fresh key. On 412 refresh the preview before deciding again.
+      description: No body or query parameters. For a retry, send the same three headers. A new accepted offer needs a fresh key. On 412 refresh the preview before deciding again.
       security: [{ guestCookie: [] }]
       parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
         - name: Idempotency-Key
           in: header
           required: true
@@ -134,6 +147,8 @@ paths:
       operationId: readCampaign
       security: [{ guestCookie: [] }]
       summary: Read the authenticated profile's campaign map, encounter previews and owned hero levels
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileOptional'
       responses:
         '200':
           description: Snapshot of the profile at one committed revision. No execution seed is returned.
@@ -142,6 +157,7 @@ paths:
               schema: { $ref: './campaign-map.schema.json' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
   /api/v1/campaign/battles:
@@ -150,6 +166,7 @@ paths:
       security: [{ guestCookie: [] }]
       summary: Simulate the authored node with owned heroes; award first-clear coins once
       parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
         - in: header
           name: Idempotency-Key
           required: true
@@ -181,6 +198,8 @@ paths:
       security: [{ guestCookie: [] }]
       summary: Preview the authenticated player's chest without collecting or resetting its clock
       description: No query, body or client clock. Server timestamp and full seconds only.
+      parameters:
+        - $ref: '#/components/parameters/ExpectedProfileOptional'
       responses:
         '200':
           description: Coins presently available; elapsedSeconds saturates at capSeconds.
@@ -199,6 +218,7 @@ paths:
                   capSeconds: { type: integer, const: 36000 }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
   /api/v1/profile/idle/claim:
@@ -208,6 +228,7 @@ paths:
       description: No request body or query. No post for a zero reward. Same key returns the exact original receipt, not a new preview.
       security: [{ guestCookie: [] }]
       parameters:
+        - $ref: '#/components/parameters/ExpectedProfileRequired'
         - name: Idempotency-Key
           in: header
           required: true
@@ -257,6 +278,19 @@ paths:
         '500': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
 components:
+  parameters:
+    ExpectedProfileRequired:
+      name: X-Expected-Profile
+      in: header
+      required: true
+      description: UUID observed at guest bootstrap; capture with the command and retain on retries. Cookie identity alone selects the owner. A mismatch returns 409 profile_changed before receipt lookup or mutation.
+      schema: { type: string, format: uuid, pattern: '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' }
+    ExpectedProfileOptional:
+      name: X-Expected-Profile
+      in: header
+      required: false
+      description: Guard a private projection against cookie changes since guest bootstrap. A mismatch returns 409 profile_changed; omit only for initial discovery.
+      schema: { type: string, format: uuid, pattern: '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' }
   securitySchemes:
     guestCookie: { type: apiKey, in: cookie, name: __Host-ember_guest }
   schemas:

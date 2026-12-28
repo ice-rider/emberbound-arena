@@ -48,6 +48,12 @@ func HeroUpgrade(s HeroGrowth) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()
+		var valid bool
+		ctx, valid = expectedProfile(ctx, r, r.Method == http.MethodPost)
+		if !valid {
+			fail(w, 400, "invalid_request")
+			return
+		}
 		hero := r.PathValue("heroId")
 		if !ledger.ValidLabel(hero, 64) {
 			fail(w, 400, "invalid_request")
@@ -73,6 +79,8 @@ func HeroUpgrade(s HeroGrowth) http.Handler {
 			_ = json.NewEncoder(w).Encode(result)
 		case errors.Is(e, guest.ErrUnauthenticated):
 			fail(w, 401, "unauthenticated")
+		case errors.Is(e, guest.ErrProfileChanged):
+			fail(w, 409, "profile_changed")
 		case errors.Is(e, heroupgrade.ErrNotOwned):
 			fail(w, 404, "hero_not_owned")
 		case errors.Is(e, heroupgrade.ErrStale):
