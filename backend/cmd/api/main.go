@@ -27,6 +27,8 @@ import (
 	"github.com/ice-rider/emberbound-arena/backend/internal/idlepg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledger"
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledgerpg"
+	"github.com/ice-rider/emberbound-arena/backend/internal/recruitment"
+	"github.com/ice-rider/emberbound-arena/backend/internal/recruitmentpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialcatalog"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialengine"
@@ -91,6 +93,20 @@ func serve() error {
 	if err != nil {
 		return err
 	}
+	poolPath := os.Getenv("RECRUITMENT_CATALOG_PATH")
+	if poolPath == "" {
+		poolPath = filepath.Join(filepath.Dir(catalogPath), "../../acquisition/v1/pool.json")
+	}
+	poolFile, err := os.Open(poolPath)
+	if err != nil {
+		return err
+	}
+	extended, rules, err := catalog.WithRecruits(poolFile)
+	_ = poolFile.Close()
+	if err != nil {
+		return err
+	}
+	recruits := recruitment.Service{Rules: rules, Reader: recruitmentpg.Store{DB: db}, Commands: ledger.Service[recruitment.Port]{Auth: guests, Store: ledgerpg.New(db, recruitmentpg.Bind)}, Roll: recruitment.RandomRoll}
 	rates := make(map[string]int64, len(routeCatalog.Nodes))
 	for _, n := range routeCatalog.Nodes {
 		rates[n.ID] = n.CoinsPerHour
@@ -101,10 +117,10 @@ func serve() error {
 	}
 	chest := idle.Service{Auth: guests, Reader: chestStore, Commands: ledger.Service[idle.Account]{Auth: guests, Store: ledgerpg.New(db, chestStore.Bind)}}
 	campStore := campaignpg.New(db, chestStore.CheckpointRate)
-	campaignService := campaign.Service{Catalog: routeCatalog, HasHero: catalog.HasHero, Engine: trialengine.Engine{Catalog: catalog}, Reader: campStore, Ledger: ledger.Service[campaign.Tx]{Auth: guests, Store: ledgerpg.New(db, campStore.Bind)}}
-	growth := heroupgrade.Service{Auth: guests, View: heroupgradepg.Snapshot{DB: db}, Stats: heroupgrade.CatalogStats(catalog),
+	campaignService := campaign.Service{Catalog: routeCatalog, HasHero: extended.HasHero, Engine: trialengine.Engine{Catalog: extended}, Reader: campStore, Ledger: ledger.Service[campaign.Tx]{Auth: guests, Store: ledgerpg.New(db, campStore.Bind)}}
+	growth := heroupgrade.Service{Auth: guests, View: heroupgradepg.Snapshot{DB: db}, Stats: heroupgrade.CatalogStats(extended),
 		Commands: ledger.Service[heroupgrade.OwnedHero]{Auth: guests, Store: ledgerpg.New(db, heroupgradepg.Bind)}}
-	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService), api.HeroUpgradeRoutes(growth), api.IdleRoutes(chest))
+	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService), api.HeroUpgradeRoutes(growth), api.IdleRoutes(chest), api.RecruitmentRoutes(recruits))
 	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

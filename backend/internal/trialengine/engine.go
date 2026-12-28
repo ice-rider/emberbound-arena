@@ -40,6 +40,9 @@ func (e Engine) resolve(ctx context.Context, in trial.Input, levels map[string]i
 			if !ok {
 				return battle.ResultV2{}, trial.ErrHero
 			}
+			if e.Catalog.IsRecruit(h.HeroID) {
+				refs.Catalog = trialcatalog.ExtendedVersion
+			}
 			stats := battle.Stats(h.BaseStats)
 			if levels != nil && side == battle.Attacker {
 				level, owned := levels[h.HeroID]

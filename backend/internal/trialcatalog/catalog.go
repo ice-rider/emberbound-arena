@@ -33,8 +33,9 @@ type Hero struct {
 }
 
 type Catalog struct {
-	heroes  map[string]Hero
-	enemies map[string][trial.TeamSize]trial.Pick
+	extension map[string]bool
+	heroes    map[string]Hero
+	enemies   map[string][trial.TeamSize]trial.Pick
 }
 
 func (c Catalog) HasHero(id string) bool      { _, ok := c.heroes[id]; return ok }

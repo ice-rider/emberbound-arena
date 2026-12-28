@@ -119,6 +119,9 @@ jobs:
       - name: Validate progression and campaign purchasing power
         working-directory: content/progression/v1
         run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_progression.py'
+      - name: Validate the earned recruitment API boundary
+        working-directory: contracts/api/v1
+        run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_recruitment.py'
       - name: Validate recruitment, probability intervals and four reference baskets
         working-directory: content/acquisition/v1
         run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_pool.py'
@@ -173,7 +176,9 @@ jobs:
         env:
           CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
         run: |
+          (cd ../backend && RECRUITMENT_TEST_DSN="$CAMPAIGN_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/recruitment...)
           python3 campaign/restart.py out/bin/guest-api
+          python3 campaign/recruitment.py out/bin/guest-api
           python3 campaign/hero_growth.py out/bin/guest-api
           python3 campaign/owner_guard.py out/bin/guest-api
       - name: Play campaign and recover a lost chest receipt on real PostgreSQL
