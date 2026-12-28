@@ -12,7 +12,7 @@ import (
 // Routes composes the existing readiness/liveness mux with the trial endpoint.
 // A trusted, separately built frontend may be provided for same-origin QA.
 // Never fall through to index.html for missing API routes or list directories.
-func Routes(health, simulate, profiles http.Handler, dist fs.FS) http.Handler {
+func Routes(health, simulate, profiles http.Handler, dist fs.FS, extensions ...func(*http.ServeMux)) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", health)
 	mux.Handle("/readyz", health)
@@ -21,6 +21,9 @@ func Routes(health, simulate, profiles http.Handler, dist fs.FS) http.Handler {
 		for _, route := range []string{guestPath, profilePath, inventoryPath, walletPath} {
 			mux.Handle(route, profiles)
 		}
+	}
+	for _, register := range extensions {
+		register(mux)
 	}
 	mux.Handle("/api/", http.NotFoundHandler())
 	if dist != nil {
