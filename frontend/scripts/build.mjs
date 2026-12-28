@@ -58,11 +58,18 @@ await cp(
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 let core = 0,
   camp = 0,
-  campaign = 0;
+  campaign = 0,
+  upgrade = 0;
 for (const item of entries.filter((e) => e.isFile())) {
   const full = path.join(item.parentPath, item.name);
   const bytes = gzipSync(await readFile(full), { level: 9 }).byteLength;
   if (full === path.join(dist, "art/ash-weir.webp")) camp += bytes;
+  else if (
+    full === path.join(dist, "app/formation-native.js") ||
+    full.startsWith(path.join(dist, "features/hero-upgrade") + path.sep) ||
+    full === path.join(dist, "hero-upgrade.css")
+  )
+    upgrade += bytes;
   else if (
     full === path.join(dist, "app/campaign.js") ||
     full.startsWith(path.join(dist, "features/campaign") + path.sep) ||
@@ -74,7 +81,14 @@ for (const item of entries.filter((e) => e.isFile())) {
   else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${core + camp + campaign} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288.`,
+  `Deployable frontend: ${core + camp + campaign + upgrade} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288, native formation + on-demand upgrade ${upgrade}/6144.`,
 );
-if (!camp || camp > campLimit || core > coreLimit || campaign > 12288)
+if (
+  !camp ||
+  camp > campLimit ||
+  core > coreLimit ||
+  campaign > 12288 ||
+  upgrade > 6144 ||
+  !upgrade
+)
   throw Error("Frontend transfer budget exceeded");

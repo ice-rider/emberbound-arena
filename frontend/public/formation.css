@@ -498,3 +498,14 @@
     min-height: 275px;
   }
 }
+.muster-growth {
+  flex-shrink: 0;
+  min-height: 44px;
+  max-width: 90px;
+  padding: 4px 8px;
+  color: #242a24;
+  background: #e8bc78;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #f7d79d;
+}

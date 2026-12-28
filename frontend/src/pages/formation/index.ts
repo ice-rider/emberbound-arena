@@ -38,6 +38,7 @@ export function renderFormation(
   announce: (message: string) => void,
   options: {
     campaign?: boolean;
+    levels?: Record<string, number>;
     onHero?: (hero: Hero, art: ArtFrames) => void;
   } = {},
 ) {
@@ -146,9 +147,16 @@ export function renderFormation(
       node("p", "", current.signature.display),
     );
     const stats = node("div", "muster-stat");
+    stats.dataset.hero = current.heroId;
     stats.append(
-      node("small", "", "ЗДОРОВЬЕ"),
-      node("strong", "", current.baseStats.hp + " HP"),
+      node("small", "", options.campaign ? "УРОВЕНЬ" : "ЗДОРОВЬЕ"),
+      node(
+        "strong",
+        "",
+        options.campaign
+          ? String(options.levels?.[current.heroId] ?? "—")
+          : current.baseStats.hp + " HP",
+      ),
     );
     detail.append(visual(current, "portrait"), info, stats);
     if (options.onHero) {
