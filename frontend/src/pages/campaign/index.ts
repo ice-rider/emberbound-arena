@@ -1,5 +1,4 @@
 import {
-  activeBook,
   submitBattle,
   readMap,
   readChest,
@@ -20,6 +19,8 @@ type Plate = {
   portrait: (id: string) => string;
 };
 type Options = {
+  initial: { book: ReturnType<typeof journal>; map: Campaign };
+  refreshOwner: () => void;
   squad: () => Picks;
   art: Plate;
   heroNames: Record<string, string>;
@@ -73,6 +74,7 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
   };
   paintLoading();
   let invalid = false;
+  let firstMap: Campaign | undefined = opts.initial.map;
   let data: Campaign,
     chest: Idle,
     wallet: { coins: string },
@@ -87,7 +89,7 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
     paintLoading();
     const n = zone.querySelector("p")!;
     n.textContent = message(e);
-    const retry = button("Повторить", "Повторить загрузку", () => void load());
+    const retry = button("Повторить", "Повторить загрузку", opts.refreshOwner);
     const training = el("a", "exp-return", "В учебный лагерь");
     training.href = "?mode=training#camp";
     n.append(document.createElement("br"), retry, training);
@@ -96,12 +98,13 @@ export async function renderCampaign(host: HTMLElement, opts: Options) {
     try {
       invalid = false;
       notice = "";
-      book = await activeBook();
+      book = opts.initial.book;
       const [m, c, w] = await Promise.all([
-        readMap(book.owner),
+        firstMap ?? readMap(book.owner),
         readChest(book.owner),
         readWallet(book.owner),
       ]);
+      firstMap = undefined;
       wallet = w;
       if (!alive()) return;
       data = m;

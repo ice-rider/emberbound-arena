@@ -206,6 +206,13 @@ jobs:
         env:
           UPGRADE_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
         run: npx --no-install playwright test -c upgrade.config.mjs
+      - name: Earn, recruit, recover, deploy and isolate real heroes
+        env:
+          COLLECTION_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c collection.config.mjs
+      - name: Generate collection Allure report
+        if: always()
+        run: npx --no-install allure generate --clean --single-file out/collection-allure-results -o out/collection-report
       - name: Generate hero upgrade UI Allure report
         if: "${{ !cancelled() }}"
         run: npx --no-install allure generate --clean --single-file out/upgrade-allure-results -o out/upgrade-report
@@ -276,6 +283,8 @@ jobs:
             qa/out/campaign-ui-report/
             qa/out/upgrade-allure-results/
             qa/out/upgrade-report/
+            qa/out/collection-allure-results/
+            qa/out/collection-report/
             qa/out/battle-allure-results/
             qa/out/battle-report/
             qa/out/battle-playwright/**/trace.zip

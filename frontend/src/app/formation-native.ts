@@ -1,4 +1,5 @@
-import { enter, readMap } from "../features/campaign/index.js";
+import { nativeParty } from "./native-party.js";
+import { enter } from "../features/campaign/index.js";
 import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
 import { renderFormation } from "../pages/formation/index.js";
@@ -11,8 +12,10 @@ export async function nativeFormation(
   announce: (message: string) => void,
   redraw: () => void,
 ) {
-  const owner = await enter();
-  const map = await readMap(owner);
+  const native = await nativeParty(state, frames, signal);
+  const { owner, map } = native;
+  state = native.state;
+  frames = native.frames;
   if (signal.aborted) return;
   const levels = Object.fromEntries(map.heroes.map((h) => [h.heroId, h.level]));
   let opening = false;
