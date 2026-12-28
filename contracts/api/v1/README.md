@@ -43,3 +43,11 @@ go run ./cmd/battle-trial \
 ```
 
 Without either local reproducibility flag, CLI uses fresh cryptographic randomness. Both flags must be provided together if reproducing. The server always generates both values internally. Guest snapshots are resolved from the immutable roster per call; they are not yet persisted. The response is the complete public battle.v2 replay; store that replay if you need to watch it later.
+
+## Persistent guest identity
+
+Call `POST /api/v1/session/guest` with no body or query string on the game's origin. Keep browser cookies enabled. A new profile responds 201; a recognized credential returns 200 with the very same ID and creation timestamp. This is separate from the anonymous battle trial. Profile and inventory reads use the cookie only, never a request-supplied owner ID. An unknown, expired or revoked credential returns 401: the server does not silently replace it with an empty inventory. The user can intentionally clear the cookie to create a different guest. Data remain in PostgreSQL; losing the credential loses access in this guest-only phase.
+
+The host-only, HttpOnly cookie is Secure and SameSite=Lax, valid for 30 days from issue with no sliding refresh. Serve the game and API over HTTPS on the same origin; Chromium loopback is supported for tests. Cross-origin browser writes are rejected. Personalized responses, including errors, must not be cached. PostgreSQL stores the digest of a random 256-bit bearer, never the clear bearer. Do not log cookie headers. Apply the numbered SQL migrations in order before enabling traffic.
+
+The hosted Product E2E job runs two Chromium contexts against the compiled API and PostgreSQL, restarts that process with the browsers still open, and checks distinct fixture items, ownership and revocation/expiry. Sanitized guest evidence is in the guest Allure report under the browser-evidence artifact; the security assertions do not publish bearer values or session traces.

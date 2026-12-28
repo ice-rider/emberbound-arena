@@ -23,7 +23,7 @@ trap on_exit EXIT
 
 sql() { dc exec -T db psql -X -qAt -v ON_ERROR_STOP=1 -U fixture -d "$@"; }
 cache() { dc exec -T cache redis-cli --raw -n 1 "$@"; }
-migrate() { sql "$1" < "$HERE/../../backend/migrations/0001_schema_migrations.sql"; }
+migrate() { local migration; for migration in "$HERE"/../../backend/migrations/*.sql; do sql "$1" < "$migration"; done; }
 expect() { if [[ $1 != "$2" ]]; then printf '%s: expected %q, got %q\n' "$3" "$2" "$1" >&2; exit 1; fi; }
 http() {
   local got
@@ -45,7 +45,7 @@ for round in 1 2 3; do
   migrate arena
   stamp=$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')
   migrate arena
-  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 1 'repeat migration'
+  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 2 'repeat migration'
   expect "$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')" "$stamp" 'original migration timestamp'
   http /readyz 200 ready
 
