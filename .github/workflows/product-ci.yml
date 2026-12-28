@@ -148,6 +148,14 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/vertical-contract"
           "$RUNNER_TEMP/vertical-contract/bin/pip" install --disable-pip-version-check -r ../contracts/battle/v1/requirements-test.txt
           echo "QA_CONTRACT_PYTHON=$RUNNER_TEMP/vertical-contract/bin/python" >> "$GITHUB_ENV"
+      - name: Verify atomic hero upgrades in their own PostgreSQL database
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+          HERO_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/hero_test?sslmode=disable
+        run: |
+          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE hero_test'
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$HERO_TEST_DSN" -f "$f"; done
+          (cd ../backend && go test -mod=readonly -race -count=1 -v ./internal/heroupgradepg)
       - name: Verify two guest browsers across a real API restart
         env:
           GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
@@ -158,7 +166,10 @@ jobs:
       - name: Replay an authoritative campaign battle across a real API process restart
         env:
           CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: python3 campaign/restart.py out/bin/guest-api
+        run: |
+          python3 campaign/restart.py out/bin/guest-api
+          python3 campaign/hero_growth.py out/bin/guest-api
+          python3 campaign/owner_guard.py out/bin/guest-api
       - name: Play campaign and recover a lost chest receipt on real PostgreSQL
         env:
           GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable

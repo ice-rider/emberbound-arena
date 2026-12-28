@@ -54,7 +54,14 @@ func (s Service) Authenticate(ctx context.Context, token string) (Profile, error
 	if err != nil || len(raw) != 32 {
 		return Profile{}, ErrUnauthenticated
 	}
-	return s.Store.Resolve(ctx, sha256.Sum256(raw))
+	p, err := s.Store.Resolve(ctx, sha256.Sum256(raw))
+	if err != nil {
+		return Profile{}, err
+	}
+	if err = verifyExpectedProfile(ctx, p); err != nil {
+		return Profile{}, err
+	}
+	return p, nil
 }
 
 // Only the authenticated identity, never an externally supplied ID, selects the owner.

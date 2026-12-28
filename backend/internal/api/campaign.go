@@ -49,6 +49,12 @@ func CampaignRoutes(s CampaignService) func(*http.ServeMux) {
 				token := cookies[0].Value
 				ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 				defer cancel()
+				var valid bool
+				ctx, valid = expectedProfile(ctx, r, method == "POST")
+				if !valid {
+					fail(w, 400, "invalid_request")
+					return
+				}
 				if method == "GET" {
 					b, err := io.ReadAll(io.LimitReader(r.Body, 1))
 					if err != nil || len(b) != 0 {
@@ -114,6 +120,8 @@ func campaignFail(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, guest.ErrUnauthenticated):
 		fail(w, 401, "unauthenticated")
+	case errors.Is(err, guest.ErrProfileChanged):
+		fail(w, 409, "profile_changed")
 	case errors.Is(err, campaign.ErrNode):
 		fail(w, 404, "unknown_node")
 	case errors.Is(err, campaign.ErrLocked):
