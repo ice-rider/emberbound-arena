@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,11 +17,16 @@ import (
 const cookieName = "__Host-ember_guest"
 const guestPath = "/api/v1/session/guest"
 const profilePath = "/api/v1/profile"
+const walletPath = "/api/v1/profile/wallet"
 const inventoryPath = "/api/v1/profile/inventory"
+
+type WalletReader interface {
+	Coins(context.Context, string) (int64, error)
+}
 
 // GuestRoutes guards the whole private profile API. There is deliberately no
 // endpoint that accepts an account ID from a path, query, header or JSON body.
-func GuestRoutes(s guest.Service) http.Handler {
+func GuestRoutes(s guest.Service, wallet WalletReader) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("Vary", "Cookie")
@@ -69,6 +75,12 @@ func GuestRoutes(s guest.Service) http.Handler {
 			}
 		case profilePath:
 			body, err = s.Authenticate(ctx, token)
+		case walletPath:
+			var coins int64
+			coins, err = wallet.Coins(ctx, token)
+			body = struct {
+				Coins string `json:"coins"`
+			}{strconv.FormatInt(coins, 10)}
 		case inventoryPath:
 			var items []guest.Item
 			items, err = s.Inventory(ctx, token)

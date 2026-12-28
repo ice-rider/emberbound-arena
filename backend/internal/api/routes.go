@@ -18,7 +18,7 @@ func Routes(health, simulate, profiles http.Handler, dist fs.FS) http.Handler {
 	mux.Handle("/readyz", health)
 	mux.Handle(Path, simulate)
 	if profiles != nil {
-		for _, route := range []string{guestPath, profilePath, inventoryPath} {
+		for _, route := range []string{guestPath, profilePath, inventoryPath, walletPath} {
 			mux.Handle(route, profiles)
 		}
 	}

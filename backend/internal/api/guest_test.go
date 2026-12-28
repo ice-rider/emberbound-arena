@@ -10,7 +10,7 @@ import (
 
 func TestGuestPrivateBoundary(t *testing.T) {
 	// Nil storage is intentional: none of these invalid HTTP inputs may reach it.
-	h := GuestRoutes(guest.Service{})
+	h := GuestRoutes(guest.Service{}, nil)
 	for _, tc := range []struct {
 		name, method, path, body, cookie, origin string
 		want                                     int
@@ -21,6 +21,8 @@ func TestGuestPrivateBoundary(t *testing.T) {
 		{"no duplicate credentials", "POST", guestPath, "", cookieName + "=a; " + cookieName + "=b", "", 401},
 		{"no empty credential", "POST", guestPath, "", cookieName + "=", "", 401},
 		{"no authority in JSON", "POST", guestPath, `{"id":"other"}`, "", "", 400},
+		{"no wallet owner injection", "GET", walletPath + "?profileId=other", "", "", "", 400},
+		{"no mint over HTTP", "POST", walletPath, `{"coins":100}`, "", "", 405},
 		{"no query on projection", "GET", inventoryPath + "?profileId=other", "", "", "", 400},
 		{"cross-origin write", "POST", guestPath, "", "", "https://different.example", 403},
 	} {

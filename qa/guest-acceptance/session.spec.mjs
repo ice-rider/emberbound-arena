@@ -91,6 +91,7 @@ test("two isolated guest browsers keep their own profiles and inventory across a
       b = await bob.newPage();
     await Promise.all([a.goto(base + "/healthz"), b.goto(base + "/healthz")]);
     expect((await read(a, "profile")).status).toBe(401);
+    expect((await read(a, "profile/wallet")).status).toBe(401);
     async function enter(page) {
       const result = await read(page, "session/guest", "POST");
       expect(result.status).toBe(201);
@@ -100,6 +101,13 @@ test("two isolated guest browsers keep their own profiles and inventory across a
     }
     const [pa, pb] = await Promise.all([enter(a), enter(b)]);
     expect(pa.id).not.toBe(pb.id);
+    for (const page of [a, b]) {
+      const wallet = await read(page, "profile/wallet");
+      expect(wallet.status).toBe(200);
+      expect(wallet.data).toEqual({ coins: "0" });
+      expect(wallet.cache).toContain("no-store");
+    }
+    expect((await read(a, `profile/wallet?profileId=${pb.id}`)).status).toBe(400);
     for (const context of [alice, bob]) {
       const cookies = await context.cookies();
       const session = cookies.find((c) => c.name === "__Host-ember_guest");

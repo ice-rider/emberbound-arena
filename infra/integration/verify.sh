@@ -32,7 +32,7 @@ http() {
   expect "$(cat "$TMP/response")" "{\"status\":\"$3\"}" "body $1"
 }
 
-dc build api
+dc build api ledger-test
 for round in 1 2 3; do
   dc up -d --wait --wait-timeout 90
   API="http://$(dc port api 8080)"
@@ -45,9 +45,12 @@ for round in 1 2 3; do
   migrate arena
   stamp=$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')
   migrate arena
-  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 2 'repeat migration'
+  expect "$(sql arena -c 'SELECT count(*) FROM schema_migrations')" 3 'repeat migration'
   expect "$(sql arena -c 'SELECT applied_at FROM schema_migrations WHERE version=1')" "$stamp" 'original migration timestamp'
   http /readyz 200 ready
+  if [[ $round == 1 ]]; then
+    dc run --rm --no-deps ledger-test
+  fi
 
   # Case A: seed real backend storage and the disposable test cache.
   sql postgres -c 'CREATE DATABASE case_write TEMPLATE template0'

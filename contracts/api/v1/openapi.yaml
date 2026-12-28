@@ -66,6 +66,27 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/wallet:
+    get:
+      operationId: readOwnWallet
+      summary: Read the current PostgreSQL balance for the cookie owner; no query or body
+      security: [{ guestCookie: [] }]
+      responses:
+        '200':
+          description: A new profile has zero coins. Decimal strings avoid JavaScript int64 rounding.
+          headers: { Cache-Control: { schema: { type: string, const: 'private, no-store' } } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [coins]
+                additionalProperties: false
+                properties:
+                  coins: { type: string, pattern: '^(0|[1-9][0-9]{0,18})$', examples: ['0', '125'] }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/battles/simulate:
     post:
       operationId: simulateGuestBattle
