@@ -119,6 +119,9 @@ jobs:
       - name: Validate progression and campaign purchasing power
         working-directory: content/progression/v1
         run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_progression.py'
+      - name: Validate recruitment, probability intervals and four reference baskets
+        working-directory: content/acquisition/v1
+        run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_pool.py'
   browser:
     name: Product E2E and Allure
     needs: typescript

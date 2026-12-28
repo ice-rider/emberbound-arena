@@ -1,0 +1,110 @@
+name: Stage 03 one-time native issue hierarchy
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/stage03-native-hierarchy.yml']
+permissions:
+  issues: write
+concurrency:
+  group: stage03-native-hierarchy
+  cancel-in-progress: false
+jobs:
+  hierarchy:
+    if: github.repository == 'ice-rider/emberbound-arena' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Link and verify approved Stage 03 issues only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+          
+          repo = "ice-rider/emberbound-arena"
+          base = f"https://api.github.com/repos/{repo}/issues"
+          pairs = (
+              (89, 90, 7329435775), (89, 92, 7329437835), (89, 91, 7329437236),
+              (90, 95, 7329465086), (90, 93, 7329463893), (90, 94, 7329464410),
+              (92, 96, 7329465688), (92, 98, 7329466880), (92, 97, 7329466311),
+              (92, 100, 7329468308), (91, 101, 7329468957), (91, 99, 7329467671),
+          )
+          ids = {89: 7329431834, **{child: child_id for _, child, child_id in pairs}}
+          if os.environ["GITHUB_REPOSITORY"] != repo or os.environ["GITHUB_REF"] != "refs/heads/develop":
+              raise SystemExit("Unexpected repository or ref")
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          
+          opener = urllib.request.build_opener(NoRedirect())
+          headers = {
+              "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json",
+              "User-Agent": "emberbound-hierarchy-bootstrap",
+          }
+          
+          def api(method, path, data=None, missing_ok=False):
+              request = urllib.request.Request(
+                  base + path,
+                  headers=headers,
+                  method=method,
+                  data=None if data is None else json.dumps(data).encode(),
+              )
+              try:
+                  with opener.open(request, timeout=10) as response:
+                      if response.status != (201 if method == "POST" else 200):
+                          raise SystemExit(f"Unexpected HTTP {response.status} for {method} {path}")
+                      return json.load(response)
+              except urllib.error.HTTPError as error:
+                  if missing_ok and method == "GET" and error.code == 404:
+                      return None
+                  raise SystemExit(f"GitHub HTTP {error.code} for {method} {path}") from None
+          
+          def expect_issue(issue, number):
+              expected_url = f"https://api.github.com/repos/{repo}"
+              if issue is None or (
+                  issue.get("repository_url") != expected_url
+                  or issue.get("number") != number
+                  or issue.get("id") != ids[number]
+                  or "pull_request" in issue
+              ):
+                  raise SystemExit(f"Unexpected identity for issue #{number}")
+          
+          # Read and validate every issue and every existing parent before any mutation.
+          for number in sorted(ids):
+              expect_issue(api("GET", f"/{number}"), number)
+          
+          def check_parent(parent, child):
+              existing = api("GET", f"/{child}/parent", missing_ok=True)
+              if existing is None:
+                  return False
+              expect_issue(existing, parent)
+              return True
+          
+          for parent, child, _ in pairs:
+              check_parent(parent, child)
+          for parent, child, child_id in pairs:
+              if check_parent(parent, child):
+                  print(f"#{parent} -> #{child}: already linked")
+                  continue
+              api("POST", f"/{parent}/sub_issues", {
+                  "sub_issue_id": child_id, "replace_parent": False,
+              })
+              if not check_parent(parent, child):
+                  raise SystemExit(f"Link not persisted: #{parent} -> #{child}")
+              print(f"#{parent} -> #{child}: linked")
+              time.sleep(1.1)
+          
+          # Final independent read-back of all parent relations.
+          for parent, child, _ in pairs:
+              if not check_parent(parent, child):
+                  raise SystemExit(f"Final verification failed: #{parent} -> #{child}")
+          print(f"Verified {len(pairs)} native parent-child links.")
+          PY
