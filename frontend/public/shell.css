@@ -117,7 +117,8 @@ nav [aria-current]:before {
   position: absolute;
   inset: 0;
   z-index: -3;
-  background: #385253 url("./art/ash-weir.webp") center 48% / cover no-repeat;
+  background: #385253 url("./art/battle/v1/arena.webp") center 48% / cover
+    no-repeat;
 }
 .world:before,
 .world:after {

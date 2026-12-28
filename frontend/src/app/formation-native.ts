@@ -3,6 +3,7 @@ import { enter } from "../features/campaign/index.js";
 import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
 import { renderFormation } from "../pages/formation/index.js";
+import { selectedCampaignNode } from "../pages/campaign/index.js";
 
 export async function nativeFormation(
   stage: HTMLElement,
@@ -18,10 +19,15 @@ export async function nativeFormation(
   frames = native.frames;
   if (signal.aborted) return;
   const levels = Object.fromEntries(map.heroes.map((h) => [h.heroId, h.level]));
+  const node =
+    map.nodes.find((n) => n.id === selectedCampaignNode()) ??
+    map.nodes.find((n) => n.status === "available") ??
+    map.nodes[0];
   let opening = false;
   renderFormation(stage, state.squad, state.catalog, frames, announce, {
     campaign: true,
     levels,
+    ...(node ? { defenders: node.defenders, encounterName: node.name } : {}),
     async onHero(hero, art) {
       if (opening || signal.aborted) return;
       opening = true;
@@ -42,6 +48,15 @@ export async function nativeFormation(
             const label = stage.querySelector<HTMLElement>(".muster-stat");
             if (label?.dataset.hero === q.heroId)
               label.querySelector("strong")!.textContent = String(q.level);
+            for (const tile of stage.querySelectorAll<HTMLElement>(
+              ".muster-pick,.muster-unit",
+            )) {
+              if (tile.dataset.hero !== q.heroId) continue;
+              const level = tile.querySelector(".muster-level");
+              if (level) level.textContent = "Ур. " + q.level;
+              const badge = tile.querySelector(".muster-badge");
+              if (badge) badge.textContent = hero.name + " · " + q.level;
+            }
           },
           onOwnerChanged() {
             if (!signal.aborted) redraw();

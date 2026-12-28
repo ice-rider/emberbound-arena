@@ -39,16 +39,20 @@ export function renderFormation(
   options: {
     campaign?: boolean;
     levels?: Record<string, number>;
+    defenders?: readonly { slot: number; heroId: string }[];
+    encounterName?: string;
     onHero?: (hero: Hero, art: ArtFrames) => void;
   } = {},
 ) {
-  const heroes = catalog.heroes;
+  const heroes = options.levels
+    ? catalog.heroes.filter((h) => Object.hasOwn(options.levels!, h.heroId))
+    : catalog.heroes;
   let chosen: string | null = null,
     current =
       heroes.find((h) => h.heroId === squad.members()[1]?.heroId) ?? heroes[0]!,
     filter = "";
   host.innerHTML =
-    '<section class="muster" aria-labelledby="screen-title"><div class="muster-head"><div><select class="muster-encounter" aria-label="Столкновение"></select><h1 id="screen-title" tabindex="-1">Боевой строй</h1></div><div class="muster-count"><strong>05<span>/05</span></strong><small>В СТРОЮ</small></div></div><div class="muster-grid"><div class="muster-field"><div class="muster-ranks" aria-hidden="true"><span>ТЫЛ · III</span><span>ФРОНТ · II ▸</span></div><div class="muster-lines" aria-hidden="true"></div><div class="muster-slots" role="group" aria-label="Пять позиций отряда"></div></div><div class="muster-controls"><div class="muster-detail"></div><div class="muster-library"><div class="muster-library-head"><h2>Герои</h2><button class="muster-reset" aria-label="Сбросить строй" type="button">Сбросить строй</button><select aria-label="Фильтр по роли"><option value="">Все роли</option></select></div><div class="muster-bench" role="group" aria-label="Каталог героев"></div></div><p class="muster-hint"></p><button id="action" type="button" class="muster-action">В бой <span aria-hidden="true">→</span></button></div></div></section>';
+    '<section class="muster" aria-labelledby="screen-title"><div class="muster-head"><div><select class="muster-encounter" aria-label="Столкновение"></select><h1 id="screen-title" tabindex="-1">Боевой строй</h1></div><div class="muster-count"><strong>5<span> / 5</span></strong><small>В СТРОЮ</small></div></div><div class="muster-grid"><div class="muster-field"><div class="muster-ranks" aria-hidden="true"><span>СОЮЗНИКИ</span><strong>VS</strong><span>ПРОТИВНИКИ</span></div><div class="muster-lines" aria-hidden="true"></div><div class="muster-slots" role="group" aria-label="Пять позиций отряда"></div><div class="muster-enemies" role="group" aria-label="Пять противников"></div></div><div class="muster-controls"><div class="muster-detail"></div><div class="muster-library"><div class="muster-library-head"><h2>Герои</h2><button class="muster-reset" aria-label="Сбросить строй" type="button">Сбросить строй</button><select aria-label="Фильтр по роли"><option value="">Все роли</option></select></div><div class="muster-bench" role="group" aria-label="Каталог героев"></div></div><p class="muster-hint"></p><button id="action" type="button" class="muster-action">В бой <span aria-hidden="true">→</span></button></div></div></section>';
   const slots = host.querySelector<HTMLElement>(".muster-slots")!,
     bench = host.querySelector<HTMLElement>(".muster-bench")!,
     detail = host.querySelector<HTMLElement>(".muster-detail")!,
@@ -97,6 +101,19 @@ export function renderFormation(
     const members = squad.members();
     slots.replaceChildren();
     bench.replaceChildren();
+    const defenders = options.defenders ?? squad.encounter().defenders;
+    const enemyField = host.querySelector<HTMLElement>(".muster-enemies")!;
+    enemyField.replaceChildren();
+    for (const entry of defenders) {
+      const hero = catalog.heroes.find((h) => h.heroId === entry.heroId);
+      if (!hero) continue;
+      const f = node("div", "muster-enemy");
+      f.dataset.enemySlot = String(entry.slot - 1);
+      f.setAttribute("role", "img");
+      f.setAttribute("aria-label", hero.name + ", противник");
+      f.append(visual(hero, "sprite"), node("span", "muster-badge", hero.name));
+      enemyField.append(f);
+    }
     members.forEach((hero, i) => {
       const b = node("button", "muster-unit");
       b.type = "button";
@@ -109,7 +126,17 @@ export function renderFormation(
         slotNames[i] + ": " + hero.name + ", " + roles[hero.role],
       );
       b.setAttribute("aria-pressed", String(chosen === hero.heroId));
-      b.append(visual(hero, "sprite"), node("span", "muster-badge", hero.name));
+      b.append(
+        visual(hero, "sprite"),
+        node(
+          "span",
+          "muster-badge",
+          hero.name +
+            (options.levels?.[hero.heroId]
+              ? " · " + options.levels[hero.heroId]
+              : ""),
+        ),
+      );
       slots.append(b);
     });
     for (const hero of heroes) {
@@ -131,9 +158,12 @@ export function renderFormation(
       b.append(
         visual(hero, "portrait"),
         node("span", "muster-name", hero.name),
+        ...(options.levels?.[hero.heroId]
+          ? [node("span", "muster-level", "Ур. " + options.levels[hero.heroId])]
+          : []),
       );
       if (deployed) {
-        const tick = node("span", "muster-check", "◆");
+        const tick = node("span", "muster-check", "✓");
         tick.setAttribute("aria-hidden", "true");
         b.append(tick);
       }
@@ -270,6 +300,8 @@ export function renderFormation(
   const action = host.querySelector<HTMLButtonElement>("#action")!;
   if (options.campaign) {
     encounter.hidden = true;
+    if (options.encounterName)
+      host.querySelector("h1")!.textContent = options.encounterName;
     action.textContent = "Вернуться к походу →";
   }
   const enterBattle = () => {

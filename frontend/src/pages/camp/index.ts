@@ -25,7 +25,7 @@ export function renderCamp(
 ) {
   host.innerHTML = `<section class="world" aria-labelledby="screen-title">
     <div class="worldsky" aria-hidden="true"></div>
-    <div class="worldhead"><div class="wordmark"><i aria-hidden="true">✦</i> EMBERBOUND</div><div class="encounter"><span>УЧЕБНЫЕ ВЫЛАЗКИ</span><strong></strong></div></div>
+    <div class="worldhead"><div class="wordmark"><i aria-hidden="true">✦</i> EMBERBOUND</div><div class="encounter"><span>УЧЕНИЯ · БЕЗ НАГРАД</span><strong></strong></div></div>
     <div class="waypoint"><small>СТОЛКНОВЕНИЕ</small><h1 id="screen-title" tabindex="-1"></h1><div class="enemy-scout" aria-label="Разведка: противники"></div></div>
     <div class="patrol" aria-label="Ваш отряд"></div>
     <div class="worldhud"><div class="squadhead"><span>ВАШ ОТРЯД</span><a href="#formation">Расстановка <b aria-hidden="true">›</b></a></div>

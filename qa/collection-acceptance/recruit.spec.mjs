@@ -44,7 +44,7 @@ test("earned first clear → lost response → identical replay → owned fighte
 }, info) => {
   const id = await guest(page);
   await page.goto("/");
-  await expect(page.locator(".world h1")).toBeVisible();
+  await expect(page.locator(".exp-post h2")).toHaveText("Угольный причал");
   const cold = await page.evaluate(() =>
     performance.getEntriesByType("resource").map((r) => ({
       path: new URL(r.name).pathname,
@@ -247,6 +247,17 @@ test("earned first clear → lost response → identical replay → owned fighte
       .side,
   ).toBe("attacker");
   await expect(page.locator(".eb-arena canvas")).toBeVisible();
+  const fighter = (await result.json()).battle.initialFighters.find(
+    (f) => f.heroId === hero && f.side === "attacker",
+  );
+  const hud = page.locator(`[data-fighter="${fighter.fighterId}"]`);
+  await expect(hud).toBeVisible();
+  expect(
+    await hud
+      .locator(".eb-face")
+      .evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain("shoal-v1/portraits.webp");
+  await expect(hud.locator("progress")).toHaveCount(2);
 });
 test("pity requires a named missing hero, then all-owned duplicates award one personal copy", async ({
   page,

@@ -6,6 +6,9 @@ export interface Sprite {
 }
 interface Manifest {
   heroes: Record<string, Sprite>;
+  heroCell: number;
+  portraitCell: number;
+  fxCell: number;
   poses: Record<
     "idle" | "breathe" | "windup" | "attack" | "recover" | "hit" | "ko",
     number
@@ -16,8 +19,13 @@ interface Manifest {
 export interface Art {
   manifest: Manifest;
   heroes: HTMLImageElement;
-  extra?: { heroes: HTMLImageElement; ids: Set<string> };
+  extra?: {
+    heroes: HTMLImageElement;
+    portraits: HTMLImageElement;
+    ids: Set<string>;
+  };
   arena: HTMLImageElement;
+  portraits: HTMLImageElement;
   fx: HTMLImageElement;
 }
 export async function loadArt(
@@ -35,19 +43,30 @@ export async function loadArt(
     await img.decode();
     return img;
   }
-  const [heroes, arena, fx] = await Promise.all([
+  const [heroes, arena, fx, portraits] = await Promise.all([
     image("heroes"),
     image("arena"),
     image("fx"),
+    image("portraits"),
   ]);
   if (ids.some((id) => !Object.hasOwn(manifest.heroes, id))) {
     const dir = new URL("../shoal-v1/", folder);
     const res = await fetch(new URL("manifest.json", dir));
     if (!res.ok) throw Error("Атлас отмели недоступен");
-    const extension = (await res.json()) as { heroes: Record<string, Sprite> };
-    const sheet = new Image();
+    const extension = (await res.json()) as Pick<
+      Manifest,
+      "heroes" | "heroCell" | "portraitCell"
+    >;
+    if (
+      extension.heroCell !== manifest.heroCell ||
+      extension.portraitCell !== manifest.portraitCell
+    )
+      throw Error("Атласы героев имеют несовместимые размеры");
+    const sheet = new Image(),
+      faces = new Image();
     sheet.src = new URL("heroes.webp", dir).href;
-    await sheet.decode();
+    faces.src = new URL("portraits.webp", dir).href;
+    await Promise.all([sheet.decode(), faces.decode()]);
     return {
       manifest: {
         ...manifest,
@@ -56,8 +75,13 @@ export async function loadArt(
       heroes,
       arena,
       fx,
-      extra: { heroes: sheet, ids: new Set(Object.keys(extension.heroes)) },
+      portraits,
+      extra: {
+        heroes: sheet,
+        portraits: faces,
+        ids: new Set(Object.keys(extension.heroes)),
+      },
     };
   }
-  return { manifest, heroes, arena, fx };
+  return { manifest, heroes, arena, fx, portraits };
 }

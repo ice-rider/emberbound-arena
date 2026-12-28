@@ -176,3 +176,159 @@
   background: #263b3d;
   flex: 1;
 }
+/* Compact real combat HUD. Portraits use the same verified replay state and atlas as the field. */
+.eb-arena-heading {
+  top: max(8px, env(safe-area-inset-top));
+  width: min(97%, 590px);
+}
+.eb-arena h1 {
+  font:
+    700 clamp(16px, 4vw, 25px)/1.1 Georgia,
+    serif;
+  letter-spacing: 0;
+  margin: 3px 0;
+}
+.eb-kicker {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.eb-armies {
+  background: #33271ecc;
+  border: 1px solid #ad8b54;
+  color: #f6dfa3;
+  border-radius: 4px;
+  padding: 4px 8px;
+  gap: 8px;
+}
+.eb-skill {
+  position: absolute;
+  z-index: 1;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 96%;
+  width: max-content;
+  padding: 5px 10px;
+  background: #30251de3;
+  color: #ffedc5;
+  border: 1px solid #c5a36b;
+  font:
+    700 13px/1.1 Georgia,
+    serif;
+  text-align: center;
+  pointer-events: none;
+}
+.eb-skill:empty {
+  display: none;
+}
+.eb-transport {
+  width: min(99%, 590px);
+  bottom: max(2px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 6px;
+  background: none;
+  border: 0;
+  padding: 0 3px;
+}
+.eb-transport output {
+  color: #fff2c7;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #1e160f;
+}
+.eb-timeline {
+  background: #2c231ca0;
+}
+.eb-controls {
+  gap: 4px;
+  justify-content: center;
+}
+.eb-controls button {
+  border: 1px solid #c1985d;
+  background: #423124e8;
+  color: #fff3d4;
+  border-radius: 5px 12px 5px 12px;
+  flex: 0 1 97px;
+  min-height: 44px;
+  padding: 0 7px;
+  box-shadow: inset 0 0 0 2px #99744565;
+}
+.eb-party {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.eb-portrait {
+  height: clamp(64px, 12.5svh, 106px);
+  background: #493629;
+  border: 2px solid #d5b47a;
+  border-radius: 8px 13px 3px 3px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: inset 0 0 0 1px #20180e;
+}
+.eb-face {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  z-index: -1;
+}
+.eb-portrait b {
+  color: #fff1cf;
+  background: #34291ee8;
+  font: 700 clamp(9px, 2.4vw, 12px)/1.1 system-ui;
+  text-align: center;
+  padding: 2px 0;
+}
+.eb-portrait progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  border: 0;
+  background: #29241b;
+}
+.eb-portrait progress::-webkit-progress-bar {
+  background: #29241b;
+}
+.eb-hp::-webkit-progress-value {
+  background: #91c870;
+}
+.eb-energy::-webkit-progress-value {
+  background: #edb353;
+}
+.eb-hp::-moz-progress-bar {
+  background: #91c870;
+}
+.eb-energy::-moz-progress-bar {
+  background: #edb353;
+}
+.eb-portrait.fallen .eb-face {
+  filter: grayscale(1) brightness(0.55);
+}
+.eb-portrait.fallen {
+  border-color: #88765d;
+}
+@media (max-height: 660px) {
+  .eb-portrait {
+    height: 58px;
+  }
+  .eb-skill {
+    top: 21%;
+  }
+  .eb-transport {
+    gap: 1px 4px;
+  }
+  .eb-controls button {
+    min-height: 44px;
+  }
+}

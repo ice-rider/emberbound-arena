@@ -28,7 +28,7 @@ async function setup(page, coins) {
 }
 async function open(page) {
   await page.goto("/");
-  await expect(page.locator(".world h1")).toHaveText("Угольный причал");
+  await expect(page.locator(".exp-post h2")).toHaveText("Угольный причал");
   expect(
     await page.evaluate(() =>
       performance
@@ -69,7 +69,11 @@ test("one coin short: real deficit, read-only stats, route back to income", asyn
   });
   await d.getByRole("button", { name: "За монетами" }).click();
   await expect(d).not.toBeVisible();
-  await expect(page.locator(".exp-chest")).toBeVisible();
+  await expect(page.locator(".exp-open-chest")).toBeVisible();
+  await page.locator(".exp-open-chest").click();
+  await expect(
+    page.getByRole("dialog", { name: "Награды дозора" }),
+  ).toBeVisible();
   expect((await (await page.request.get(path)).json()).level).toBe(1);
 });
 test("exact price, dropped committed response, safe replay, no optimistic change", async ({
@@ -94,6 +98,9 @@ test("exact price, dropped committed response, safe replay, no optimistic change
   await expect(d.locator(".forge-wallet")).toContainText("Кошелёк: 0 мон.");
   await d.getByRole("button", { name: "Закрыть" }).click();
   await expect(page.locator(".muster-stat strong")).toHaveText("2");
+  await expect(
+    page.locator('.muster-pick[data-hero="vey"] .muster-level'),
+  ).toHaveText("Ур. 2");
   expect(keys).toHaveLength(2);
   expect(keys[1]).toBe(keys[0]);
   const final = await (await page.request.get(path)).json();

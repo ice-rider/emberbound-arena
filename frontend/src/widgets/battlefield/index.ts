@@ -5,10 +5,13 @@ import { paintBattle, fighterPlace } from "./paint.js";
 
 export interface StageOptions {
   fixture?: boolean;
+  training?: boolean;
   onFinish?: (result: BattleResult) => void;
   arenaName?: string;
   /** Optional names from the exact versioned catalog used by the server. */
   heroNames?: Readonly<Record<string, string>>;
+  skillNames?: Readonly<Record<string, string>>;
+  backToMap?: () => void;
   signal?: AbortSignal;
 }
 export interface Battlefield {
@@ -47,14 +50,16 @@ export async function mountBattlefield(
   const screen = document.createElement("section");
   screen.className = "eb-arena";
   screen.setAttribute("aria-label", "Поле боя");
-  screen.innerHTML = `<canvas role="img" tabindex="0" aria-label="Поле боя. Касание или стрелки выбирают бойца. Escape снимает выбор."></canvas><header class="eb-arena-heading"><span class="eb-kicker"></span><h1></h1><div class="eb-armies"><span data-army="attacker"></span><i>◆</i><span data-army="defender"></span></div><span class="eb-inspect" aria-live="off"></span></header>
-  <div class="eb-transport"><output></output><div class="eb-timeline"><i></i></div><div class="eb-controls"><button type="button" data-do="pause">Пауза</button><button type="button" data-do="speed" aria-label="Скорость воспроизведения 1×">1×</button><button type="button" data-do="restart">Сначала</button></div><strong role="status" aria-live="polite"></strong></div>`;
+  screen.innerHTML = `<canvas role="img" tabindex="0" aria-label="Поле боя. Касание или стрелки выбирают бойца. Escape снимает выбор."></canvas><header class="eb-arena-heading"><span class="eb-kicker"></span><h1></h1><div class="eb-armies"><span data-army="attacker"></span><i>◆</i><span data-army="defender"></span></div><span class="eb-inspect" aria-live="off"></span></header><div class="eb-skill" aria-hidden="true"></div>
+  <div class="eb-transport"><output></output><div class="eb-timeline"><i></i></div><div class="eb-controls"><button type="button" data-do="pause">Пауза</button><button type="button" data-do="speed" aria-label="Скорость воспроизведения 1×">1×</button><button type="button" data-do="restart">Сначала</button></div><strong role="status" aria-live="polite"></strong><div class="eb-party" aria-label="Состояние вашего отряда"></div></div>`;
   function el<T extends Element = HTMLElement>(s: string) {
     return screen.querySelector<T>(s)!;
   }
   el(".eb-kicker").textContent = options.fixture
     ? "ТЕСТОВАЯ ЗАПИСЬ · НЕ ОНЛАЙН-БОЙ"
-    : "EMBERBOUND  /  ВЫЛАЗКА";
+    : options.training
+      ? "УЧЕНИЯ · БЕЗ ПРОГРЕССА"
+      : "EMBERBOUND  /  ВЫЛАЗКА";
   el("h1").textContent = options.arenaName ?? "Пепельный брод";
   const canvas = el<HTMLCanvasElement>("canvas"),
     ctx = canvas.getContext("2d", { alpha: false });
@@ -64,6 +69,50 @@ export async function mountBattlefield(
   const status = el("strong"),
     clock = el("output"),
     meter = el(".eb-timeline i");
+  if (options.backToMap) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "eb-back";
+    back.textContent = "Карта";
+    back.onclick = options.backToMap;
+    el(".eb-controls").prepend(back);
+  }
+  const dock = el(".eb-party");
+  const cards = [...replay.units.values()]
+    .filter((f) => f.side === "attacker")
+    .sort((a, b) => a.slot - b.slot)
+    .map((f) => {
+      const card = document.createElement("div");
+      card.className = "eb-portrait";
+      card.dataset.fighter = f.fighterId;
+      const label = options.heroNames?.[f.heroId] ?? f.heroId;
+      const row = art.manifest.heroes[f.heroId]!.row;
+      const portraits = art.extra?.ids.has(f.heroId)
+        ? art.extra.portraits
+        : art.portraits;
+      const cols = portraits.naturalWidth / art.manifest.portraitCell;
+      const face = document.createElement("span");
+      face.className = "eb-face";
+      face.style.backgroundImage = `url(${portraits.src})`;
+      face.style.backgroundSize = `${cols * 100}% 100%`;
+      face.style.backgroundPosition = `${cols > 1 ? (row / (cols - 1)) * 100 : 0}% 0%`;
+      const name = document.createElement("b");
+      name.textContent = label;
+      const hp = document.createElement("progress");
+      hp.max = f.maxHp;
+      hp.value = f.hp;
+      hp.className = "eb-hp";
+      hp.setAttribute("aria-label", label + " · здоровье");
+      const energy = document.createElement("progress");
+      energy.max = f.maxEnergy;
+      energy.value = f.energy;
+      energy.className = "eb-energy";
+      energy.setAttribute("aria-label", label + " · энергия");
+      card.append(face, name, hp, energy);
+      dock.append(card);
+      return { id: f.fighterId, card, hp, energy };
+    });
+  const skillLabel = el(".eb-skill");
   const allies = el('[data-army="attacker"]'),
     enemies = el('[data-army="defender"]');
   let ended = false,
@@ -81,9 +130,11 @@ export async function mountBattlefield(
     ":" +
     String(Math.floor(ms / 1000) % 60).padStart(2, "0");
   let selected: string | undefined;
+  let lastSkillText = "";
+  const signatures = new Set(Object.keys(options.skillNames ?? {}));
   const inspect = el(".eb-inspect");
   function paint() {
-    paintBattle(ctx!, w, h, replay, art, selected);
+    paintBattle(ctx!, w, h, replay, art, selected, signatures);
     const unit = selected ? replay.units.get(selected) : undefined;
     inspect.textContent = unit
       ? (options.heroNames?.[unit.heroId] ?? unit.heroId) +
@@ -108,7 +159,29 @@ export async function mountBattlefield(
         "Союзники  " + active.filter((f) => f.side === "attacker").length;
       enemies.textContent =
         active.filter((f) => f.side === "defender").length + "  Противники";
+      for (const { id, card, hp, energy } of cards) {
+        const f = replay.units.get(id)!;
+        hp.value = f.hp;
+        energy.value = f.energy;
+        card.classList.toggle("fallen", replay.defeated.has(id));
+      }
       lastCursor = replay.cursor;
+    }
+    const lastSkill = replay
+      .recent(1000)
+      .reverse()
+      .find((e) => e.kind === "cast" && options.skillNames?.[e.skill]);
+    let skillText = "";
+    if (lastSkill?.kind === "cast") {
+      const actor = replay.units.get(lastSkill.actor);
+      skillText =
+        (actor ? (options.heroNames?.[actor.heroId] ?? actor.heroId) : "") +
+        " · " +
+        options.skillNames![lastSkill.skill];
+    }
+    if (skillText !== lastSkillText) {
+      skillLabel.textContent = skillText;
+      lastSkillText = skillText;
     }
     const sec = Math.floor(replay.time / 1000);
     if (sec !== lastSecond) {
