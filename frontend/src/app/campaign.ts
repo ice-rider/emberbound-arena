@@ -2,14 +2,14 @@ import { renderCamp } from "../pages/camp/index.js";
 import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
 import {
-  activeBook,
-  readMap,
+  bookForOwner,
   submitBattle,
   message,
   ownerChanged,
   type BattleReceipt,
 } from "../features/campaign/index.js";
 import type { Battlefield } from "../widgets/battlefield/index.js";
+import { nativeParty } from "./native-party.js";
 let selected = "";
 type Params = {
   stage: HTMLElement;
@@ -23,7 +23,12 @@ export async function renderNative(
   route: "camp" | "campaign" | "battle",
   params: Params,
 ) {
-  const { stage, state, frames, signal, draw, setBattle } = params;
+  const { stage, signal, draw, setBattle } = params;
+  const { owner, map, state, frames } = await nativeParty(
+    params.state,
+    params.frames,
+    signal,
+  );
   const heroNames = Object.fromEntries(
     state.catalog.heroes.map((h) => [h.heroId, h.name]),
   );
@@ -88,6 +93,8 @@ export async function renderNative(
     if (signal.aborted) return;
     await renderCampaign(stage, {
       signal,
+      initial: { book: bookForOwner(owner), map },
+      refreshOwner: () => void draw(true),
       art: frames,
       heroNames,
       squad: () => state.squad.payload(),
@@ -95,8 +102,7 @@ export async function renderNative(
     });
     return;
   }
-  const book = await activeBook();
-  const map = await readMap(book.owner);
+  const book = bookForOwner(owner);
   if (signal.aborted) return;
   const nodes = map.nodes.filter((n) => n.status !== "locked");
   const first =

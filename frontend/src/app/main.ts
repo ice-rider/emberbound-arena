@@ -11,6 +11,7 @@ const entries = {
   battle,
   formation,
   campaign: { title: "Походная карта" },
+  collection: { title: "Судовая роль" },
 };
 const training =
   document.documentElement.dataset.gameMode === "training" ||
@@ -23,6 +24,7 @@ if (!training && campNav) {
   campNav.lastChild!.textContent = "Учения";
 }
 if (training) {
+  document.querySelector('nav a[href="#collection"]')?.remove();
   const mapLink = document.querySelector<HTMLAnchorElement>(
     'nav a[href="#campaign"]',
   );
@@ -63,7 +65,23 @@ async function draw(focusHeading: boolean) {
         (art ??= loadFrames()),
       ]);
       if (version !== generation) return;
-      if (
+      if (route === "collection") {
+        if (training) {
+          stage.innerHTML =
+            '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Коллекция недоступна на учениях</h1><a href="#camp">В лагерь</a></section>';
+        } else {
+          const { mountCollection } =
+            await import("../pages/collection/index.js");
+          if (!signal.aborted)
+            await mountCollection(
+              stage,
+              state.catalog,
+              frames,
+              signal,
+              () => void draw(true),
+            );
+        }
+      } else if (
         !training &&
         (route === "camp" || route === "campaign" || route === "battle")
       ) {

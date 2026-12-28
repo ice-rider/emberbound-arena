@@ -55,6 +55,42 @@ await cp(
   path.join(dist, "content/roster.json"),
 );
 
+await cp(
+  path.join(root, "../content/acquisition/v1/pool.json"),
+  path.join(dist, "content/shoal.json"),
+);
+const shoalArt = path.join(root, "../art/battle/shoal-v1");
+{
+  const dest = path.join(dist, "art/battle/shoal-v1");
+  await mkdir(dest, { recursive: true });
+  for (const name of [
+    "manifest.json",
+    "heroes.webp",
+    "portraits.webp",
+    "avren.webp",
+    "liora.webp",
+    "veskar.webp",
+  ])
+    await cp(path.join(shoalArt, name), path.join(dest, name));
+}
+// Each full-body illustration is requested only when the corresponding hero detail opens.
+const detailDir = path.join(dist, "art/hero-detail");
+await mkdir(detailDir, { recursive: true });
+const ids = [
+  ...JSON.parse(await readFile(path.join(dist, "content/roster.json"), "utf8"))
+    .heroes,
+  ...JSON.parse(await readFile(path.join(dist, "content/shoal.json"), "utf8"))
+    .weights,
+].map((h) => h.heroId);
+for (const id of ids)
+  await cp(
+    path.join(root, "../art/hero-detail", id + ".webp"),
+    path.join(detailDir, id + ".webp"),
+  );
+let details = 0,
+  largestDetail = 0;
+let collection = 0,
+  shoalImages = 0;
 const entries = await readdir(dist, { recursive: true, withFileTypes: true });
 let core = 0,
   camp = 0,
@@ -64,6 +100,23 @@ for (const item of entries.filter((e) => e.isFile())) {
   const full = path.join(item.parentPath, item.name);
   const bytes = gzipSync(await readFile(full), { level: 9 }).byteLength;
   if (full === path.join(dist, "art/ash-weir.webp")) camp += bytes;
+  else if (full.startsWith(detailDir + path.sep)) {
+    details += bytes;
+    largestDetail = Math.max(largestDetail, bytes);
+  } else if (full.startsWith(path.join(dist, "art/battle/shoal-v1") + path.sep))
+    shoalImages += bytes;
+  else if (
+    [
+      "app/native-party.js",
+      "entities/party/shoal.js",
+      "collection.css",
+      "content/shoal.json",
+    ].some((p) => path.join(dist, p) === full) ||
+    ["features/recruitment", "pages/collection"].some((p) =>
+      full.startsWith(path.join(dist, p) + path.sep),
+    )
+  )
+    collection += bytes;
   else if (
     full === path.join(dist, "app/formation-native.js") ||
     full.startsWith(path.join(dist, "features/hero-upgrade") + path.sep) ||
@@ -81,9 +134,15 @@ for (const item of entries.filter((e) => e.isFile())) {
   else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${core + camp + campaign + upgrade} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288, native formation + on-demand upgrade ${upgrade}/6144.`,
+  `Deployable frontend: ${core + camp + campaign + upgrade + collection + shoalImages + details} B gzip per-file sum; core ${core}/${coreLimit}, camp-only illustration ${camp}/${campLimit}, campaign modules + map art (hub imports a subset) ${campaign}/12288, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144, hero-detail images ${details}/786432 (single largest ${largestDetail}/65536).`,
 );
 if (
+  collection > 12288 ||
+  !details ||
+  details > 786432 ||
+  largestDetail > 65536 ||
+  !shoalImages ||
+  shoalImages > 196608 ||
   !camp ||
   camp > campLimit ||
   core > coreLimit ||

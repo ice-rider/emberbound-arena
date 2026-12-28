@@ -1,0 +1,85 @@
+{
+  "id": "ART-07/CLASSIC-TRIAD-V3",
+  "source": "Original commissioned digital illustration for all thirteen Emberbound catalog IDs; no borrowed game images, logos or reference screenshots are included. Each hero has three independently painted action keys (idle, windup and attack), and four additional runtime states derived from those keys through grounded motion transforms.",
+  "delivery": "Fresh official asset pack from ART-07. Editor masters and reproducible pipeline are archived separately from public runtime to keep the repository lightweight. No claim about registration of generated art rights.",
+  "editableArchiveSha256": "926c5354bdd395dd7ea124674ab20bc90c5da1674120183d390a3373ab099a83",
+  "runtimeArchiveSha256": "f6e944b77d8a0f602ea4b7e227cb7a13868d98339f2a74490af7fa258773c52c",
+  "runtimeFiles": {
+    "art/battle/shoal-v1/avren.webp": {
+      "bytes": 28486,
+      "sha256": "f02c88bb9b5ba7514251b21a585aa8a53029182b61ac6d6f12fa97e4f452a98e"
+    },
+    "art/battle/shoal-v1/heroes.webp": {
+      "bytes": 96344,
+      "sha256": "58e9b682c40bf1c063d6ae76f2e664d3d78fe88731fb8cb8429489698ec04103"
+    },
+    "art/battle/shoal-v1/liora.webp": {
+      "bytes": 32400,
+      "sha256": "fb02e2e81c4bb1b40a2da7b8472812d810570d1ca987233e7657203e2ce8bbce"
+    },
+    "art/battle/shoal-v1/manifest.json": {
+      "bytes": 861,
+      "sha256": "9db72887d2fef457a4420c3863cc35986cb65a3fad21c530cf57b0572e66e1ca"
+    },
+    "art/battle/shoal-v1/portraits.webp": {
+      "bytes": 10402,
+      "sha256": "09d2fcf6845dba639376eb34e4e7b333204bc0ed1268dfdb9141b1f304bfa9aa"
+    },
+    "art/battle/shoal-v1/veskar.webp": {
+      "bytes": 28164,
+      "sha256": "661184e60c00c1fa1a32f7af0bbca2830e3a48bb02aaa94fef802a902d40cab4"
+    },
+    "art/hero-detail/avren.webp": {
+      "bytes": 43998,
+      "sha256": "385b3bb72428de3adee8998fd7f6f0d89ef748ca1686f339c83f69075a722f2c"
+    },
+    "art/hero-detail/brannoc.webp": {
+      "bytes": 36172,
+      "sha256": "6c2daf61fd5cc041298ebfc588579c6d8c353a27d3723ff76337c0ba29ad760d"
+    },
+    "art/hero-detail/drost.webp": {
+      "bytes": 40264,
+      "sha256": "c489813a1a12c36c5ffacfa482268424e1052ccd57cce607a062253f04dd6468"
+    },
+    "art/hero-detail/elun.webp": {
+      "bytes": 36840,
+      "sha256": "648ef71f881fa85f208a535c1a73f50d00db96b75562e5a4194f500452c1b9af"
+    },
+    "art/hero-detail/iven.webp": {
+      "bytes": 44832,
+      "sha256": "9b4b4b3a756dfb80d97cbb8f38ea0a7724b6266ec3ce8ebad537dd0f4526e6ac"
+    },
+    "art/hero-detail/kirsa.webp": {
+      "bytes": 37370,
+      "sha256": "fa8829bce71bf8f4e764925dd4a8d9accdf70c29a6a893771256110e82875301"
+    },
+    "art/hero-detail/liora.webp": {
+      "bytes": 50414,
+      "sha256": "271c55b0323677579c6099bd02e09fca5cd98690a095f4af2470d4b9c1fba026"
+    },
+    "art/hero-detail/neme.webp": {
+      "bytes": 42976,
+      "sha256": "27f5a9a7acbfad43e3f41294b2899050c83f58f86a6364c99d05b1e195ce6b05"
+    },
+    "art/hero-detail/orra.webp": {
+      "bytes": 36996,
+      "sha256": "1e4272f2e0429be3011a92ecc79e60d479fdb4b55e9c086a0dcffa5377cd40d7"
+    },
+    "art/hero-detail/saeli.webp": {
+      "bytes": 49036,
+      "sha256": "eb2a92f05488e58d17c6866bbb69dceaeaa1f11cb142f4eb25a955d3312b93f4"
+    },
+    "art/hero-detail/tovrin.webp": {
+      "bytes": 41084,
+      "sha256": "43ba26873aa47ff76dece7fa6c79b76bd4e497dcfc8ffa1ef263b6722ec6e990"
+    },
+    "art/hero-detail/veskar.webp": {
+      "bytes": 40528,
+      "sha256": "44f0f98cee62dfbadf106648185511a9838053f1eb71d6d127085bb6c66ef20d"
+    },
+    "art/hero-detail/vey.webp": {
+      "bytes": 47074,
+      "sha256": "5f315a220fce3708ece5d4b783421320f4442d20466a476d57ed465d85f22f27"
+    }
+  }
+}

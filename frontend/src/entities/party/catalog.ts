@@ -26,6 +26,9 @@ export const schools: Readonly<Record<string, string>> = {
   fold: "Складка",
 };
 export const roles: Readonly<Record<string, string>> = {
+  "row-warden": "Дозорный",
+  "rear-mender": "Швея межи",
+  "line-breaker": "Волнолом",
   anchor: "Защитник",
   mender: "Лекарь",
   raider: "Налётчик",
@@ -38,6 +41,9 @@ export const roles: Readonly<Record<string, string>> = {
   battery: "Проводник",
 };
 export const groups: Readonly<Record<string, string>> = {
+  "row-warden": "Передняя линия",
+  "rear-mender": "Поддержка",
+  "line-breaker": "Урон",
   anchor: "Передняя линия",
   bulwark: "Передняя линия",
   mender: "Поддержка",

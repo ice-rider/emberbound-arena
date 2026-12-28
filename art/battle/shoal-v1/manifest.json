@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "pack": "shoal.v1",
+  "facing": "right",
+  "assets": {
+    "heroes": "heroes.webp",
+    "portraits": "portraits.webp"
+  },
+  "heroCell": 96,
+  "portraitCell": 64,
+  "poses": {
+    "idle": 0,
+    "breathe": 1,
+    "windup": 2,
+    "attack": 3,
+    "recover": 4,
+    "hit": 5,
+    "ko": 6
+  },
+  "heroes": {
+    "avren": {
+      "row": 0,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        88,
+        42
+      ],
+      "collectionPortrait": "avren.webp"
+    },
+    "liora": {
+      "row": 1,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        83,
+        57
+      ],
+      "collectionPortrait": "liora.webp"
+    },
+    "veskar": {
+      "row": 2,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        87,
+        38
+      ],
+      "collectionPortrait": "veskar.webp"
+    }
+  }
+}

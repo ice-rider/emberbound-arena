@@ -186,7 +186,10 @@ export function fight(p: Extract<Pending, { kind: "battle" }>) {
 }
 const books = new Map<string, ReturnType<typeof journal>>();
 export async function activeBook() {
-  const owner = await enter();
+  return bookForOwner(await enter());
+}
+/** Only pass the owner resolved by the authenticated session endpoint. */
+export function bookForOwner(owner: string) {
   const sc = books.get(owner) ?? journal(owner);
   books.set(owner, sc);
   return sc;

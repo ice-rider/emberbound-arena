@@ -247,7 +247,8 @@ export function paintBattle(
                 : "idle";
     const recipient = targetId ? r.units.get(targetId) : undefined;
     const dest = recipient ? fighterPlace(recipient, w, h, r) : p;
-    const melee = f.heroId === "orra" || f.heroId === "brannoc";
+    const melee =
+      f.heroId === "orra" || f.heroId === "brannoc" || f.heroId === "avren";
     const bump =
       dead || cast < windup || cast >= windup + 200
         ? 0
@@ -286,7 +287,7 @@ export function paintBattle(
     c.globalAlpha = opacity;
     const unit = p.size / 96;
     c.drawImage(
-      a.heroes,
+      a.extra?.ids.has(f.heroId) ? a.extra.heroes : a.heroes,
       m.poses[pose] * 96,
       sprite.row * 96,
       96,
@@ -350,7 +351,12 @@ export function paintBattle(
     if (age < windup * 0.6 || age >= windup + 90 || r.defeated.has(e.actor))
       continue;
     const actor = r.units.get(e.actor)!;
-    if (actor.heroId === "orra" || actor.heroId === "brannoc") continue;
+    if (
+      actor.heroId === "orra" ||
+      actor.heroId === "brannoc" ||
+      actor.heroId === "avren"
+    )
+      continue;
     const src = fighterPlace(actor, w, h, r);
     const s = m.heroes[actor.heroId]!;
     const startY = src.y + ((s.cast[1] - s.pivot[1]) * src.size) / 96;

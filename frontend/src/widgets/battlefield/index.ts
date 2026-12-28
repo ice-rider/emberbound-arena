@@ -36,7 +36,10 @@ export async function mountBattlefield(
     sheet.href = css;
     document.head.append(sheet);
   }
-  const art = await loadArt(assetFolder);
+  const art = await loadArt(
+    assetFolder,
+    [...replay.units.values()].map((f) => f.heroId),
+  );
   options.signal?.throwIfAborted();
   for (const f of replay.units.values())
     if (!Object.hasOwn(art.manifest.heroes, f.heroId))

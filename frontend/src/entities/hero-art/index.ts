@@ -5,8 +5,14 @@ interface Manifest {
   poses: { idle: number; breathe: number };
   heroes: Record<string, { row: number }>;
 }
-const dir = "./art/battle/v1/";
-async function sheet(file: string, cell: number, m: Manifest, isHero: boolean) {
+
+async function sheet(
+  dir: string,
+  file: string,
+  cell: number,
+  m: Manifest,
+  isHero: boolean,
+) {
   const url = dir + file,
     image = new Image();
   image.src = url;
@@ -40,14 +46,15 @@ async function sheet(file: string, cell: number, m: Manifest, isHero: boolean) {
     return `background-image:url(${url});background-size:${cols * 100}% ${rows * 100}%;background-position:${pct(x, cols)}% ${pct(y, rows)}%;--breath:${pct(m.poses.breathe, cols)}%;`;
   };
 }
-export async function loadFrames() {
+export async function loadFrames(version: "v1" | "shoal-v1" = "v1") {
+  const dir = "./art/battle/" + version + "/";
   const response = await fetch(dir + "manifest.json");
   if (!response.ok) throw Error("Атлас героев недоступен");
   const m: Manifest = await response.json();
   if (m.version !== 1) throw Error("Неизвестная версия атласа");
   const [sprite, portrait] = await Promise.all([
-    sheet("heroes.webp", m.heroCell, m, true),
-    sheet("portraits.webp", m.portraitCell, m, false),
+    sheet(dir, "heroes.webp", m.heroCell, m, true),
+    sheet(dir, "portraits.webp", m.portraitCell, m, false),
   ]);
   return { sprite, portrait };
 }
