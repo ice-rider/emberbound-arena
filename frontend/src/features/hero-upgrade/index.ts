@@ -14,6 +14,7 @@ interface HeroDetail {
   onOwnerChanged?: () => void;
 }
 const pending = new Map<string, Attempt>();
+const memoryOnly = new Set<string>();
 const named = (s: string) => document.createTextNode(s);
 const errorCopy: Record<string, string> = {
   profile_changed: "Профиль сменился. Закрой кузницу и открой её снова.",
@@ -65,30 +66,50 @@ export function openHeroUpgrade(options: HeroDetail) {
   };
   const owner = options.profileId,
     journalKey = "ember:upgrade:v1:" + owner + ":" + options.hero.heroId;
-  let attempt: Attempt | undefined = pending.get(journalKey),
-    current: Quote | undefined,
+  let current: Quote | undefined,
     busy = false;
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(journalKey) ?? "null");
-    if (
-      saved?.owner === owner &&
-      typeof saved.key === "string" &&
-      /^[0-9a-f]{64}$/.test(saved.quote)
-    )
-      attempt = saved;
-  } catch {
-    /* Storage optional; in-memory journal survives closing the dialog. */
+  function readAttempt(): Attempt | undefined {
+    if (!memoryOnly.has(journalKey)) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(journalKey) ?? "null");
+        if (
+          saved?.owner === owner &&
+          typeof saved.key === "string" &&
+          /^[0-9a-f]{64}$/.test(saved.quote)
+        )
+          return saved;
+        return undefined;
+      } catch {
+        /* Storage optional. */
+      }
+    }
+    return pending.get(journalKey);
   }
-  function persist(value?: Attempt) {
-    attempt = value;
+  let attempt = readAttempt();
+  function writeAttempt(value?: Attempt) {
     if (value) pending.set(journalKey, value);
     else pending.delete(journalKey);
     try {
       if (value) sessionStorage.setItem(journalKey, JSON.stringify(value));
       else sessionStorage.removeItem(journalKey);
+      memoryOnly.delete(journalKey);
     } catch {
-      /* In-memory journal still binds intent to owner. */
+      memoryOnly.add(journalKey);
     }
+  }
+  function same(a: Attempt | undefined, b: Attempt | undefined) {
+    return (
+      !!a &&
+      !!b &&
+      a.owner === b.owner &&
+      a.key === b.key &&
+      a.quote === b.quote
+    );
+  }
+  function complete(sent: Attempt | undefined) {
+    // Compare the exact command to the latest shared journal before deleting.
+    if (same(readAttempt(), sent)) writeAttempt();
+    if (same(attempt, sent)) attempt = undefined;
   }
   function show(q: Quote) {
     current = q;
@@ -124,8 +145,14 @@ export function openHeroUpgrade(options: HeroDetail) {
     earn.hidden = !n || q.canAfford;
     act.onclick = () => {
       if (n && q === current && q.canAfford && !busy) {
-        if (!attempt)
-          persist({ owner, key: crypto.randomUUID(), quote: n.quote });
+        const latest = readAttempt();
+        if (latest) {
+          attempt = latest;
+          void request(false);
+          return;
+        }
+        attempt = { owner, key: crypto.randomUUID(), quote: n.quote };
+        writeAttempt(attempt);
         void request(true);
       }
     };
@@ -146,6 +173,12 @@ export function openHeroUpgrade(options: HeroDetail) {
   }
   async function request(spend = false, msg = "") {
     if (busy) return;
+    if (spend && !same(attempt, readAttempt())) {
+      attempt = readAttempt();
+      spend = false;
+      msg = "Предложение обновилось.";
+    }
+    const sent = spend ? attempt : undefined;
     busy = true;
     act.disabled = true;
     earn.hidden = true;
@@ -154,13 +187,9 @@ export function openHeroUpgrade(options: HeroDetail) {
       : (msg ? msg + " " : "") + "Проверяем предложение…";
     let refresh = "";
     try {
-      const q = await fetchUpgrade(
-        options.hero.heroId,
-        owner,
-        spend ? attempt : undefined,
-      );
+      const q = await fetchUpgrade(options.hero.heroId, owner, sent);
       if (spend) {
-        persist();
+        complete(sent);
         if (dlg.open) {
           // A receipt may be historical after a network retry. Re-read before displaying.
           msg = "Готово. Уровень " + q.level + ".";
@@ -171,6 +200,12 @@ export function openHeroUpgrade(options: HeroDetail) {
             show(fresh);
             note.textContent = msg;
             options.onChanged(fresh);
+            if ((attempt = readAttempt())) {
+              note.textContent =
+                "Предыдущий заказ не подтверждён. Повтори его безопасно.";
+              earn.hidden = true;
+              retry(true, "");
+            }
           }
         }
         return;
@@ -178,7 +213,7 @@ export function openHeroUpgrade(options: HeroDetail) {
       if (dlg.open) {
         show(q);
         note.textContent = msg;
-        if (attempt) {
+        if ((attempt = readAttempt())) {
           note.textContent =
             "Предыдущий заказ не подтверждён. Повтори его безопасно.";
           earn.hidden = true;
@@ -202,7 +237,7 @@ export function openHeroUpgrade(options: HeroDetail) {
         e instanceof ApiFailure &&
         [400, 403, 404, 409, 412].includes(e.status)
       )
-        persist();
+        complete(sent);
       if (!dlg.open) return;
       if (spend && e instanceof ApiFailure && [409, 412].includes(e.status)) {
         current = undefined;

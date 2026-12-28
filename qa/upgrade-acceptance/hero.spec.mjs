@@ -238,3 +238,118 @@ for (const committed of [false, true])
       }
     },
   );
+
+for (const stale of [false, true])
+  test(
+    "closed-dialog " +
+      (stale ? "terminal error" : "committed response") +
+      " cannot delete a newer pending upgrade",
+    async ({ page }) => {
+      const d = await setup(page, 105);
+      await expect(
+        d.getByRole("button", { name: "Улучшить · 45 мон." }),
+      ).toBeEnabled();
+      if (stale) {
+        const quote = await (await page.request.get(path)).json();
+        const { id } = await (
+          await page.request.post("/api/v1/session/guest")
+        ).json();
+        expect(
+          (
+            await page.request.post(path, {
+              headers: {
+                "X-Expected-Profile": id,
+                "X-Upgrade-Quote": quote.next.quote,
+                "Idempotency-Key": "other-tab",
+              },
+            })
+          ).status(),
+        ).toBe(200);
+      }
+      let held, response, aKey, bKey, bReceipt;
+      let stage = 0;
+      await page.route("**/heroes/vey/upgrade", async (route) => {
+        if (route.request().method() !== "POST") return route.continue();
+        const key = route.request().headers()["idempotency-key"];
+        if (stage === 0) {
+          held = route;
+          aKey = key;
+          response = await route.fetch();
+          expect(response.status()).toBe(stale ? 412 : 200);
+          stage = 1;
+          return;
+        }
+        if (stage === 1) {
+          expect(key).toBe(aKey);
+          stage = 2;
+          return route.continue();
+        }
+        if (stage === 2) {
+          bKey = key;
+          expect(bKey).not.toBe(aKey);
+          const res = await route.fetch();
+          expect(res.status()).toBe(200);
+          bReceipt = await res.text();
+          stage = 3;
+          return route.abort("connectionreset");
+        }
+        expect(key).toBe(bKey);
+        return route.continue();
+      });
+      await d.getByRole("button", { name: "Улучшить · 45 мон." }).click();
+      await expect.poll(() => stage).toBe(1);
+      await d.getByRole("button", { name: "Закрыть" }).click();
+      await page.getByRole("button", { name: "Развитие" }).click();
+      await expect(d.locator(".forge-note")).toContainText(
+        "Предыдущий заказ не подтверждён",
+      );
+      await d.getByRole("button", { name: "Повторить" }).click();
+      await expect(
+        d.getByRole("button", { name: "Улучшить · 60 мон." }),
+      ).toBeEnabled();
+      await d.getByRole("button", { name: "Улучшить · 60 мон." }).click();
+      await expect(d.getByRole("button", { name: "Повторить" })).toBeEnabled();
+      const journal = () =>
+        page.evaluate(() =>
+          Object.keys(sessionStorage)
+            .filter((k) => k.startsWith("ember:upgrade:v1:"))
+            .map((k) => JSON.parse(sessionStorage.getItem(k))),
+        );
+      expect((await journal())[0].key).toBe(bKey);
+      // Deliver the older response after B is durably pending.
+      const delivered = page.waitForResponse(
+        (r) =>
+          r.url().endsWith(path) &&
+          r.request().method() === "POST" &&
+          r.request().headers()["idempotency-key"] === aKey,
+      );
+      await held.fulfill({ response });
+      await (await delivered).finished();
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      expect((await journal())[0].key).toBe(bKey);
+      await expect(d.locator(".forge-level")).toHaveText("Уровень 2 → 3");
+      await page.reload();
+      const restored = await open(page);
+      await expect(restored.locator(".forge-note")).toContainText(
+        "Предыдущий заказ не подтверждён",
+      );
+      const replay = page.waitForResponse(
+        (r) => r.url().endsWith(path) && r.request().method() === "POST",
+      );
+      await restored.getByRole("button", { name: "Повторить" }).click();
+      const confirmed = await replay;
+      expect(confirmed.request().headers()["idempotency-key"]).toBe(bKey);
+      expect(await confirmed.text()).toBe(bReceipt);
+      await expect(restored.locator(".forge-wallet")).toContainText(
+        "Кошелёк: 0 мон.",
+      );
+      const final = await (await page.request.get(path)).json();
+      expect([final.level, final.coins]).toEqual([3, "0"]);
+      expect(await journal()).toHaveLength(0);
+    },
+  );
