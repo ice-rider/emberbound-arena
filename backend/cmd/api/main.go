@@ -21,6 +21,8 @@ import (
 	"github.com/ice-rider/emberbound-arena/backend/internal/guest"
 	"github.com/ice-rider/emberbound-arena/backend/internal/guestpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/health"
+	"github.com/ice-rider/emberbound-arena/backend/internal/idle"
+	"github.com/ice-rider/emberbound-arena/backend/internal/idlepg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledger"
 	"github.com/ice-rider/emberbound-arena/backend/internal/ledgerpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
@@ -87,9 +89,18 @@ func serve() error {
 	if err != nil {
 		return err
 	}
-	campStore := campaignpg.New(db, nil)
+	rates := make(map[string]int64, len(routeCatalog.Nodes))
+	for _, n := range routeCatalog.Nodes {
+		rates[n.ID] = n.CoinsPerHour
+	}
+	chestStore, err := idlepg.New(db, routeCatalog.CampaignVersion, routeCatalog.Economy.BaseCoinsPerHour, routeCatalog.Economy.CapSeconds, rates, idlepg.ServerTime)
+	if err != nil {
+		return err
+	}
+	chest := idle.Service{Auth: guests, Reader: chestStore, Commands: ledger.Service[idle.Account]{Auth: guests, Store: ledgerpg.New(db, chestStore.Bind)}}
+	campStore := campaignpg.New(db, chestStore.CheckpointRate)
 	campaignService := campaign.Service{Catalog: routeCatalog, HasHero: catalog.HasHero, Engine: trialengine.Engine{Catalog: catalog}, Reader: campStore, Ledger: ledger.Service[campaign.Tx]{Auth: guests, Store: ledgerpg.New(db, campStore.Bind)}}
-	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService))
+	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService), api.IdleRoutes(chest))
 	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

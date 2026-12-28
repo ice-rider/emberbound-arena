@@ -48,4 +48,4 @@ services:
       CAMPAIGN_TEST_CONTENT: /content
     volumes:
       - ../../content:/content:ro
-    command: ["go", "test", "-mod=readonly", "-race", "-count=1", "-v", "./internal/ledger...", "./internal/campaignpg"]
+    command: ["go", "test", "-mod=readonly", "-race", "-count=1", "-v", "./internal/ledger...", "./internal/campaignpg", "./internal/idle..."]
