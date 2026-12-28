@@ -1,0 +1,20 @@
+{
+  "progressionVersion": "progression.v1",
+  "rosterVersion": "roster.v1",
+  "rulesVersion": "classic-skills-v2",
+  "campaignVersion": "campaign.v1",
+  "startingLevel": 1,
+  "maxLevel": 10,
+  "currency": "coins",
+  "stepCost": {
+    "first": 45,
+    "increment": 15
+  },
+  "statGrowthBps": {
+    "hp": 900,
+    "attack": 650,
+    "defense": 600,
+    "resistance": 600
+  },
+  "rounding": "half-up-from-base"
+}
