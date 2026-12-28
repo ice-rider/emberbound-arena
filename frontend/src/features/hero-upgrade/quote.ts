@@ -61,11 +61,14 @@ export class ApiFailure extends Error {
     super(code);
   }
 }
-export type Attempt = { key: string; quote: string };
+export type Attempt = { owner: string; key: string; quote: string };
 export async function fetchUpgrade(
   hero: string,
+  owner: string,
   attempt?: Attempt,
 ): Promise<Quote> {
+  if (attempt && attempt.owner !== owner)
+    throw new ApiFailure(409, "profile_changed");
   const res = await fetch(
     "/api/v1/profile/heroes/" + encodeURIComponent(hero) + "/upgrade",
     {
@@ -73,8 +76,12 @@ export async function fetchUpgrade(
       credentials: "same-origin",
       cache: "no-store",
       headers: attempt
-        ? { "Idempotency-Key": attempt.key, "X-Upgrade-Quote": attempt.quote }
-        : {},
+        ? {
+            "X-Expected-Profile": owner,
+            "Idempotency-Key": attempt.key,
+            "X-Upgrade-Quote": attempt.quote,
+          }
+        : { "X-Expected-Profile": owner },
     },
   );
   const data: unknown = await res.json().catch(() => null);

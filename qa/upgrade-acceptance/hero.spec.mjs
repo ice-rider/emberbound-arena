@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 const path = "/api/v1/profile/heroes/vey/upgrade";
-async function setup(page, coins) {
+async function fund(page, coins) {
   // Test-only seed into a disposable DB, with no public credit endpoint.
   const provision = await page.request.post("/api/v1/session/guest");
   expect(provision.status()).toBe(201);
@@ -20,10 +20,14 @@ async function setup(page, coins) {
       coins +
       ")",
   ]);
+  return id;
+}
+async function setup(page, coins) {
+  const id = await fund(page, coins);
   await page.goto("/#formation");
   await page.locator(".muster-bench button").first().waitFor();
   // Component-level acceptance independent of the pending #71 formation hook.
-  await page.evaluate(async () => {
+  await page.evaluate(async (id) => {
     const [{ openHeroUpgrade }, { loadFrames }, { fetchRoster }] =
       await Promise.all([
         import("/features/hero-upgrade/index.js"),
@@ -34,13 +38,14 @@ async function setup(page, coins) {
     const hero = roster.heroes.find((h) => h.heroId === "vey");
     openHeroUpgrade({
       hero,
+      profileId: id,
       portraitStyle: frames.portrait(hero.heroId),
       onChanged: () => {},
       onEarnCoins: () => {
         location.hash = "campaign";
       },
     });
-  });
+  }, id);
   return page.getByRole("dialog", { name: "Улучшение героя" });
 }
 test("one coin short: real deficit, read-only stats, route back to income", async ({
@@ -97,6 +102,9 @@ test("a real concurrent upgrade invalidates the shown offer; refresh never purch
     headers: {
       "X-Upgrade-Quote": old.next.quote,
       "Idempotency-Key": "other-tab",
+      "X-Expected-Profile": (
+        await (await page.request.post("/api/v1/session/guest")).json()
+      ).id,
     },
   });
   expect(other.status()).toBe(200);
@@ -107,4 +115,75 @@ test("a real concurrent upgrade invalidates the shown offer; refresh never purch
   ).toBeEnabled();
   const latest = await (await page.request.get(path)).json();
   expect([latest.level, latest.coins]).toEqual([2, "60"]);
+});
+
+test("a deferred A order cannot debit B with the same hero, level and funds", async ({
+  page,
+  browser,
+}) => {
+  const d = await setup(page, 45);
+  const a = (await page.context().cookies())[0];
+  const bContext = await browser.newContext({
+    baseURL: process.env.UPGRADE_TEST_URL,
+  });
+  try {
+    const bPage = await bContext.newPage();
+    const owner = await fund(bPage, 45);
+    let intent;
+    await page.route("**/heroes/vey/upgrade", async (r) => {
+      if (r.request().method() !== "POST") return r.continue();
+      intent = r.request().headers();
+      await r.abort("connectionreset");
+    });
+    await d.getByRole("button", { name: "Улучшить · 45 мон." }).click();
+    await expect(d.getByRole("button", { name: "Повторить" })).toBeEnabled();
+    await page.unroute("**/heroes/vey/upgrade");
+    expect(intent["x-expected-profile"]).not.toBe(owner);
+    await page.context().clearCookies();
+    await page.context().addCookies(await bContext.cookies());
+    const rejected = page.waitForResponse(
+      (r) => r.url().endsWith(path) && r.request().method() === "POST",
+    );
+    await d.getByRole("button", { name: "Повторить" }).click();
+    const response = await rejected;
+    expect(response.status()).toBe(409);
+    expect((await response.json()).error.code).toBe("profile_changed");
+    await expect(d.locator(".forge-note")).toContainText("Профиль сменился");
+    await expect(d.locator(".forge-wallet")).toHaveText("");
+    await expect(
+      d.getByRole("button", { name: "Повторить" }),
+    ).not.toBeVisible();
+    const unchanged = await (await bPage.request.get(path)).json();
+    expect([unchanged.level, unchanged.coins]).toEqual([1, "45"]);
+    expect(
+      execFileSync(
+        "psql",
+        [
+          "-X",
+          "-Atq",
+          process.env.UPGRADE_TEST_DSN,
+          "-c",
+          "SELECT count(*) FROM resource_commands WHERE profile_id='" +
+            owner +
+            "' AND kind='hero.upgrade'",
+        ],
+        { encoding: "utf8" },
+      ).trim(),
+    ).toBe("0");
+    expect(
+      await page.evaluate(
+        () =>
+          Object.keys(sessionStorage).filter((k) =>
+            k.startsWith("ember:upgrade:v1:"),
+          ).length,
+      ),
+    ).toBe(1);
+    // Restoring A proves the pending command stays on A rather than B.
+    await page.context().clearCookies();
+    await page.context().addCookies([a]);
+    const original = await (await page.request.get(path)).json();
+    expect([original.level, original.coins]).toEqual([1, "45"]);
+  } finally {
+    await bContext.close();
+  }
 });

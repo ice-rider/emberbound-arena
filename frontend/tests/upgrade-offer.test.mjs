@@ -28,7 +28,13 @@ it("keeps precise currency and never authorizes malformed, inconsistent or free 
     [{ ...base, level: 10, next: null }, true],
   ]) {
     vi.stubGlobal("fetch", async () => Response.json(data));
-    if (ok) await expect(fetchUpgrade("vey")).resolves.toEqual(data);
-    else await expect(fetchUpgrade("vey")).rejects.toThrow("Некорректный");
+    if (ok)
+      await expect(
+        fetchUpgrade("vey", "00000000-0000-4000-8000-000000000001"),
+      ).resolves.toEqual(data);
+    else
+      await expect(
+        fetchUpgrade("vey", "00000000-0000-4000-8000-000000000001"),
+      ).rejects.toThrow("Некорректный");
   }
 });
