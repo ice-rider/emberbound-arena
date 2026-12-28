@@ -1,0 +1,322 @@
+{
+  "format": "emberbound.hero-art-provenance.v1",
+  "sample": "Existing accepted pilot; no new Stage 04 assets.",
+  "sourceGeneration": "Original AI-generated RGBA concept/pose sheets by ART-07, made from original hero catalog briefs; the three illustrated keys and bust were separately generated within each sheet. No reference-game images were used as generation inputs, traced or deposited.",
+  "thirdPartyAssets": [],
+  "rightsCaveat": "Technical provenance only; no legal copyright/mark registration or similarity clearance claimed.",
+  "archivedEditableSha256": "926c5354bdd395dd7ea124674ab20bc90c5da1674120183d390a3373ab099a83",
+  "archivedRuntimeSha256": "f6e944b77d8a0f602ea4b7e227cb7a13868d98339f2a74490af7fa258773c52c",
+  "verifiedRepositoryCommit": "3c996a399bb03798e7bb6618b72babb6c75b9e53",
+  "poses": {
+    "idle": "illustrated",
+    "breathe": "derived",
+    "windup": "illustrated",
+    "attack": "illustrated",
+    "recover": "derived",
+    "hit": "derived",
+    "ko": "derived"
+  },
+  "packs": {
+    "v1": [
+      "orra",
+      "iven",
+      "vey",
+      "tovrin",
+      "saeli",
+      "brannoc",
+      "neme",
+      "kirsa",
+      "elun",
+      "drost"
+    ],
+    "shoal-v1": [
+      "avren",
+      "liora",
+      "veskar"
+    ]
+  },
+  "publicRuntimeFiles": {
+    "art/hero-detail/iven.webp": {
+      "bytes": 44832,
+      "sha256": "9b4b4b3a756dfb80d97cbb8f38ea0a7724b6266ec3ce8ebad537dd0f4526e6ac",
+      "gitBlobSha1": "44819576c80f3452288c215ff9aa04848bdb1bf6"
+    },
+    "art/hero-detail/brannoc.webp": {
+      "bytes": 36172,
+      "sha256": "6c2daf61fd5cc041298ebfc588579c6d8c353a27d3723ff76337c0ba29ad760d",
+      "gitBlobSha1": "a77fd1be2234c3019d11d9ebd41ac113768c78eb"
+    },
+    "art/battle/shoal-v1/heroes.webp": {
+      "bytes": 96344,
+      "sha256": "58e9b682c40bf1c063d6ae76f2e664d3d78fe88731fb8cb8429489698ec04103",
+      "gitBlobSha1": "92cb2ca484958eb34553eb15cd1b4816352035e4"
+    },
+    "art/battle/v1/portraits.webp": {
+      "bytes": 31544,
+      "sha256": "f9bd495df6478bdea4d4e260a6b830a58d666986616d6f59f921e2e90797b249",
+      "gitBlobSha1": "2715dc9159d8d8bd14692bf6e8e0c970f374edf7"
+    },
+    "art/battle/shoal-v1/portraits.webp": {
+      "bytes": 10402,
+      "sha256": "09d2fcf6845dba639376eb34e4e7b333204bc0ed1268dfdb9141b1f304bfa9aa",
+      "gitBlobSha1": "ac63629a9f70cd5ffecbd4b70a75077fcc628d74"
+    },
+    "art/hero-detail/veskar.webp": {
+      "bytes": 40528,
+      "sha256": "44f0f98cee62dfbadf106648185511a9838053f1eb71d6d127085bb6c66ef20d",
+      "gitBlobSha1": "e6a38461251b8cb497172932c974a6d570011762"
+    },
+    "art/hero-detail/drost.webp": {
+      "bytes": 40264,
+      "sha256": "c489813a1a12c36c5ffacfa482268424e1052ccd57cce607a062253f04dd6468",
+      "gitBlobSha1": "b0109da4c5fb64a7728345e31480a53065fe8f5e"
+    },
+    "art/hero-detail/saeli.webp": {
+      "bytes": 49036,
+      "sha256": "eb2a92f05488e58d17c6866bbb69dceaeaa1f11cb142f4eb25a955d3312b93f4",
+      "gitBlobSha1": "7f4b34ef3cf1ff740713d4f78cba1a3703db79c9"
+    },
+    "art/hero-detail/elun.webp": {
+      "bytes": 36840,
+      "sha256": "648ef71f881fa85f208a535c1a73f50d00db96b75562e5a4194f500452c1b9af",
+      "gitBlobSha1": "970c56926c0fb5085d7e188f114abf40957e6c83"
+    },
+    "art/hero-detail/orra.webp": {
+      "bytes": 36996,
+      "sha256": "1e4272f2e0429be3011a92ecc79e60d479fdb4b55e9c086a0dcffa5377cd40d7",
+      "gitBlobSha1": "dc25a7552c764728fea0d5b678a325c0ed3fac4a"
+    },
+    "art/hero-detail/avren.webp": {
+      "bytes": 43998,
+      "sha256": "385b3bb72428de3adee8998fd7f6f0d89ef748ca1686f339c83f69075a722f2c",
+      "gitBlobSha1": "7eaaf4d8c75168ce1ef8f4e7b303447872bf20ad"
+    },
+    "art/hero-detail/kirsa.webp": {
+      "bytes": 37370,
+      "sha256": "fa8829bce71bf8f4e764925dd4a8d9accdf70c29a6a893771256110e82875301",
+      "gitBlobSha1": "d64a7bdc8d843dffe8544849533d9bffdd6da0db"
+    },
+    "art/battle/v1/heroes.webp": {
+      "bytes": 297628,
+      "sha256": "d9f7bebb88681a0887c5518f763e82df081bed62140a43b713540dcb98706c80",
+      "gitBlobSha1": "f6ca0ef999a672131a6c0d7e3cfe459f94bf7ecc"
+    },
+    "art/hero-detail/tovrin.webp": {
+      "bytes": 41084,
+      "sha256": "43ba26873aa47ff76dece7fa6c79b76bd4e497dcfc8ffa1ef263b6722ec6e990",
+      "gitBlobSha1": "b6e4d6eeef00b09dd4b4844a9aef6c92234655b3"
+    },
+    "art/hero-detail/vey.webp": {
+      "bytes": 47074,
+      "sha256": "5f315a220fce3708ece5d4b783421320f4442d20466a476d57ed465d85f22f27",
+      "gitBlobSha1": "83de47f13f1dbb2726f016a62594ef99643a6ee6"
+    },
+    "art/battle/shoal-v1/manifest.json": {
+      "bytes": 861,
+      "sha256": "9db72887d2fef457a4420c3863cc35986cb65a3fad21c530cf57b0572e66e1ca",
+      "gitBlobSha1": "a6bc8c6f4712e6cfef86726c5577149f1ed3cf40"
+    },
+    "art/battle/v1/manifest.json": {
+      "bytes": 2068,
+      "sha256": "82ee039e792958ae58f34619f051ac8b98a5e0d9e48a53b0a8d99751e01645c8",
+      "gitBlobSha1": "9c48c8c56952a87b76e348aa863b781d328e3e49"
+    },
+    "art/battle/shoal-v1/liora.webp": {
+      "bytes": 32400,
+      "sha256": "fb02e2e81c4bb1b40a2da7b8472812d810570d1ca987233e7657203e2ce8bbce",
+      "gitBlobSha1": "0237452a6bfaf6deefde19e021448b447cf5616a"
+    },
+    "art/battle/shoal-v1/veskar.webp": {
+      "bytes": 28164,
+      "sha256": "661184e60c00c1fa1a32f7af0bbca2830e3a48bb02aaa94fef802a902d40cab4",
+      "gitBlobSha1": "be481f4ea802da4090bda003a50ed6572ae02a5a"
+    },
+    "art/hero-detail/neme.webp": {
+      "bytes": 42976,
+      "sha256": "27f5a9a7acbfad43e3f41294b2899050c83f58f86a6364c99d05b1e195ce6b05",
+      "gitBlobSha1": "dd285616d38f7a1c528b51fff67d1c800f290ac1"
+    },
+    "art/hero-detail/liora.webp": {
+      "bytes": 50414,
+      "sha256": "271c55b0323677579c6099bd02e09fca5cd98690a095f4af2470d4b9c1fba026",
+      "gitBlobSha1": "025104658af61d0c04be01ba78d06f1de5f274ff"
+    },
+    "art/battle/shoal-v1/avren.webp": {
+      "bytes": 28486,
+      "sha256": "f02c88bb9b5ba7514251b21a585aa8a53029182b61ac6d6f12fa97e4f452a98e",
+      "gitBlobSha1": "aaa60b9ac8e1036d850de156a1d316282e61c36a"
+    }
+  },
+  "heroes": {
+    "orra": {
+      "sourceMaster": {
+        "filename": "orra-keys.png",
+        "bytes": 1480342,
+        "sha256": "17849290fb586bd809627af5699abe926c237a0e0da550257a62afcfdb5b65f8"
+      },
+      "privatePortrait": {
+        "filename": "orra.webp",
+        "bytes": 26194,
+        "sha256": "53620df45c279af7d3e707f818b09534e1b36a8a7f467b6229b7f53f2a7aba2f"
+      }
+    },
+    "iven": {
+      "sourceMaster": {
+        "filename": "iven-keys.png",
+        "bytes": 1619004,
+        "sha256": "163115d7b6d8435129cd25f6815d1e287902ce67cb6c510cc040055d0279993b"
+      },
+      "privatePortrait": {
+        "filename": "iven.webp",
+        "bytes": 30332,
+        "sha256": "979f689c80ba94d1cb3c6381235e58620b0c78068c1cf1378dddf7d3158058df"
+      }
+    },
+    "vey": {
+      "sourceMaster": {
+        "filename": "vey-keys.png",
+        "bytes": 1409530,
+        "sha256": "2c3248d5392eacf9abc5289bed4f6981dede739de3a0f2ed0cd8a9e67c3b2fad"
+      },
+      "privatePortrait": {
+        "filename": "vey.webp",
+        "bytes": 25600,
+        "sha256": "2569b4591908045797f80b65afceb0e67b03410074ded6d93c992e0a347a76b7"
+      }
+    },
+    "tovrin": {
+      "sourceMaster": {
+        "filename": "tovrin-keys.png",
+        "bytes": 1647061,
+        "sha256": "2b5f4930c0a84fcd4f34b934e65faef29e86b90cd83a821f3373a3671265e5d1"
+      },
+      "privatePortrait": {
+        "filename": "tovrin.webp",
+        "bytes": 33496,
+        "sha256": "7e3363168bbe2afd04a7f48b4221b1d4e492c66d05bca1de3d6a2e8584f8584e"
+      }
+    },
+    "saeli": {
+      "sourceMaster": {
+        "filename": "saeli-keys.png",
+        "bytes": 1796314,
+        "sha256": "8a57ebbbafde4fc0daa3e59fc4eea0b62eb45e710af1a356202f9f33884dc95c"
+      },
+      "privatePortrait": {
+        "filename": "saeli.webp",
+        "bytes": 33404,
+        "sha256": "b28cd3a290d14dcaea28c03d68cbb2082511c2afd9b79b72c7e972a42d2b9115"
+      }
+    },
+    "brannoc": {
+      "sourceMaster": {
+        "filename": "brannoc-keys.png",
+        "bytes": 1820556,
+        "sha256": "90b3196062e9f9a3e1a939e620686ede0e0ecc4b879b54c62120265f30516dc9"
+      },
+      "privatePortrait": {
+        "filename": "brannoc.webp",
+        "bytes": 24470,
+        "sha256": "17f7532ab5c764d02353e7742bfca7120f54ecc9f698900c44babc3e5f9f19a8"
+      }
+    },
+    "neme": {
+      "sourceMaster": {
+        "filename": "neme-keys.png",
+        "bytes": 1674287,
+        "sha256": "8344e90e80d28244a4dfe8c52235863767e07135b6b9020afe06bee69ca9fd9a"
+      },
+      "privatePortrait": {
+        "filename": "neme.webp",
+        "bytes": 36148,
+        "sha256": "878a038b2627fd75fe93c33d65b23a9baaf51258c1132a75e16c7fff91a4796a"
+      }
+    },
+    "kirsa": {
+      "sourceMaster": {
+        "filename": "kirsa-keys.png",
+        "bytes": 1205301,
+        "sha256": "ada3044789e44c52cc8da38d46ce07ddb9b273a4c9ffe3b2a34387f5f867eead"
+      },
+      "privatePortrait": {
+        "filename": "kirsa.webp",
+        "bytes": 22642,
+        "sha256": "4630f6fa522615fe996d0eac735c4faa68eebc632d44dbd7e8cac5795c932cbd"
+      }
+    },
+    "elun": {
+      "sourceMaster": {
+        "filename": "elun-keys.png",
+        "bytes": 1380670,
+        "sha256": "53dc9d4ac69c78ddaf92a5002d9354fe5c344ef87f1f689b55793ac787700bbf"
+      },
+      "privatePortrait": {
+        "filename": "elun.webp",
+        "bytes": 22774,
+        "sha256": "9122f3f9f9eff911f3e338b90b4b71bee259cf2e5942ddf94ce755afbd86a82b"
+      }
+    },
+    "drost": {
+      "sourceMaster": {
+        "filename": "drost-keys.png",
+        "bytes": 1613076,
+        "sha256": "db3b3284932a30720509c8bfae20985a141c1ea166269dffd7c32b1268d54181"
+      },
+      "privatePortrait": {
+        "filename": "drost.webp",
+        "bytes": 29348,
+        "sha256": "3da3d5b2acb119891bd75b0059eb17e4f2c9ef545601a95226c5992fefe11d65"
+      }
+    },
+    "avren": {
+      "sourceMaster": {
+        "filename": "avren-keys.png",
+        "bytes": 1740868,
+        "sha256": "9fab8f13b61b76aa328d95d5c5c164897a8cf972f165aeb090daf7205d2a2544"
+      },
+      "privatePortrait": {
+        "filename": "avren.webp",
+        "bytes": 30592,
+        "sha256": "a1fac3b016a527e272d96f2a12d5981e4204d787675d3dbd9d6e34ed1cc11e64"
+      }
+    },
+    "liora": {
+      "sourceMaster": {
+        "filename": "liora-keys.png",
+        "bytes": 1932032,
+        "sha256": "b27faac7ffff7ea5f39a4e03622d6fb1b360be34dc531093467bb6a45bf1ee7f"
+      },
+      "privatePortrait": {
+        "filename": "liora.webp",
+        "bytes": 34830,
+        "sha256": "adfe695ef1ea0c4e07564749cec7a7b7bed7033170b52880d35c2ffcc5fd93a5"
+      }
+    },
+    "veskar": {
+      "sourceMaster": {
+        "filename": "veskar-keys.png",
+        "bytes": 1445593,
+        "sha256": "6f3619ba6519deb683476ba42d7f08adfc351e8327dd549b76dce8b7e8b5f9d7"
+      },
+      "privatePortrait": {
+        "filename": "veskar.webp",
+        "bytes": 30188,
+        "sha256": "8fba27d988958e2c7a199828caf00e71475a702827a81d99187314aea95146ad"
+      }
+    }
+  },
+  "separateSharedResources": {
+    "art/battle/v1/arena.webp": {
+      "bytes": 218714,
+      "sha256": "9de6e10f7637da5d515dc40cd07c551356fffa1e0ecf8623e0da0ac5ce04f252",
+      "gitBlobSha1": "28688ea118b1a6796ced92799a1f58e1066827bb",
+      "scope": "Existing shared resource, not part of this hero-source reconstruction"
+    },
+    "art/battle/v1/fx.webp": {
+      "bytes": 8162,
+      "sha256": "9049a7d1169452808eef456c30d002c81789d4c6250eb3f96413de465e232276",
+      "gitBlobSha1": "be35f8926c4a367db1978093e68e349c62be463e",
+      "scope": "Existing shared resource, not part of this hero-source reconstruction"
+    }
+  }
+}
