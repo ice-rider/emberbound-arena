@@ -3,11 +3,25 @@ import type { Roster } from "../../entities/party/index.js";
 import type { loadFrames } from "../../entities/hero-art/index.js";
 export const camp = { title: "Дозор", scene: "camp" } as const;
 
+interface Expedition {
+  nodes: readonly {
+    id: string;
+    name: string;
+    defenders: readonly { heroId: string }[];
+    status: string;
+  }[];
+  chapter: (id: string) => string;
+  select(id: string): void;
+  start(id: string): void;
+  pending: boolean;
+  index: number;
+}
 export function renderCamp(
   host: HTMLElement,
   squad: Formation,
   roster: Roster,
   frames: Awaited<ReturnType<typeof loadFrames>>,
+  trip?: Expedition,
 ) {
   host.innerHTML = `<section class="world" aria-labelledby="screen-title">
     <div class="worldsky" aria-hidden="true"></div>
@@ -29,13 +43,25 @@ export function renderCamp(
     return el;
   }
   function refresh() {
-    const enc = squad.encounter(),
-      idx = roster.encounters.indexOf(enc);
+    const fallback = squad.encounter(),
+      enc = trip?.nodes[trip.index] ?? fallback,
+      idx = trip?.index ?? roster.encounters.indexOf(fallback);
+    if (trip) {
+      q(".encounter span").textContent = trip.chapter(
+        trip.nodes[trip.index]!.id,
+      );
+      q(".waypoint small").textContent =
+        "КАМПАНИЯ · " +
+        (trip.nodes[trip.index]!.status === "cleared"
+          ? "ПРОЙДЕНО"
+          : "ПУТЬ ОТКРЫТ");
+      if (trip.pending) q("#action").textContent = "Проверить операцию";
+    }
     q("h1").textContent = enc.name;
     q(".encounter strong").textContent =
       String(idx + 1).padStart(2, "0") +
       " / " +
-      String(roster.encounters.length).padStart(2, "0");
+      String(trip?.nodes.length ?? roster.encounters.length).padStart(2, "0");
     q(".enemy-scout").replaceChildren(
       ...enc.defenders.map(({ heroId }) =>
         figure(heroId, "portrait", "scout-face"),
@@ -61,6 +87,12 @@ export function renderCamp(
     );
   }
   function cycle(step: number) {
+    if (trip) {
+      trip.index = (trip.index + step + trip.nodes.length) % trip.nodes.length;
+      trip.select(trip.nodes[trip.index]!.id);
+      refresh();
+      return;
+    }
     const a = roster.encounters,
       i = a.indexOf(squad.encounter());
     squad.selectEncounter(a[(i + step + a.length) % a.length]!.encounterId);
@@ -69,6 +101,11 @@ export function renderCamp(
   q(".prev").onclick = () => cycle(-1);
   q(".next").onclick = () => cycle(1);
   q("#action").onclick = () => {
+    if (trip) {
+      if (trip.pending) location.hash = "campaign";
+      else trip.start(trip.nodes[trip.index]!.id);
+      return;
+    }
     location.hash = "battle";
   };
   refresh();

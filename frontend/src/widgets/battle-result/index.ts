@@ -3,6 +3,8 @@ import type { BattleResult } from "../../engine/battle/replay.js";
 
 export interface DebriefOptions {
   arenaName?: string;
+  receipt?: string;
+  backToMap?(): void;
   heroNames?: Readonly<Record<string, string>>;
   skillNames?: Readonly<Record<string, string>>;
   nextEncounter?(): void;
@@ -68,6 +70,7 @@ export function showDebrief(
           ? "Ваш отряд выбыл"
           : "Оба отряда выбыли";
   add(dialog, "p", subtitle + " · " + clock(result.endTick));
+  if (options.receipt) add(dialog, "p", options.receipt);
   add(
     dialog,
     "strong",
@@ -120,6 +123,7 @@ export function showDebrief(
     dialog.remove();
   };
   const choices: [string, () => void][] = [];
+  if (options.backToMap) choices.push(["На карту похода", options.backToMap]);
   if (result.outcome === "attacker_win" && options.nextEncounter)
     choices.push(["Следующая вылазка", options.nextEncounter]);
   choices.push(

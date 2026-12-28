@@ -6,7 +6,30 @@ import { formation, renderFormation } from "../pages/formation/index.js";
 import { getPartySession } from "../features/formation/index.js";
 import { loadFrames } from "../entities/hero-art/index.js";
 
-const entries = { camp, battle, formation };
+const entries = {
+  camp,
+  battle,
+  formation,
+  campaign: { title: "Походная карта" },
+};
+const training =
+  document.documentElement.dataset.gameMode === "training" ||
+  new URLSearchParams(location.search).get("mode") === "training";
+const campNav = document.querySelector<HTMLAnchorElement>(
+  'nav a[href="#battle"]',
+);
+if (!training && campNav) {
+  campNav.href = "?mode=training#camp";
+  campNav.lastChild!.textContent = "Учения";
+}
+if (training) {
+  const mapLink = document.querySelector<HTMLAnchorElement>(
+    'nav a[href="#campaign"]',
+  );
+  if (document.documentElement.dataset.gameMode === "training")
+    mapLink?.remove();
+  else if (mapLink) mapLink.href = "?mode=campaign#campaign";
+}
 const stage = requireElement<HTMLElement>(document, "#stage");
 const announcer = document.createElement("div");
 announcer.className = "sr";
@@ -32,7 +55,7 @@ async function draw(focusHeading: boolean) {
   }
   document.title = entries[route].title + " · Emberbound";
   document.body.dataset.route = route;
-  if (route !== "battle") {
+  if (route !== "battle" || !training) {
     stage.textContent = "Собираем отряд…";
     try {
       const [state, frames] = await Promise.all([
@@ -40,9 +63,28 @@ async function draw(focusHeading: boolean) {
         (art ??= loadFrames()),
       ]);
       if (version !== generation) return;
-      if (route === "camp")
+      if (
+        !training &&
+        (route === "camp" || route === "campaign" || route === "battle")
+      ) {
+        const { renderNative } = await import("./campaign.js");
+        if (signal.aborted) return;
+        await renderNative(route, {
+          stage,
+          state,
+          frames,
+          signal,
+          draw,
+          setBattle(b) {
+            mountedBattle = b;
+          },
+        });
+      } else if (route === "campaign") {
+        stage.innerHTML =
+          '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Учебный лагерь</h1><p>В этом режиме кампании, кошелька и наград нет.</p><a href="#camp">В лагерь</a></section>';
+      } else if (route === "camp") {
         renderCamp(stage, state.squad, state.catalog, frames);
-      else
+      } else
         renderFormation(
           stage,
           state.squad,
@@ -51,11 +93,16 @@ async function draw(focusHeading: boolean) {
           (message) => {
             announcer.textContent = message;
           },
+          { campaign: !training },
         );
     } catch {
       art = undefined;
       if (version !== generation) return;
-      errorScreen("Каталог недоступен");
+      errorScreen(
+        training
+          ? "Каталог недоступен"
+          : "Кампания не ответила. Прогресс не изменён.",
+      );
     }
   } else {
     stage.innerHTML =
@@ -110,6 +157,12 @@ function errorScreen(message: string) {
   stage.innerHTML =
     '<section class="eb-loading" role="alert"><h1 id="screen-title" tabindex="-1">Не удалось загрузить</h1><p></p><button id="action" type="button">Повторить попытку</button></section>';
   stage.querySelector("p")!.textContent = message;
+  if (!training) {
+    const a = document.createElement("a");
+    a.href = "?mode=training#camp";
+    a.textContent = "В учебный лагерь без наград";
+    stage.querySelector("section")?.append(a);
+  }
   stage
     .querySelector("button")!
     .addEventListener("click", () => void draw(true));
