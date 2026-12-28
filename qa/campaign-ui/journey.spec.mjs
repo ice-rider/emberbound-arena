@@ -55,7 +55,15 @@ test("real map, capped chest response loss/recovery, battle and chapter progress
  expect(sql("SELECT count(*) FROM resource_commands WHERE profile_id='"+b+"'")).toBe("0");
  expect(sql("SELECT count(*) FROM guest_idle_cursors WHERE profile_id='"+b+"'")).toBe("0");
  // Old guest is restored, the old journal survived and its exact original key is replayed.
- await page.context().addCookies(originalCookies);await page.reload();
+ await page.context().addCookies(originalCookies);
+ const blockedBattle=page.waitForResponse(r=>r.url().endsWith("/campaign/battles"));
+ await page.locator(".exp-fight").click();
+ const deniedBattle=await blockedBattle;
+ expect(deniedBattle.status()).toBe(409);expect(deniedBattle.request().headers()["x-expected-profile"]).toBe(b);
+ expect((await deniedBattle.json()).error.code).toBe("profile_changed");
+ await expect(page.getByText("Профиль сменился.",{exact:false})).toBeVisible();
+ expect(sql("SELECT count(*) FROM resource_commands WHERE profile_id='"+id+"'")).toBe("1");
+ await page.reload();
  await page.getByRole("button",{name:"Повторить ту же операцию"}).click();
  await expect(page.locator(".exp-wallet")).toContainText("1200");
  await expect(page.locator(".exp-notice")).toContainText("Получено: 1200");
