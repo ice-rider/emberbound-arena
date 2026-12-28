@@ -194,6 +194,9 @@ export function renderFormation(
       level.type = "button";
       level.onclick = () => options.onHero?.(current, art);
       detail.append(level);
+      const gear = node("a", "muster-equipment", "Снаряжение");
+      gear.href = "#equipment?hero=" + encodeURIComponent(current.heroId);
+      info.append(gear);
     }
     hint.textContent = chosen
       ? "Выбери позицию на поле для героя «" + current.name + "»."

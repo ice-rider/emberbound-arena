@@ -1,0 +1,321 @@
+.eq-workshop {
+  --metal: #aa8752;
+  --paper: #e9d1a3;
+  --wood: #33251c;
+  --text: #30261d;
+  height: calc(100svh - var(--nav));
+  overflow: auto;
+  max-width: 860px;
+  margin: auto;
+  padding: 0 6px 6px;
+  color: #f8e6bf;
+  background:
+    linear-gradient(#2b2119d4, #4d3827d9),
+    url("./art/battle/v1/arena.webp") center/cover;
+  font:
+    14px/1.26 system-ui,
+    sans-serif;
+}
+.eq-workshop h1,
+.eq-workshop h2 {
+  margin: 0;
+  font:
+    700 19px/1.15 Georgia,
+    serif;
+}
+.eq-workshop header {
+  display: grid;
+  grid-template-columns: 55px 1fr 54px;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+  min-height: 48px;
+  background: linear-gradient(#2b2119, #483423);
+  border-bottom: 3px double var(--metal);
+}
+.eq-workshop header small {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #d9bd8f;
+  word-break: normal;
+}
+.eq-workshop a,
+.eq-workshop button,
+.eq-workshop select {
+  font: inherit;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.eq-workshop a {
+  display: inline-flex;
+  align-items: center;
+  color: #ffdfa4;
+  font-weight: 700;
+}
+.eq-workshop button,
+.eq-workshop select {
+  color: #fff1d2;
+  background: linear-gradient(#654b31, #3c2c20);
+  border: 2px solid var(--metal);
+  border-radius: 3px;
+  padding: 3px 6px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.eq-workshop button:disabled {
+  color: #d3c8b3;
+  background: #5a5145;
+  cursor: default;
+}
+.eq-workshop button[aria-pressed="true"],
+.eq-confirm button:first-of-type:not(:disabled),
+.eq-detail > button:first-of-type:not(:disabled),
+.eq-rank > button:not(:disabled) {
+  background: linear-gradient(#2e6670, #19454c);
+  border-color: #b9dce1;
+  color: white;
+}
+.eq-workshop :focus-visible {
+  outline: 2px solid #fff4ad;
+  outline-offset: -2px;
+}
+.eq-workshop small {
+  color: #f0dfa4;
+  display: block;
+  font-weight: 500;
+  line-height: 1.16;
+}
+.eq-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px;
+  border-bottom: 1px solid var(--metal);
+  color: #ffdc94;
+}
+.eq-hero select {
+  min-width: 88px;
+  max-width: 49%;
+  color: #fff1d2;
+}
+.eq-hero span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.eq-slots {
+  display: grid;
+  grid-template-columns: 68px 1fr 68px;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+  position: relative;
+  padding: 5px 0;
+}
+.eq-character {
+  grid-column: 2;
+  grid-row: 1/3;
+  min-height: 156px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 65%, #c7af7966, transparent 67%);
+  border-block: 1px solid #aa87525e;
+}
+.eq-character img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 166px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 6px #000);
+}
+.eq-slots button {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  font-size: 12px;
+  line-height: 1.03;
+  min-height: 80px;
+  text-align: center;
+}
+.eq-slots button small {
+  font-size: 8px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  margin-top: 3px;
+}
+.eq-slots button[aria-pressed="true"] small,
+.eq-bag button[aria-pressed="true"] small {
+  color: #e2f2ef;
+}
+.eq-engraving {
+  display: block;
+  width: 32px;
+  height: 32px;
+  color: #e3c782;
+  flex: none;
+}
+.eq-detail > .eq-engraving {
+  float: right;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 3px 5px;
+  color: #6b542d;
+  background: #c6a674;
+  border: 1px solid #907348;
+}
+.eq-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 2px 0 5px;
+}
+.eq-workshop [role="status"] {
+  background: #3a2b20;
+  padding: 5px 7px;
+  border: 1px solid #9a7c47;
+  font-size: 11px;
+  margin: 3px 0;
+  color: #ffdda0;
+}
+.eq-workshop [role="status"]:empty {
+  display: none;
+}
+.eq-bag,
+.eq-detail,
+.eq-rank,
+.eq-confirm {
+  padding: 7px;
+  margin: 4px 0;
+  color: var(--text);
+  background: linear-gradient(#f0dfb8, #d8bb86);
+  border: 3px double #937344;
+}
+.eq-bag {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+  gap: 4px;
+}
+.eq-bag h2,
+.eq-bag > p,
+.eq-bag > a {
+  grid-column: 1/-1;
+}
+.eq-bag h2 {
+  font-size: 16px;
+}
+.eq-bag > a {
+  color: #30261d;
+  background: #f0dfb8;
+  border: 1px solid #937344;
+  padding-inline: 8px;
+  text-decoration: underline;
+}
+.eq-bag button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 75px;
+  font-size: 9px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.eq-bag button small {
+  font-size: 8px;
+}
+.eq-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin: 5px 0;
+  border-bottom: 1px solid #aa87524b;
+  font-size: 12px;
+}
+.eq-line strong {
+  text-align: right;
+}
+.eq-detail small,
+.eq-rank small {
+  color: #584528;
+  font-size: 10px;
+}
+.eq-detail,
+.eq-rank {
+  display: flow-root;
+  scroll-margin-top: 56px;
+}
+.eq-detail button,
+.eq-rank button,
+.eq-confirm button {
+  margin: 4px 4px 0 0;
+}
+.eq-confirm {
+  margin: 14px auto;
+  max-width: 560px;
+}
+.eq-confirm h2 {
+  font-size: 21px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #997a44;
+}
+.eq-body {
+  display: block;
+}
+.eq-actions {
+  min-width: 0;
+}
+.eq-bag {
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+}
+.eq-bag button {
+  font-size: 11px;
+  min-height: 77px;
+  overflow-wrap: normal;
+}
+.eq-bag button small {
+  font-size: 10px;
+}
+.eq-workshop header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+@media (min-width: 650px) {
+  .eq-workshop {
+    display: block;
+  }
+  .eq-body {
+    display: grid;
+    grid-template-columns: minmax(0, 44%) minmax(0, 56%);
+    align-items: start;
+    gap: 8px;
+  }
+  .eq-slots {
+    grid-column: 1;
+    grid-row: auto;
+    grid-template-columns: 75px 1fr 75px;
+    position: sticky;
+    top: 54px;
+  }
+  .eq-actions {
+    grid-column: 2;
+    grid-row: auto;
+    padding-top: 4px;
+    padding-right: 8px;
+  }
+  .eq-character {
+    min-height: 330px;
+  }
+  .eq-character img {
+    width: 100%;
+    height: 100%;
+    max-height: 330px;
+    object-fit: contain;
+  }
+  .eq-bag {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -59,6 +59,11 @@ export async function mountCollection(
     };
   const frames = (h: Hero) =>
     recruits.some((r) => r.heroId === h.heroId) ? extraArt : art;
+  const selectedId = new URLSearchParams(location.hash.split("?")[1]).get(
+    "hero",
+  );
+  if (selectedId && levels.has(selectedId) && !book.read())
+    selectedHero = heroes.find((h) => h.heroId === selectedId);
   const screen = el("section");
   screen.className = "crew-register";
   host.replaceChildren(screen);

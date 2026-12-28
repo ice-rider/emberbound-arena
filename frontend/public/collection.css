@@ -341,3 +341,14 @@
     height: 20px;
   }
 }
+.crew-detail > a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 5px;
+  border: 2px solid #ad905b;
+  background: #422f23;
+  color: #fff1d1;
+  font-weight: 700;
+}
