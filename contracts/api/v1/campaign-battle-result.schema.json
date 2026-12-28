@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authoritative resolved campaign battle",
+  "type": "object", "additionalProperties": false,
+  "required": ["nodeId","firstClear","coinsGranted","battle"],
+  "properties": {
+    "nodeId": {"type":"string"}, "firstClear": {"type":"boolean"},
+    "coinsGranted": {"type":"integer","minimum":0},
+    "battle": {"$ref":"../../battle/v2/battle-result.schema.json"}
+  }
+}

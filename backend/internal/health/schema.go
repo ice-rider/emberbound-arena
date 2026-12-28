@@ -6,8 +6,8 @@ import (
 	"database/sql"
 )
 
-// Schema succeeds only if the database is reachable and the required guest migration is present.
+// Schema succeeds only if the database is reachable and the required campaign migration is present.
 func Schema(ctx context.Context, db *sql.DB) error {
 	var version int
-	return db.QueryRowContext(ctx, "SELECT version FROM schema_migrations WHERE version = 2").Scan(&version)
+	return db.QueryRowContext(ctx, "SELECT version FROM schema_migrations WHERE version = 4").Scan(&version)
 }

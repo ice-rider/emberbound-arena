@@ -51,3 +51,24 @@ Call `POST /api/v1/session/guest` with no body or query string on the game's ori
 The host-only, HttpOnly cookie is Secure and SameSite=Lax, valid for 30 days from issue with no sliding refresh. Serve the game and API over HTTPS on the same origin; Chromium loopback is supported for tests. Cross-origin browser writes are rejected. Personalized responses, including errors, must not be cached. PostgreSQL stores the digest of a random 256-bit bearer, never the clear bearer. Do not log cookie headers. Apply the numbered SQL migrations in order before enabling traffic.
 
 The hosted Product E2E job runs two Chromium contexts against the compiled API and PostgreSQL, restarts that process with the browsers still open, and checks distinct fixture items, ownership and revocation/expiry. Sanitized guest evidence is in the guest Allure report under the browser-evidence artifact; the security assertions do not publish bearer values or session traces.
+
+## Wallet projection
+
+`GET /api/v1/profile/wallet` uses that same secure guest cookie and rejects all query parameters and request bodies. Returns e.g. `{"coins":"0"}` with private/no-store caching. The decimal string represents a nonnegative signed-64-bit integer without browser rounding. The authenticated server-side gameplay use cases own all postings; this API cannot grant, spend or select another player's wallet.
+
+### Stateful campaign (#69)
+
+`GET /api/v1/campaign` returns the authenticated player's versioned map, actual owned
+hero levels and encounter previews. Its statuses are `locked`, `available` and
+`cleared`; an AND junction opens only after every prerequisite clear. Unlike the
+anonymous trial, `POST /api/v1/campaign/battles` requires the guest cookie and an
+`Idempotency-Key`. Send only `nodeId` and the five `{slot,heroId}` picks. Keep the
+key for a transport retry; generate a new key for an intentional rematch.
+
+The server plays the shared `classic-skills-v2` simulation using stored levels and
+the published node seed/defenders. The envelope contains the v2 replay in `battle`,
+plus `nodeId`, `firstClear`, and `coinsGranted`. It commits the replay, first-clear
+record, any idle-rate checkpoint and coin journal together. A lost response can
+be retried after restart; retries never recalculate from newer levels. A defeat,
+draw, or new win on an already cleared node grants zero coins. No public money,
+ownership, seed, level, outcome, or wall-clock override exists.

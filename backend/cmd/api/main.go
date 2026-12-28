@@ -10,14 +10,19 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
 	"github.com/ice-rider/emberbound-arena/backend/internal/api"
 	"github.com/ice-rider/emberbound-arena/backend/internal/battle"
+	"github.com/ice-rider/emberbound-arena/backend/internal/campaign"
+	"github.com/ice-rider/emberbound-arena/backend/internal/campaignpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/guest"
 	"github.com/ice-rider/emberbound-arena/backend/internal/guestpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/health"
+	"github.com/ice-rider/emberbound-arena/backend/internal/ledger"
+	"github.com/ice-rider/emberbound-arena/backend/internal/ledgerpg"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trial"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialcatalog"
 	"github.com/ice-rider/emberbound-arena/backend/internal/trialengine"
@@ -66,8 +71,25 @@ func serve() error {
 		}
 	}
 	readiness := health.Handler(func(ctx context.Context) error { return health.Schema(ctx, db) })
-	profiles := api.GuestRoutes(guest.Service{Store: guestpg.Store{DB: db}})
-	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist)
+	guests := guest.Service{Store: guestpg.Store{DB: db}}
+	wallet := ledger.Service[struct{}]{Auth: guests, Store: ledgerpg.New(db, func(*sql.Tx, string) struct{} { return struct{}{} })}
+	profiles := api.GuestRoutes(guests, wallet)
+	campPath := os.Getenv("CAMPAIGN_CATALOG_PATH")
+	if campPath == "" {
+		campPath = filepath.Join(filepath.Dir(catalogPath), "../../campaign/v1/campaign.json")
+	}
+	campFile, err := os.Open(campPath)
+	if err != nil {
+		return err
+	}
+	routeCatalog, err := campaign.Load(campFile)
+	_ = campFile.Close()
+	if err != nil {
+		return err
+	}
+	campStore := campaignpg.New(db, nil)
+	campaignService := campaign.Service{Catalog: routeCatalog, HasHero: catalog.HasHero, Engine: trialengine.Engine{Catalog: catalog}, Reader: campStore, Ledger: ledger.Service[campaign.Tx]{Auth: guests, Store: ledgerpg.New(db, campStore.Bind)}}
+	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService))
 	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
