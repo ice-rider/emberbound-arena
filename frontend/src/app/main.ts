@@ -84,6 +84,17 @@ async function draw(focusHeading: boolean) {
           '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Учебный лагерь</h1><p>В этом режиме кампании, кошелька и наград нет.</p><a href="#camp">В лагерь</a></section>';
       } else if (route === "camp") {
         renderCamp(stage, state.squad, state.catalog, frames);
+      } else if (!training && route === "formation") {
+        const { nativeFormation } = await import("./formation-native.js");
+        if (signal.aborted) return;
+        await nativeFormation(
+          stage,
+          state,
+          frames,
+          signal,
+          (message) => (announcer.textContent = message),
+          () => void draw(true),
+        );
       } else
         renderFormation(
           stage,
