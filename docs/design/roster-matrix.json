@@ -1,0 +1,703 @@
+{
+  "schemaVersion": "roster-matrix.design.v1",
+  "status": "proposal-not-runtime",
+  "baseCommit": "3c996a399bb03798e7bb6618b72babb6c75b9e53",
+  "existingSources": [
+    "content/catalog/v1/roster.json",
+    "content/acquisition/v1/pool.json"
+  ],
+  "expectedCounts": {
+    "starter": 10,
+    "shoal": 3,
+    "new": 7,
+    "total": 20
+  },
+  "schoolLabels": {
+    "kiln": "Горн",
+    "tide": "Прилив",
+    "fold": "Складка",
+    "vault": "Свод"
+  },
+  "resourceModel": {
+    "id": "classic-skills-v2",
+    "cap": 100,
+    "periodicTicks": 20,
+    "periodicGain": 7,
+    "basicResolvedHitGain": 10,
+    "cooldownTicks": 80,
+    "tickMs": 50
+  },
+  "existingAcquisition": "13 eligible native: initial 10 and 3 Shoal earned; not automatically all owned",
+  "newAcquisition": "explicit selectable anonymous training L1/rank0/gearless, no native grants, no campaign reward",
+  "roster": [
+    {
+      "heroId": "orra",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "anchor",
+      "school": "kiln",
+      "rangeBands": 1,
+      "intervalTicks": 32,
+      "windupTicks": 7,
+      "recoveryTicks": 10,
+      "resource": "classic-skills-v2",
+      "silhouette": "Арка переносной печи и тяжёлая рукавица",
+      "decision": "Фронт: выбирайте под ожидаемый один тяжёлый удар по раненому фронтовику; слабое сопротивление и мелкие удары расходуют заслонку.",
+      "partner": "iven",
+      "counter": "neme",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "iven",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "mender",
+      "school": "tide",
+      "rangeBands": 2,
+      "intervalTicks": 28,
+      "windupTicks": 8,
+      "recoveryTicks": 8,
+      "resource": "classic-skills-v2",
+      "silhouette": "Струнный полумесяц и длинный складчатый подол",
+      "decision": "В тылу/центре защищайте одного наиболее раненого; распределённый урон уменьшает преимущество крупного лечения.",
+      "partner": "orra",
+      "counter": "tovrin",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "vey",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "raider",
+      "school": "fold",
+      "rangeBands": 3,
+      "intervalTicks": 22,
+      "windupTicks": 4,
+      "recoveryTicks": 6,
+      "resource": "classic-skills-v2",
+      "silhouette": "Сложенный змей над плечом, низкая беговая поза",
+      "decision": "Край задаёт тыловую цель; сместите край, когда там страж/щит; не реагирует на броню другой цели.",
+      "partner": "kirsa",
+      "counter": "brannoc",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "tovrin",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "sweeper",
+      "school": "tide",
+      "rangeBands": 2,
+      "intervalTicks": 38,
+      "windupTicks": 12,
+      "recoveryTicks": 13,
+      "resource": "classic-skills-v2",
+      "silhouette": "Веер из трёх разновысоких труб",
+      "decision": "Поздний рядовой магический импульс; область полезна при двух живых фронтовиках; сопротивление или двойное лечение противодействуют.",
+      "partner": "drost",
+      "counter": "saeli",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "saeli",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "row-mender",
+      "school": "fold",
+      "rangeBands": 2,
+      "intervalTicks": 31,
+      "windupTicks": 8,
+      "recoveryTicks": 9,
+      "resource": "classic-skills-v2",
+      "silhouette": "Рама для плетения с двумя раздельными челноками",
+      "decision": "Включайте при ожидаемом раненом фронте с обеих сторон; леченье тыла/одиночный сильный урон менее эффективно.",
+      "partner": "brannoc",
+      "counter": "elun",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "brannoc",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "bulwark",
+      "school": "tide",
+      "rangeBands": 1,
+      "intervalTicks": 30,
+      "windupTicks": 6,
+      "recoveryTicks": 10,
+      "resource": "classic-skills-v2",
+      "silhouette": "Как противовес, над левым плечом висит запорная гиря",
+      "decision": "Ставьте на обсуждаемую линию тыловой заслонки, сопротивление держит магический фронт; защита не блокирует чистый drain.",
+      "partner": "drost",
+      "counter": "tovrin",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "neme",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "piercer",
+      "school": "kiln",
+      "rangeBands": 3,
+      "intervalTicks": 34,
+      "windupTicks": 10,
+      "recoveryTicks": 8,
+      "resource": "classic-skills-v2",
+      "silhouette": "Зубчатая рама с откидным полупрозрачным окном",
+      "decision": "Одиночное магическое пробитие бронированных передних; выбирать противоположный край с низким сопротивлением.",
+      "partner": "orra",
+      "counter": "brannoc",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "kirsa",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "disruptor",
+      "school": "fold",
+      "rangeBands": 3,
+      "intervalTicks": 25,
+      "windupTicks": 5,
+      "recoveryTicks": 6,
+      "resource": "classic-skills-v2",
+      "silhouette": "Пара отвесов с короткими яркими лентами",
+      "decision": "Выберите тыловую цель по краю; drain плюс 20 тиков сигнатурного control только для plumb-mark; не отменяет объявленный каст или basic.",
+      "partner": "vey",
+      "counter": "brannoc",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "elun",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "finisher",
+      "school": "kiln",
+      "rangeBands": 2,
+      "intervalTicks": 26,
+      "windupTicks": 5,
+      "recoveryTicks": 9,
+      "resource": "classic-skills-v2",
+      "silhouette": "Наклонное сито с одной крупной ячейкой",
+      "decision": "Выбирайте против входов с быстро ранеными отдельными бойцами; селективный heal повышает относительное HP цели; finisher также ранжирует доступные цели basic.",
+      "partner": "tovrin",
+      "counter": "iven",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "drost",
+      "wave": "starter",
+      "source": "roster.v1",
+      "role": "battery",
+      "school": "kiln",
+      "rangeBands": 2,
+      "intervalTicks": 29,
+      "windupTicks": 7,
+      "recoveryTicks": 8,
+      "resource": "classic-skills-v2",
+      "silhouette": "Боковые кожаные мехи и медный выпускной язык",
+      "decision": "Батарея ускоряет союзника с ближайшей полной неполной шкалой; при пустом наборе цели каст не объявляется, кастер исключён.",
+      "partner": "tovrin",
+      "counter": "kirsa",
+      "access": "starter-native"
+    },
+    {
+      "heroId": "avren",
+      "wave": "shoal",
+      "source": "shoal.v1",
+      "role": "row-warden",
+      "school": "kiln",
+      "rangeBands": 1,
+      "intervalTicks": 33,
+      "windupTicks": 5,
+      "recoveryTicks": 8,
+      "resource": "classic-skills-v2",
+      "silhouette": "Широкая треугольная распорка, рукав с натяжной катушкой",
+      "decision": "Унаследованный альтернативный фронтовый щит: короче lock сигнатуры 13 против 17 тиков, ниже ёмкость/броня и slower basic (33 против 32), выше сопротивление; не утверждаем уникальный таргетинг или автоматически более ранний каст.",
+      "partner": "saeli",
+      "counter": "vey",
+      "access": "earned-shoal-native"
+    },
+    {
+      "heroId": "liora",
+      "wave": "shoal",
+      "source": "shoal.v1",
+      "role": "rear-mender",
+      "school": "fold",
+      "rangeBands": 2,
+      "intervalTicks": 29,
+      "windupTicks": 4,
+      "recoveryTicks": 7,
+      "resource": "classic-skills-v2",
+      "silhouette": "Два длинных серпа для травы, перевязанные лентой",
+      "decision": "Унаследованный альтернативный хил ряда: lock 11 против 17 у Саэли, меньше HP/брони и лечение за цель, выше сопротивление; не утверждаем уникальный таргетинг.",
+      "partner": "kirsa",
+      "counter": "tovrin",
+      "access": "earned-shoal-native"
+    },
+    {
+      "heroId": "veskar",
+      "wave": "shoal",
+      "source": "shoal.v1",
+      "role": "line-breaker",
+      "school": "tide",
+      "rangeBands": 2,
+      "intervalTicks": 33,
+      "windupTicks": 10,
+      "recoveryTicks": 12,
+      "resource": "classic-skills-v2",
+      "silhouette": "Складывающийся рычаг буя, короткий медный колокол на плече",
+      "decision": "Унаследованная альтернативная дуга магического фронта: interval 33 против 38 у Товрина, lock 22 против 25, ниже сырой урон за цель и HP; не утверждаем уникальное правило.",
+      "partner": "neme",
+      "counter": "orra",
+      "access": "earned-shoal-native"
+    },
+    {
+      "heroId": "vorren",
+      "wave": "new",
+      "source": "wave2.v1-proposal",
+      "role": "anchor",
+      "school": "vault",
+      "rangeBands": 1,
+      "intervalTicks": 34,
+      "windupTicks": 8,
+      "recoveryTicks": 11,
+      "resource": "classic-skills-v2",
+      "silhouette": "Низкая стойка; две широкие клёпаные створки, вынесенные симметрично за локти",
+      "decision": "Оба передних живы и принимают удар — включить два малых щита; сконцентрированный урон/пустой ряд делает одиночный вариант предпочтительным.",
+      "partner": "saeli",
+      "counter": "terrik",
+      "access": "training-proposed"
+    },
+    {
+      "heroId": "mavira",
+      "wave": "new",
+      "source": "wave2.v1-proposal",
+      "role": "mender",
+      "school": "vault",
+      "rangeBands": 2,
+      "intervalTicks": 27,
+      "windupTicks": 7,
+      "recoveryTicks": 9,
+      "resource": "classic-skills-v2",
+      "silhouette": "Высокая асимметричная стойка; вертикальная рамка с широкой лентой и открытый угол",
+      "decision": "Выбрать передний слот для адресной помощи заднему краю, но принять риск для самой Мавиры; в тылу лечит себя. Против угрозы передним лучше Ивен или Саэли.",
+      "partner": "vey",
+      "counter": "tovrin",
+      "access": "training-proposed"
+    },
+    {
+      "heroId": "terrik",
+      "wave": "new",
+      "source": "wave2.v1-proposal",
+      "role": "piercer",
+      "school": "vault",
+      "rangeBands": 1,
+      "intervalTicks": 34,
+      "windupTicks": 11,
+      "recoveryTicks": 12,
+      "resource": "classic-skills-v2",
+      "silhouette": "Две короткие рычажные щеки на одной руке; тяжёлый скошенный фартук, широкие колени",
+      "decision": "Концентрировать физическое воздействие на фронте против слабой брони; отказаться от долгого замаха против сильной брони или ответной магии.",
+      "partner": "neme",
+      "counter": "orra",
+      "access": "training-proposed"
+    },
+    {
+      "heroId": "ossin",
+      "wave": "new",
+      "source": "wave2.v1-proposal",
+      "role": "disruptor",
+      "school": "vault",
+      "rangeBands": 2,
+      "intervalTicks": 28,
+      "windupTicks": 5,
+      "recoveryTicks": 7,
+      "resource": "classic-skills-v2",
+      "silhouette": "Плоский навес из узких мерных пластин и складной упор под рукой, сжатая поза",
+      "decision": "Выбрать фронтового кастера, чей заряд нужно задержать до начала подготовки; при уже объявленном касте, полной защите basic или ускорителе ресурс ограничен.",
+      "partner": "terrik",
+      "counter": "drost",
+      "access": "training-proposed"
+    },
+    {
+      "heroId": "lumea",
+      "wave": "new",
+      "source": "wave2.v1-proposal",
+      "role": "raider",
+      "school": "vault",
+      "rangeBands": 3,
+      "intervalTicks": 33,
+      "windupTicks": 10,
+      "recoveryTicks": 9,
+      "resource": "classic-skills-v2",
+      "silhouette": "Перекошенный прямоугольный фонарь на выносе, длинный подол с пустым зазором между ним и фонарём",
+      "decision": "Выбрать слабое сопротивление соответствующего тылового слота вместо слабой брони; сильное сопротивление или заслонка тыла смещают решение.",
+      "partner": "kirsa",
+      "counter": "brannoc",
+      "access": "training-proposed"
+    },
+    {
+      "heroId": "radek",
+      "wave": "new",
+      "source": "wave2.v1-proposal",
+      "role": "sweeper",
+      "school": "tide",
+      "rangeBands": 2,
+      "intervalTicks": 37,
+      "windupTicks": 12,
+      "recoveryTicks": 12,
+      "resource": "classic-skills-v2",
+      "silhouette": "Низкий двузубый водяной валик перед корпусом; две широкие опорные ноги и короткая куртка",
+      "decision": "Поставить оба фронтовых врага под физический залп при высокой магической стойкости, но небольшой броне; защитники с бронёй подавят залп.",
+      "partner": "veskar",
+      "counter": "orra",
+      "access": "training-proposed"
+    },
+    {
+      "heroId": "tesra",
+      "wave": "new",
+      "source": "wave2.v1-proposal",
+      "role": "bulwark",
+      "school": "fold",
+      "rangeBands": 2,
+      "intervalTicks": 31,
+      "windupTicks": 6,
+      "recoveryTicks": 9,
+      "resource": "classic-skills-v2",
+      "silhouette": "Поднятая с одной стороны коленная рама; широкий раскрытый зажим и скат ткани на противоположном плече",
+      "decision": "Выбирать против давления по всему полю, включая край тыла, и следить за сменой раненого адресата; щит не восстанавливает HP и тратится на мелком hit.",
+      "partner": "iven",
+      "counter": "tovrin",
+      "access": "training-proposed"
+    }
+  ],
+  "proposedHeroes": [
+    {
+      "heroId": "vorren",
+      "name": "Воррен",
+      "title": "Клепальщик сводов",
+      "school": "vault",
+      "role": "anchor",
+      "silhouette": "Низкая стойка; две широкие клёпаные створки, вынесенные симметрично за локти",
+      "baseStats": {
+        "hp": 1400,
+        "attack": 65,
+        "defense": 70,
+        "resistance": 62,
+        "intervalTicks": 34,
+        "rangeBands": 1
+      },
+      "signature": {
+        "id": "split-canopy",
+        "display": "Раскидной навес",
+        "effect": "guard",
+        "target": "own-front-row",
+        "attackBps": 11000,
+        "windupTicks": 8,
+        "recoveryTicks": 11,
+        "design": "Два малых щита на живом переднем ряду; на одном фронтовике теряется второй щит. Узкий тяжёлый удар выгоднее встречать одиночным большим укрытием.",
+        "motionCue": "Две створки расходятся от плеч; на двух передних фигурах короткие ребристые навесы."
+      },
+      "partner": "saeli",
+      "counter": "terrik",
+      "basicStyle": "contact"
+    },
+    {
+      "heroId": "mavira",
+      "name": "Мавира",
+      "title": "Переплётчица архивных лент",
+      "school": "vault",
+      "role": "mender",
+      "silhouette": "Высокая асимметричная стойка; вертикальная рамка с широкой лентой и открытый угол",
+      "baseStats": {
+        "hp": 895,
+        "attack": 89,
+        "defense": 40,
+        "resistance": 62,
+        "intervalTicks": 27,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "ribbon-return",
+        "display": "Обратная лента",
+        "effect": "heal",
+        "target": "single-ally-rear",
+        "attackBps": 18500,
+        "windupTicks": 7,
+        "recoveryTicks": 9,
+        "design": "Лечит один живой тыловой слот в направлении собственной линии, не по относительному HP. В переднем слоте направляет лечение к своему заднему краю; в тыловом слоте выбирает себя (нулевая дистанция), пока жива. Передний слот даёт адресную поддержку ценой личной безопасности; без живого тыла сигнатура не объявляется.",
+        "motionCue": "Лента проходит через открытую рамку и сворачивается у выбранного заднего бойца."
+      },
+      "partner": "vey",
+      "counter": "tovrin",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "terrik",
+      "name": "Террик",
+      "title": "Правщик закладных",
+      "school": "vault",
+      "role": "piercer",
+      "silhouette": "Две короткие рычажные щеки на одной руке; тяжёлый скошенный фартук, широкие колени",
+      "baseStats": {
+        "hp": 1110,
+        "attack": 121,
+        "defense": 65,
+        "resistance": 28,
+        "intervalTicks": 34,
+        "rangeBands": 1
+      },
+      "signature": {
+        "id": "setting-press",
+        "display": "Посадочная скоба",
+        "effect": "physical",
+        "target": "enemy-front",
+        "attackBps": 20000,
+        "windupTicks": 11,
+        "recoveryTicks": 12,
+        "design": "Мощный физический удар по занятой линии напротив своего слота, потом запасной фронт. Уязвим к броне, долгому замаху и собственному слабому сопротивлению; не преследует слабый тыл.",
+        "motionCue": "Рычажные щеки раскрываются, корпус проседает и смыкает инструмент; след идёт к выбранному переднему слоту."
+      },
+      "partner": "neme",
+      "counter": "orra",
+      "basicStyle": "contact"
+    },
+    {
+      "heroId": "ossin",
+      "name": "Оссин",
+      "title": "Счётчик грузовых заслонок",
+      "school": "vault",
+      "role": "disruptor",
+      "silhouette": "Плоский навес из узких мерных пластин и складной упор под рукой, сжатая поза",
+      "baseStats": {
+        "hp": 1140,
+        "attack": 80,
+        "defense": 70,
+        "resistance": 50,
+        "intervalTicks": 28,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "empty-notch",
+        "display": "Пустая насечка",
+        "effect": "drain",
+        "target": "enemy-front",
+        "energyPoints": 28,
+        "windupTicks": 5,
+        "recoveryTicks": 7,
+        "design": "Снимает до 28 энергии у визави переднего ряда; не блокирует обычные атаки или уже объявленную сигнатуру и не накладывает control. Перестановка передних меняет жертву.",
+        "motionCue": "Мерные пластины складываются внутрь, один заметный штрих на шкале цели исчезает."
+      },
+      "partner": "terrik",
+      "counter": "drost",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "lumea",
+      "name": "Лумея",
+      "title": "Смотрительница отражающих фонарей",
+      "school": "vault",
+      "role": "raider",
+      "silhouette": "Перекошенный прямоугольный фонарь на выносе, длинный подол с пустым зазором между ним и фонарём",
+      "baseStats": {
+        "hp": 820,
+        "attack": 108,
+        "defense": 30,
+        "resistance": 65,
+        "intervalTicks": 33,
+        "rangeBands": 3
+      },
+      "signature": {
+        "id": "vault-reflection",
+        "display": "Отражённый отблеск",
+        "effect": "arcane",
+        "target": "opposite-rear",
+        "attackBps": 14750,
+        "windupTicks": 10,
+        "recoveryTicks": 9,
+        "design": "Проверяет сопротивление одного соответствующего тылового слота вместо брони; смещение цели требует смены стороны. Хрупка, медленная подготовка. При пустом тыле срабатывает действующий fallback на фронт.",
+        "motionCue": "Фонарь наклоняется ребром, решётка открывает один непрерывный отсвет до тыла."
+      },
+      "partner": "kirsa",
+      "counter": "brannoc",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "radek",
+      "name": "Радек",
+      "title": "Прокатчик волноломных секций",
+      "school": "tide",
+      "role": "sweeper",
+      "silhouette": "Низкий двузубый водяной валик перед корпусом; две широкие опорные ноги и короткая куртка",
+      "baseStats": {
+        "hp": 1050,
+        "attack": 104,
+        "defense": 56,
+        "resistance": 38,
+        "intervalTicks": 37,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "breakwater-roll",
+        "display": "Прокат по причалу",
+        "effect": "physical",
+        "target": "enemy-front-row",
+        "attackBps": 11200,
+        "windupTicks": 12,
+        "recoveryTicks": 12,
+        "design": "Два физических удара одной сигнатурой по живому переднему ряду; броня снижает каждый. При пустом ряде сигнатура не объявляется. Отличие от магической волны — выбор оборонительной характеристики, а не только величина.",
+        "motionCue": "Опорный валик поворачивается двумя секциями; по одному ударному штриху на каждой живой передней позиции."
+      },
+      "partner": "veskar",
+      "counter": "orra",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "tesra",
+      "name": "Тесра",
+      "title": "Штопальщица ветровых стыков",
+      "school": "fold",
+      "role": "bulwark",
+      "silhouette": "Поднятая с одной стороны коленная рама; широкий раскрытый зажим и скат ткани на противоположном плече",
+      "baseStats": {
+        "hp": 1160,
+        "attack": 84,
+        "defense": 53,
+        "resistance": 70,
+        "intervalTicks": 31,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "loose-clamp",
+        "display": "Свободный зажим",
+        "effect": "guard",
+        "target": "wounded-ally",
+        "attackBps": 15000,
+        "windupTicks": 6,
+        "recoveryTicks": 9,
+        "design": "Выдаёт одноразовое укрытие живому союзнику с наименьшей относительной HP независимо от ряда; может выбрать себя. Не лечит, а цель закрепляется при объявлении; мелкий hit расходует щит, замена щита не суммируется.",
+        "motionCue": "Зажим поднимается выше головы, короткая скоба садится на бойца с наименьшей относительной HP."
+      },
+      "partner": "iven",
+      "counter": "tovrin",
+      "basicStyle": "projected"
+    }
+  ],
+  "manualPairReview": [
+    {
+      "heroA": "orra",
+      "heroB": "vorren",
+      "difference": "front-ally по HP против own-front-row всех",
+      "counterEvidence": "Два малых щита для двух входящих целей; при концентрации нужен большой."
+    },
+    {
+      "heroA": "orra",
+      "heroB": "avren",
+      "difference": "унаследованное совпадение effect+target; lock 17 vs 13",
+      "counterEvidence": "Аврен быстрее завершает signature, слабее щит/броня; basic медленнее; не уникальная механика."
+    },
+    {
+      "heroA": "saeli",
+      "heroB": "liora",
+      "difference": "унаследованное совпадение effect+target; lock 17 vs 11",
+      "counterEvidence": "У Лиоры меньше лечения за цель, HP/брони; выше сопротивление; не уникальная механика."
+    },
+    {
+      "heroA": "tovrin",
+      "heroB": "veskar",
+      "difference": "унаследованное совпадение effect+target; lock 25 vs 22",
+      "counterEvidence": "Вескар быстрее basic/lock, слабее за цель; не уникальная механика."
+    },
+    {
+      "heroA": "iven",
+      "heroB": "mavira",
+      "difference": "wounded-ally всей команды vs single-ally-rear по линии",
+      "counterEvidence": "При Мавире впереди лечится край позади; при Мавире в тылу лечится она сама."
+    },
+    {
+      "heroA": "neme",
+      "heroB": "terrik",
+      "difference": "arcane vs physical одного визави",
+      "counterEvidence": "Броня или сопротивление меняют силу попадания, долгий замах Террика."
+    },
+    {
+      "heroA": "kirsa",
+      "heroB": "ossin",
+      "difference": "opposite-rear + plumb-mark control vs enemy-front drain",
+      "counterEvidence": "Оссин не прерывает pending и не блокирует basic."
+    },
+    {
+      "heroA": "vey",
+      "heroB": "lumea",
+      "difference": "physical vs arcane по тыловому краю",
+      "counterEvidence": "Другие контрпредметы; хрупкость/длинная подготовка Лумеи."
+    },
+    {
+      "heroA": "tovrin",
+      "heroB": "radek",
+      "difference": "arcane vs physical по переднему ряду",
+      "counterEvidence": "Тип защитной характеристики меняет решение; пустой ряд не становится атакой тыла."
+    },
+    {
+      "heroA": "brannoc",
+      "heroB": "tesra",
+      "difference": "single-ally-rear vs wounded-ally по минимальной доле HP",
+      "counterEvidence": "Разные адресаты; щит не стакается и не лечит."
+    }
+  ],
+  "legacyEffectTargetAlternates": [
+    [
+      "orra",
+      "avren"
+    ],
+    [
+      "saeli",
+      "liora"
+    ],
+    [
+      "tovrin",
+      "veskar"
+    ]
+  ],
+  "newEffectTargetPairs": [
+    {
+      "heroId": "vorren",
+      "effect": "guard",
+      "target": "own-front-row"
+    },
+    {
+      "heroId": "mavira",
+      "effect": "heal",
+      "target": "single-ally-rear"
+    },
+    {
+      "heroId": "terrik",
+      "effect": "physical",
+      "target": "enemy-front"
+    },
+    {
+      "heroId": "ossin",
+      "effect": "drain",
+      "target": "enemy-front"
+    },
+    {
+      "heroId": "lumea",
+      "effect": "arcane",
+      "target": "opposite-rear"
+    },
+    {
+      "heroId": "radek",
+      "effect": "physical",
+      "target": "enemy-front-row"
+    },
+    {
+      "heroId": "tesra",
+      "effect": "guard",
+      "target": "wounded-ally"
+    }
+  ],
+  "existingSourceGitBlobs": {
+    "content/catalog/v1/roster.json": "175622c582913451523290a334123cedd1b1e83f",
+    "content/acquisition/v1/pool.json": "5d9138f29aaf29923ea404608b6d2d0c97b19ae1"
+  }
+}
