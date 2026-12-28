@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:emberbound:acquisition:shoal:v1",
+  "title": "Immutable shoal.v1 F2P recruitment rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "poolVersion",
+    "campaignVersion",
+    "progressionVersion",
+    "starterCatalog",
+    "ticketSource",
+    "ticketsPerFirstClear",
+    "drawCost",
+    "choiceCost",
+    "pityAfterDuplicates",
+    "pityChoiceCost",
+    "duplicateGrant",
+    "weights",
+    "recruits"
+  ],
+  "properties": {
+    "poolVersion": {
+      "const": "shoal.v1"
+    },
+    "campaignVersion": {
+      "const": "campaign.v1"
+    },
+    "progressionVersion": {
+      "const": "progression.v1"
+    },
+    "starterCatalog": {
+      "const": "roster.v1"
+    },
+    "ticketSource": {
+      "const": "campaign_first_clear"
+    },
+    "ticketsPerFirstClear": {
+      "const": 1
+    },
+    "drawCost": {
+      "const": 1
+    },
+    "choiceCost": {
+      "const": 3
+    },
+    "pityAfterDuplicates": {
+      "const": 2
+    },
+    "pityChoiceCost": {
+      "const": 1
+    },
+    "weights": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "heroId",
+          "bp"
+        ],
+        "properties": {
+          "heroId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]+$"
+          },
+          "bp": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        }
+      }
+    },
+    "recruits": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "$ref": "urn:emberbound:catalog:v1#/$defs/hero"
+      }
+    },
+    "duplicateGrant": {
+      "const": {
+        "resourceKind": "hero_copy",
+        "units": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "poolVersion": "shoal.v1",
+  "campaignVersion": "campaign.v1",
+  "progressionVersion": "progression.v1",
+  "starterCatalog": "roster.v1",
+  "ticketSource": "campaign_first_clear",
+  "ticketsPerFirstClear": 1,
+  "drawCost": 1,
+  "choiceCost": 3,
+  "pityAfterDuplicates": 2,
+  "pityChoiceCost": 1,
+  "weights": [
+    {
+      "heroId": "avren",
+      "bp": 4000
+    },
+    {
+      "heroId": "liora",
+      "bp": 3500
+    },
+    {
+      "heroId": "veskar",
+      "bp": 2500
+    }
+  ],
+  "recruits": [
+    {
+      "heroId": "avren",
+      "name": "Аврен",
+      "title": "Латунный натяжчик",
+      "school": "kiln",
+      "role": "row-warden",
+      "silhouette": "Широкая треугольная распорка, рукав с натяжной катушкой",
+      "baseStats": {
+        "hp": 1340,
+        "attack": 74,
+        "defense": 83,
+        "resistance": 45,
+        "intervalTicks": 33,
+        "rangeBands": 1
+      },
+      "signature": {
+        "id": "brace-span",
+        "display": "Пролёт",
+        "effect": "guard",
+        "target": "front-ally",
+        "design": "Короткая распорка прикрывает одного наиболее раненого переднего союзника; быстрее возвращается в строй, чем Орра.",
+        "attackBps": 19500,
+        "windupTicks": 5,
+        "recoveryTicks": 8,
+        "motionCue": "Низкий присед; створки сходятся на одной передней позиции."
+      },
+      "partner": "saeli",
+      "counter": "vey",
+      "basicStyle": "contact"
+    },
+    {
+      "heroId": "liora",
+      "name": "Лиора",
+      "title": "Сборщица межи",
+      "school": "fold",
+      "role": "rear-mender",
+      "silhouette": "Два длинных серпа для травы, перевязанные лентой",
+      "baseStats": {
+        "hp": 875,
+        "attack": 87,
+        "defense": 35,
+        "resistance": 69,
+        "intervalTicks": 29,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "stitch-seam",
+        "display": "Сшить межу",
+        "effect": "heal",
+        "target": "own-front-row",
+        "design": "Прошивает переднюю линию быстрым малым лечением; тыл остаётся без лечения.",
+        "attackBps": 11500,
+        "windupTicks": 4,
+        "recoveryTicks": 7,
+        "motionCue": "Опущенные серпы сходятся; на передней линии затягивается шов."
+      },
+      "partner": "kirsa",
+      "counter": "tovrin",
+      "basicStyle": "projected"
+    },
+    {
+      "heroId": "veskar",
+      "name": "Вескар",
+      "title": "Водолаз отмели",
+      "school": "tide",
+      "role": "line-breaker",
+      "silhouette": "Складывающийся рычаг буя, короткий медный колокол на плече",
+      "baseStats": {
+        "hp": 995,
+        "attack": 102,
+        "defense": 52,
+        "resistance": 43,
+        "intervalTicks": 33,
+        "rangeBands": 2
+      },
+      "signature": {
+        "id": "shoal-bell",
+        "display": "Мелководный звон",
+        "effect": "arcane",
+        "target": "enemy-front-row",
+        "design": "Колокол бьёт магической волной по занятой передней линии; сопротивление уменьшает ущерб.",
+        "attackBps": 10500,
+        "windupTicks": 10,
+        "recoveryTicks": 12,
+        "motionCue": "Рычаг цепляется за грунт; через обе передние позиции идёт рябь."
+      },
+      "partner": "neme",
+      "counter": "orra",
+      "basicStyle": "projected"
+    }
+  ],
+  "duplicateGrant": {
+    "resourceKind": "hero_copy",
+    "units": 1
+  }
+}
