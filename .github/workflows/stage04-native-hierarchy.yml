@@ -1,12 +1,12 @@
-name: Stage 03 one-time native issue hierarchy
+name: Stage 04 one-time native issue hierarchy
 on:
   push:
     branches: [develop]
-    paths: ['.github/workflows/stage03-native-hierarchy.yml']
+    paths: ['.github/workflows/stage04-native-hierarchy.yml']
 permissions:
   issues: write
 concurrency:
-  group: stage03-native-hierarchy
+  group: stage04-native-hierarchy
   cancel-in-progress: false
 jobs:
   hierarchy:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Link and verify approved Stage 03 issues only
+      - name: Link and verify approved Stage 04 issues only
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -28,12 +28,19 @@ jobs:
           repo = "ice-rider/emberbound-arena"
           base = f"https://api.github.com/repos/{repo}/issues"
           pairs = (
-              (89, 90, 7329435775), (89, 92, 7329437835), (89, 91, 7329437236),
-              (90, 95, 7329465086), (90, 93, 7329463893), (90, 94, 7329464410),
-              (92, 96, 7329465688), (92, 98, 7329466880), (92, 97, 7329466311),
-              (92, 100, 7329468308), (91, 101, 7329468957), (91, 99, 7329467671),
+              (114, 115, 7333390601),
+              (114, 116, 7333391305),
+              (114, 117, 7333391992),
+              (115, 118, 7333404903),
+              (115, 119, 7333405782),
+              (115, 120, 7333406524),
+              (116, 121, 7333407453),
+              (116, 122, 7333408179),
+              (117, 123, 7333409067),
+              (117, 124, 7333409841),
+              (117, 125, 7333410675),
           )
-          ids = {89: 7329431834, **{child: child_id for _, child, child_id in pairs}}
+          ids = {114: 7333387402, **{child: child_id for _, child, child_id in pairs}}
           if os.environ["GITHUB_REPOSITORY"] != repo or os.environ["GITHUB_REF"] != "refs/heads/develop":
               raise SystemExit("Unexpected repository or ref")
           
