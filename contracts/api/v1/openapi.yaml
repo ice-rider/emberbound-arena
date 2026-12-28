@@ -87,6 +87,62 @@ paths:
         '401': { $ref: '#/components/responses/Error' }
         '405': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/idle:
+    get:
+      operationId: previewIdle
+      security: [{ guestCookie: [] }]
+      summary: Preview the authenticated player's chest without collecting or resetting its clock
+      description: No query, body or client clock. Server timestamp and full seconds only.
+      responses:
+        '200':
+          description: Coins presently available; elapsedSeconds saturates at capSeconds.
+          headers: { Cache-Control: { schema: { type: string, const: 'private, no-store' } } }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [asOf, coins, coinsPerHour, elapsedSeconds, capSeconds]
+                properties:
+                  asOf: { type: string, format: date-time }
+                  coins: { type: string, pattern: '^(0|[1-9][0-9]*)$' }
+                  coinsPerHour: { type: integer, minimum: 120 }
+                  elapsedSeconds: { type: integer, minimum: 0, maximum: 36000 }
+                  capSeconds: { type: integer, const: 36000 }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/profile/idle/claim:
+    post:
+      operationId: collectIdle
+      summary: Collect the authenticated player's chest exactly once for this command
+      description: No request body or query. No post for a zero reward. Same key returns the exact original receipt, not a new preview.
+      security: [{ guestCookie: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, maxLength: 128, pattern: '^[A-Za-z0-9][A-Za-z0-9._:/-]*$' }
+      responses:
+        '200':
+          description: Original credited amount, even when replaying this key later.
+          headers: { Cache-Control: { schema: { type: string, const: 'private, no-store' } } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [asOf, claimedCoins]
+                additionalProperties: false
+                properties:
+                  asOf: { type: string, format: date-time }
+                  claimedCoins: { type: string, pattern: '^(0|[1-9][0-9]*)$' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/battles/simulate:
     post:
       operationId: simulateGuestBattle

@@ -37,7 +37,8 @@ func TestIdleHTTPTrustBoundary(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			s := new(idleSpy)
-			h := MountIdle(http.NotFoundHandler(), s)
+			h := http.NewServeMux()
+			IdleRoutes(s)(h)
 			r := httptest.NewRequest(c.method, c.path, strings.NewReader(c.body))
 			if c.cookie != "" {
 				r.AddCookie(&http.Cookie{Name: cookieName, Value: c.cookie})

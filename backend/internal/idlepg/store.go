@@ -59,11 +59,11 @@ func (s *Store) Preview(ctx context.Context, owner string) (idle.Preview, error)
 		return idle.Preview{}, err
 	}
 	defer func() { _ = tx.Rollback() }()
-	c, err := s.load(ctx, tx, owner)
+	now, err := s.clock(ctx, tx)
 	if err != nil {
 		return idle.Preview{}, err
 	}
-	now, err := s.clock(ctx, tx)
+	c, err := s.load(ctx, tx, owner)
 	if err != nil {
 		return idle.Preview{}, err
 	}

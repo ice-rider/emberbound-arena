@@ -1,11 +1,15 @@
 package idlepg_test
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/ice-rider/emberbound-arena/backend/internal/api"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"sort"
 	"testing"
@@ -88,9 +92,19 @@ func TestPostgresPreviewAcrossClearsAndConcurrentClaims(t *testing.T) {
 	for _, key := range []string{"claim-a", "claim-b"} {
 		go func() {
 			<-gate
-			r, e := svc.Claim(ctx, tok, key)
+			req := httptest.NewRequest(http.MethodPost, api.IdleClaimPath, nil)
+			req.Header.Set("Idempotency-Key", key)
+			req.AddCookie(&http.Cookie{Name: "__Host-ember_guest", Value: tok})
+			w := httptest.NewRecorder()
+			h := http.NewServeMux()
+			api.IdleRoutes(svc)(h)
+			h.ServeHTTP(w, req)
 			var out idle.Receipt
-			if e == nil {
+			var e error
+			r := json.RawMessage(w.Body.Bytes())
+			if w.Code != http.StatusOK {
+				e = fmt.Errorf("HTTP %d: %s", w.Code, r)
+			} else {
 				e = json.Unmarshal(r, &out)
 			}
 			done <- outcome{key, out.ClaimedCoins, r, e}
@@ -115,7 +129,7 @@ func TestPostgresPreviewAcrossClearsAndConcurrentClaims(t *testing.T) {
 	}
 	now = now.Add(3600 * time.Second)
 	retried, err := svc.Claim(ctx, tok, paid.key)
-	if err != nil || string(retried) != string(paid.raw) {
+	if err != nil || !bytes.Equal(retried, bytes.TrimSpace(paid.raw)) {
 		t.Fatal(string(retried), err)
 	}
 	after, err := svc.Preview(ctx, tok)

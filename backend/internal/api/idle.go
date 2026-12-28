@@ -21,9 +21,8 @@ type IdleService interface {
 	Claim(context.Context, string, string) (json.RawMessage, error)
 }
 
-// MountIdle adds exact paths only; all unrelated paths retain their existing handling.
-func MountIdle(next http.Handler, s IdleService) http.Handler {
-	mux := http.NewServeMux()
+// IdleRoutes registers exact routes in the application's existing HTTP mux.
+func IdleRoutes(s IdleService) func(*http.ServeMux) {
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("Vary", "Cookie")
@@ -81,8 +80,5 @@ func MountIdle(next http.Handler, s IdleService) http.Handler {
 			_ = json.NewEncoder(w).Encode(body)
 		}
 	})
-	mux.Handle(IdlePreviewPath, h)
-	mux.Handle(IdleClaimPath, h)
-	mux.Handle("/", next)
-	return mux
+	return func(mux *http.ServeMux) { mux.Handle(IdlePreviewPath, h); mux.Handle(IdleClaimPath, h) }
 }
