@@ -4,13 +4,41 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from 'nod
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { assertProductEvidence } from './assert-product-evidence.mjs';
-import { assertJobResults } from './assert-job-results.mjs';
+import { assertJobResults, assertBrowserParts, mandatoryJobs, browserParts } from './assert-job-results.mjs';
+import { assertBrowserEvidence, browserEvidenceGroups } from './assert-browser-evidence.mjs';
 
 test('required status rejects failed, skipped, cancelled and absent jobs', () => {
-  const rows = Object.fromEntries(['readiness','go','typescript','storage','contracts','browser'].map(k => [k,{result:'success'}]));
-  assert.doesNotThrow(() => assertJobResults(rows));
-  for (const result of ['failure','skipped','cancelled', undefined]) assert.throws(() => assertJobResults({...rows,go:{result}}));
-  delete rows.browser; assert.throws(() => assertJobResults(rows));
+  for (const [expected, verify] of [[mandatoryJobs, assertJobResults], [browserParts, assertBrowserParts]]) {
+    const rows = Object.fromEntries(expected.map(k => [k,{result:'success'}]));
+    assert.doesNotThrow(() => verify(rows));
+    for (const key of expected) {
+      for (const result of ['failure','skipped','cancelled', undefined]) assert.throws(() => verify({...rows,[key]:{result}}));
+      const partial = {...rows}; delete partial[key]; assert.throws(() => verify(partial));
+    }
+    assert.throws(() => verify({...rows, additional:{result:'failure'}}));
+  }
+});
+
+test('compatibility browser evidence rejects any missing or empty report or raw-result group', t => {
+  const root = mkdtempSync(join(tmpdir(), 'browser-evidence-'));
+  t.after(() => rmSync(root, {force:true,recursive:true}));
+  const files = [];
+  for (const [report, raw] of browserEvidenceGroups) {
+    mkdirSync(join(root, report)); mkdirSync(join(root, raw));
+    files.push(join(root, report, 'index.html'), join(root, raw, 'case-result.json'));
+  }
+  for (const file of files) writeFileSync(file, 'fixture');
+  assert.doesNotThrow(() => assertBrowserEvidence(root));
+  for (const file of files) {
+    rmSync(file); assert.throws(() => assertBrowserEvidence(root), /Missing/);
+    writeFileSync(file, ''); assert.throws(() => assertBrowserEvidence(root), /Missing/);
+    writeFileSync(file, 'fixture');
+  }
+  // Earlier successful parts can be reused on a failed-only rerun, but a
+  // retained partial or expired source part must never become a green archive.
+  const [report, raw] = browserEvidenceGroups.at(-1);
+  rmSync(join(root, report), {recursive:true}); rmSync(join(root, raw), {recursive:true});
+  assert.throws(() => assertBrowserEvidence(root), /Missing complete browser report/);
 });
 
 test('reports cannot silently pass if the product journey or trace is absent', t => {

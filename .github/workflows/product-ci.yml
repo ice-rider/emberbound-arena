@@ -135,8 +135,132 @@ jobs:
       - name: Validate recruitment, probability intervals and four reference baskets
         working-directory: content/acquisition/v1
         run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_pool.py'
-  browser:
-    name: Product E2E and Allure
+  browser_api:
+    name: E2E / API, inventory and durable cycle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      guest-db:
+        image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+        env: { POSTGRES_USER: fixture, POSTGRES_DB: guest_test, POSTGRES_PASSWORD: local_fixture_only }
+        ports: ['5432/tcp']
+        options: --health-cmd "pg_isready -U fixture -d guest_test" --health-interval 2s --health-timeout 2s --health-retries 30
+    defaults: { run: { working-directory: qa } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - name: Prepare the same Python contract runtime
+        working-directory: backend
+        run: |
+          mkdir -p ../qa/out/bin
+          python3 -m venv "$RUNNER_TEMP/vertical-contract"
+          "$RUNNER_TEMP/vertical-contract/bin/pip" install --disable-pip-version-check -r ../contracts/battle/v1/requirements-test.txt
+          echo "QA_CONTRACT_PYTHON=$RUNNER_TEMP/vertical-contract/bin/python" >> "$GITHUB_ENV"
+      - name: Verify atomic hero upgrades in their own PostgreSQL database
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+          HERO_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/hero_test?sslmode=disable
+        run: |
+          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE hero_test'
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$HERO_TEST_DSN" -f "$f"; done
+          (cd ../backend && go test -mod=readonly -race -count=1 -v ./internal/heroupgradepg)
+      - name: Verify two guest browsers across a real API restart
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: |
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
+          (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
+          npx --no-install playwright test -c guest.config.mjs
+      - name: Migrate legacy equipment and play inventory against the real API
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+          INVENTORY_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/equipment_test?sslmode=disable
+        run: |
+          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE equipment_test'
+          python3 inventory/backfill.py
+          psql -X -v ON_ERROR_STOP=1 "$INVENTORY_TEST_DSN" -f ../backend/migrations/0008_practice.sql
+          "$QA_CONTRACT_PYTHON" inventory/acceptance.py out/bin/guest-api
+          "$QA_CONTRACT_PYTHON" inventory/battle_projection.py out/bin/guest-api
+      - name: Generate the played inventory Allure report
+        if: "${{ !cancelled() && hashFiles('qa/out/inventory-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/inventory-allure-results -o out/inventory-report
+      - name: Replay an authoritative campaign battle across a real API process restart
+        env:
+          CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: |
+          (cd ../backend && RECRUITMENT_TEST_DSN="$CAMPAIGN_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/recruitment... ./internal/campaignpg)
+          python3 campaign/restart.py out/bin/guest-api
+          python3 campaign/recruitment.py out/bin/guest-api
+          "$QA_CONTRACT_PYTHON" campaign/practice.py out/bin/guest-api
+          python3 campaign/hero_growth.py out/bin/guest-api
+          python3 campaign/owner_guard.py out/bin/guest-api
+          "$QA_CONTRACT_PYTHON" campaign/wave2_isolation.py out/bin/guest-api
+      - name: Audit the free collection economy end-to-end on two real accounts
+        env:
+          CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: python3 collection-audit/journey.py out/bin/guest-api
+      - name: Generate the collection economy audit report
+        if: "${{ !cancelled() && hashFiles('qa/out/collection-audit-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/collection-audit-allure-results -o out/collection-audit-report
+      - name: Generate the practice Allure report
+        if: "${{ !cancelled() && hashFiles('qa/out/practice-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/practice-allure-results -o out/practice-report
+      - name: Generate guest session Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report
+      - name: Play a capped day across two guests, a cold restart and cache outage
+        run: |
+          pg_bin="$(pg_config --bindir 2>/dev/null || true)"
+          if ! command -v redis-server >/dev/null || ! command -v redis-cli >/dev/null || ! test -x "$pg_bin/initdb"; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends redis-server postgresql-16
+            pg_bin=/usr/lib/postgresql/16/bin
+          fi
+          export QA_PG_BIN="$pg_bin"
+          node clean-results.mjs daily
+          npx --no-install playwright test -c daily.config.mjs
+      - name: Generate the daily-cycle Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/daily-allure-results -o out/daily-report
+      - name: Verify every expected report and raw result before a green shard
+        run: |
+          test -s out/inventory-report/index.html
+          test -s out/collection-audit-report/index.html
+          test -s out/practice-report/index.html
+          test -s out/guest-report/index.html
+          test -s out/daily-report/index.html
+          test -n "$(find out/inventory-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/collection-audit-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/practice-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/guest-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/daily-allure-results -type f -name '*-result.json' -print -quit)"
+      - name: Publish unique shard evidence including on red
+        if: "${{ !cancelled() }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence-part-api
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            qa/out/inventory-allure-results/
+            qa/out/collection-audit-allure-results/
+            qa/out/practice-allure-results/
+            qa/out/guest-allure-results/
+            qa/out/daily-allure-results/
+            qa/out/inventory-report/
+            qa/out/collection-audit-report/
+            qa/out/practice-report/
+            qa/out/guest-report/
+            qa/out/daily-report/
+  browser_campaign:
+    name: E2E / campaign UI
     needs: typescript
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -146,6 +270,186 @@ jobs:
         env: { POSTGRES_USER: fixture, POSTGRES_DB: guest_test, POSTGRES_PASSWORD: local_fixture_only }
         ports: ['5432/tcp']
         options: --health-cmd "pg_isready -U fixture -d guest_test" --health-interval 2s --health-timeout 2s --health-retries 30
+    defaults: { run: { working-directory: qa } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: product-dist, path: frontend/dist }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - name: Migrate private shard database and build real guest API
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: |
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
+          (cd ../backend && mkdir -p ../qa/out/bin && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
+      - name: Play campaign and recover a lost chest receipt on real PostgreSQL
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c campaign-ui.config.mjs
+      - name: Generate native campaign UI Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/campaign-ui-allure-results -o out/campaign-ui-report
+      - name: Verify every expected report and raw result before a green shard
+        run: |
+          test -s out/campaign-ui-report/index.html
+          test -n "$(find out/campaign-ui-allure-results -type f -name '*-result.json' -print -quit)"
+      - name: Publish unique shard evidence including on red
+        if: "${{ !cancelled() }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence-part-campaign
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            qa/out/campaign-ui-allure-results/
+            qa/out/campaign-ui-report/
+  browser_wave2:
+    name: E2E / Wave2 UI
+    needs: typescript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      guest-db:
+        image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+        env: { POSTGRES_USER: fixture, POSTGRES_DB: guest_test, POSTGRES_PASSWORD: local_fixture_only }
+        ports: ['5432/tcp']
+        options: --health-cmd "pg_isready -U fixture -d guest_test" --health-interval 2s --health-timeout 2s --health-retries 30
+    defaults: { run: { working-directory: qa } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: product-dist, path: frontend/dist }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - name: Migrate private shard database and build real guest API
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: |
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
+          (cd ../backend && mkdir -p ../qa/out/bin && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
+      - name: Play all twenty heroes in two real reward-free Wave2 encounters
+        env:
+          WAVE2_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c wave2-ui.config.mjs
+      - name: Generate the actual Wave2 Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/wave2-ui-allure-results -o out/wave2-ui-report
+      - name: Verify every expected report and raw result before a green shard
+        run: |
+          test -s out/wave2-ui-report/index.html
+          test -n "$(find out/wave2-ui-allure-results -type f -name '*-result.json' -print -quit)"
+      - name: Publish unique shard evidence including on red
+        if: "${{ !cancelled() }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence-part-wave2
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            qa/out/wave2-ui-allure-results/
+            qa/out/wave2-ui-report/
+  browser_collection:
+    name: E2E / collection, upgrades and equipment UI
+    needs: typescript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      guest-db:
+        image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+        env: { POSTGRES_USER: fixture, POSTGRES_DB: guest_test, POSTGRES_PASSWORD: local_fixture_only }
+        ports: ['5432/tcp']
+        options: --health-cmd "pg_isready -U fixture -d guest_test" --health-interval 2s --health-timeout 2s --health-retries 30
+    defaults: { run: { working-directory: qa } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: product-dist, path: frontend/dist }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - name: Migrate private shard database and build real guest API
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: |
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
+          (cd ../backend && mkdir -p ../qa/out/bin && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
+      - name: Play a connected free collection loop in the native game and restart the API
+        env:
+          COLLECTION_AUDIT_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c collection-audit.config.mjs
+      - name: Generate the native collection economy audit report
+        if: "${{ !cancelled() && hashFiles('qa/out/collection-audit-ui-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/collection-audit-ui-allure-results -o out/collection-audit-ui-report
+      - name: Hero upgrade UI using real quotes, recovery and profile isolation
+        env:
+          UPGRADE_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c upgrade.config.mjs
+      - name: Earn, recruit, recover, deploy and isolate real heroes
+        env:
+          COLLECTION_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c collection.config.mjs
+      - name: Generate collection Allure report
+        if: always()
+        run: npx --no-install allure generate --clean --single-file out/collection-allure-results -o out/collection-report
+      - name: Play earned equipment, rank, stale quote and owner-safe recovery
+        env:
+          EQUIPMENT_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c equipment.config.mjs
+      - name: Generate equipment UI Allure report
+        if: "${{ !cancelled() && hashFiles('qa/out/equipment-allure-results/*') != '' }}"
+        run: npx --no-install allure generate --clean --single-file out/equipment-allure-results -o out/equipment-ui-report
+      - name: Generate hero upgrade UI Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/upgrade-allure-results -o out/upgrade-report
+      - name: Verify every expected report and raw result before a green shard
+        run: |
+          test -s out/collection-audit-ui-report/index.html
+          test -s out/upgrade-report/index.html
+          test -s out/equipment-ui-report/index.html
+          test -s out/collection-report/index.html
+          test -n "$(find out/collection-audit-ui-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/upgrade-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/equipment-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/collection-allure-results -type f -name '*-result.json' -print -quit)"
+      - name: Publish unique shard evidence including on red
+        if: "${{ !cancelled() }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence-part-collection
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            qa/out/collection-audit-ui-allure-results/
+            qa/out/upgrade-allure-results/
+            qa/out/equipment-allure-results/
+            qa/out/collection-allure-results/
+            qa/out/collection-audit-ui-report/
+            qa/out/upgrade-report/
+            qa/out/equipment-ui-report/
+            qa/out/collection-report/
+  browser_battles:
+    name: E2E / product, battle and reporter
+    needs: typescript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     defaults: { run: { working-directory: qa } }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -167,114 +471,6 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/vertical-contract"
           "$RUNNER_TEMP/vertical-contract/bin/pip" install --disable-pip-version-check -r ../contracts/battle/v1/requirements-test.txt
           echo "QA_CONTRACT_PYTHON=$RUNNER_TEMP/vertical-contract/bin/python" >> "$GITHUB_ENV"
-      - name: Verify atomic hero upgrades in their own PostgreSQL database
-        env:
-          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-          HERO_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/hero_test?sslmode=disable
-        run: |
-          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE hero_test'
-          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$HERO_TEST_DSN" -f "$f"; done
-          (cd ../backend && go test -mod=readonly -race -count=1 -v ./internal/heroupgradepg)
-      - name: Verify two guest browsers across a real API restart
-        env:
-          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: |
-          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -f "$f"; done
-          (cd ../backend && go build -mod=readonly -trimpath -o ../qa/out/bin/guest-api ./cmd/api)
-          npx --no-install playwright test -c guest.config.mjs
-      - name: Migrate legacy equipment and play inventory against the real API
-        env:
-          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-          INVENTORY_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/equipment_test?sslmode=disable
-        run: |
-          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE equipment_test'
-          python3 inventory/backfill.py
-          psql -X -v ON_ERROR_STOP=1 "$INVENTORY_TEST_DSN" -f ../backend/migrations/0008_practice.sql
-          "$QA_CONTRACT_PYTHON" inventory/acceptance.py out/bin/guest-api
-          "$QA_CONTRACT_PYTHON" inventory/battle_projection.py out/bin/guest-api
-      - name: Generate the played inventory Allure report
-        if: "${{ !cancelled() && hashFiles('qa/out/inventory-allure-results/*') != '' }}"
-        run: npx --no-install allure generate --clean --single-file out/inventory-allure-results -o out/inventory-report
-      - name: Replay an authoritative campaign battle across a real API process restart
-        env:
-          CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: |
-          (cd ../backend && RECRUITMENT_TEST_DSN="$CAMPAIGN_TEST_DSN" go test -mod=readonly -race -count=1 -v ./internal/recruitment... ./internal/campaignpg)
-          python3 campaign/restart.py out/bin/guest-api
-          python3 campaign/recruitment.py out/bin/guest-api
-          "$QA_CONTRACT_PYTHON" campaign/practice.py out/bin/guest-api
-          python3 campaign/hero_growth.py out/bin/guest-api
-          python3 campaign/owner_guard.py out/bin/guest-api
-          "$QA_CONTRACT_PYTHON" campaign/wave2_isolation.py out/bin/guest-api
-      - name: Audit the free collection economy end-to-end on two real accounts
-        env:
-          CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: python3 collection-audit/journey.py out/bin/guest-api
-      - name: Generate the collection economy audit report
-        if: "${{ !cancelled() && hashFiles('qa/out/collection-audit-allure-results/*') != '' }}"
-        run: npx --no-install allure generate --clean --single-file out/collection-audit-allure-results -o out/collection-audit-report
-      - name: Play a connected free collection loop in the native game and restart the API
-        env:
-          COLLECTION_AUDIT_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: npx --no-install playwright test -c collection-audit.config.mjs
-      - name: Generate the native collection economy audit report
-        if: "${{ !cancelled() && hashFiles('qa/out/collection-audit-ui-allure-results/*') != '' }}"
-        run: npx --no-install allure generate --clean --single-file out/collection-audit-ui-allure-results -o out/collection-audit-ui-report
-      - name: Generate the practice Allure report
-        if: "${{ !cancelled() && hashFiles('qa/out/practice-allure-results/*') != '' }}"
-        run: npx --no-install allure generate --clean --single-file out/practice-allure-results -o out/practice-report
-      - name: Play campaign and recover a lost chest receipt on real PostgreSQL
-        env:
-          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: npx --no-install playwright test -c campaign-ui.config.mjs
-      - name: Play all twenty heroes in two real reward-free Wave2 encounters
-        env:
-          WAVE2_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: npx --no-install playwright test -c wave2-ui.config.mjs
-      - name: Generate the actual Wave2 Allure report
-        if: "${{ !cancelled() }}"
-        run: npx --no-install allure generate --clean --single-file out/wave2-ui-allure-results -o out/wave2-ui-report
-      - name: Hero upgrade UI using real quotes, recovery and profile isolation
-        env:
-          UPGRADE_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: npx --no-install playwright test -c upgrade.config.mjs
-      - name: Earn, recruit, recover, deploy and isolate real heroes
-        env:
-          COLLECTION_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: npx --no-install playwright test -c collection.config.mjs
-      - name: Generate collection Allure report
-        if: always()
-        run: npx --no-install allure generate --clean --single-file out/collection-allure-results -o out/collection-report
-      - name: Play earned equipment, rank, stale quote and owner-safe recovery
-        env:
-          EQUIPMENT_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
-        run: npx --no-install playwright test -c equipment.config.mjs
-      - name: Generate equipment UI Allure report
-        if: "${{ !cancelled() && hashFiles('qa/out/equipment-allure-results/*') != '' }}"
-        run: npx --no-install allure generate --clean --single-file out/equipment-allure-results -o out/equipment-ui-report
-      - name: Generate hero upgrade UI Allure report
-        if: "${{ !cancelled() }}"
-        run: npx --no-install allure generate --clean --single-file out/upgrade-allure-results -o out/upgrade-report
-      - name: Generate native campaign UI Allure report
-        if: "${{ !cancelled() }}"
-        run: npx --no-install allure generate --clean --single-file out/campaign-ui-allure-results -o out/campaign-ui-report
-      - name: Generate guest session Allure report
-        if: "${{ !cancelled() }}"
-        run: npx --no-install allure generate --clean --single-file out/guest-allure-results -o out/guest-report
-      - name: Play a capped day across two guests, a cold restart and cache outage
-        run: |
-          pg_bin="$(pg_config --bindir 2>/dev/null || true)"
-          if ! command -v redis-server >/dev/null || ! command -v redis-cli >/dev/null || ! test -x "$pg_bin/initdb"; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends redis-server postgresql-16
-            pg_bin=/usr/lib/postgresql/16/bin
-          fi
-          export QA_PG_BIN="$pg_bin"
-          node clean-results.mjs daily
-          npx --no-install playwright test -c daily.config.mjs
-      - name: Generate the daily-cycle Allure report
-        if: "${{ !cancelled() }}"
-        run: npx --no-install allure generate --clean --single-file out/daily-allure-results -o out/daily-report
       - name: Product-owned mobile/desktop journeys on built dist
         working-directory: frontend
         run: npm run test:e2e
@@ -292,57 +488,90 @@ jobs:
       - name: Generate and verify synthetic report
         if: "${{ !cancelled() }}"
         run: npm run report && node assert-evidence.mjs
-      - name: Publish browser evidence including on red
-        id: evidence
+      - name: Verify every expected report and raw result before a green shard
+        run: |
+          test -s out/report/index.html
+          test -s out/product-report/index.html
+          test -s out/battle-report/index.html
+          test -n "$(find out/allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/product-allure-results -type f -name '*-result.json' -print -quit)"
+          test -n "$(find out/battle-allure-results -type f -name '*-result.json' -print -quit)"
+      - name: Publish unique shard evidence including on red
         if: "${{ !cancelled() }}"
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: browser-evidence
+          name: browser-evidence-part-battles
           overwrite: true
           retention-days: 7
           if-no-files-found: error
           path: |
             qa/out/allure-results/
+            qa/out/product-allure-results/
+            qa/out/battle-allure-results/
             qa/out/report/
+            qa/out/product-report/
+            qa/out/battle-report/
             qa/out/playwright/**/trace.zip
             qa/out/playwright/**/*.png
-            qa/out/product-allure-results/
-            qa/out/product-report/
             qa/out/product-playwright/**/trace.zip
             qa/out/product-playwright/**/*.png
-            qa/out/collection-audit-report/
-            qa/out/collection-audit-allure-results/
-            qa/out/collection-audit-ui-allure-results/
-            qa/out/collection-audit-ui-report/
-            qa/out/practice-report/
-            qa/out/practice-allure-results/
-            qa/out/inventory-report/
-            qa/out/inventory-allure-results/
-            qa/out/guest-allure-results/
-            qa/out/guest-report/
-            qa/out/daily-allure-results/
-            qa/out/daily-report/
-            qa/out/campaign-ui-allure-results/
-            qa/out/campaign-ui-report/
-            qa/out/wave2-ui-allure-results/
-            qa/out/wave2-ui-report/
-            qa/out/upgrade-allure-results/
-            qa/out/upgrade-report/
-            qa/out/equipment-allure-results/
-            qa/out/equipment-ui-report/
-            qa/out/collection-allure-results/
-            qa/out/collection-report/
-            qa/out/battle-allure-results/
-            qa/out/battle-report/
             qa/out/battle-playwright/**/trace.zip
             qa/out/battle-playwright/**/*.png
+  browser:
+    name: Product E2E and Allure
+    if: always()
+    needs: [browser_api, browser_campaign, browser_wave2, browser_collection, browser_battles]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      # Stable part names are scoped to this workflow run. Re-run failed jobs
+      # retains the successful shards; a re-executed shard overwrites its own part.
+      # Keep the original parts for their full retention window so reruns work.
+      - name: Download retained nonoverlapping browser evidence
+        id: parts
+        if: "${{ !cancelled() }}"
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: browser-evidence-part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/browser-evidence
+      - name: Require every browser shard and all expected report groups
+        if: "${{ !cancelled() }}"
+        env: { RESULTS: "${{ toJSON(needs) }}" }
+        run: |
+          node qa/assert-job-results.mjs --browser-parts
+          node qa/assert-browser-evidence.mjs "$RUNNER_TEMP/browser-evidence"
+      - name: Publish the complete compatibility artifact only on green
+        id: evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence
+          path: ${{ runner.temp }}/browser-evidence/
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
       - if: "${{ !cancelled() && steps.evidence.outputs.artifact-url != '' }}"
         env: { URL: "${{ steps.evidence.outputs.artifact-url }}" }
         run: printf '[Product + played battles + fixture Allure HTML, screenshots and traces](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain partial diagnostics without replacing complete evidence
+        id: diagnostics
+        if: "${{ failure() && !cancelled() && steps.parts.outcome == 'success' }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-evidence-red-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser-evidence/
+          overwrite: true
+          retention-days: 2
+          if-no-files-found: warn
+      - if: "${{ !cancelled() && steps.diagnostics.outputs.artifact-url != '' }}"
+        env: { URL: "${{ steps.diagnostics.outputs.artifact-url }}" }
+        run: printf '[Incomplete browser diagnostics; may include retained earlier shard results](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
   required:
     name: Product CI / required
     if: always()
-    needs: [readiness, go, typescript, storage, contracts, browser]
+    needs: [readiness, go, typescript, storage, contracts, browser_api, browser_campaign, browser_wave2, browser_collection, browser_battles, browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
