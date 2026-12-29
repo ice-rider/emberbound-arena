@@ -1,0 +1,1291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Battle v3 authoritative training replay",
+  "description": "Authoritative Classic effects training replay; strict typed payloads, sparse events, semantic origin IDs separate from display seq. No private entropy or reward state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractVersion",
+    "battleId",
+    "rulesVersion",
+    "catalogVersion",
+    "effectsVersion",
+    "snapshotId",
+    "catalogSnapshot",
+    "tickMs",
+    "endTick",
+    "initialFighters",
+    "events",
+    "outcome",
+    "reason"
+  ],
+  "properties": {
+    "contractVersion": {
+      "const": "battle.v3"
+    },
+    "battleId": {
+      "$ref": "#/$defs/id"
+    },
+    "rulesVersion": {
+      "const": "classic-effects-v3"
+    },
+    "catalogVersion": {
+      "const": "roster.v1-shoal.v1-wave2.v1"
+    },
+    "effectsVersion": {
+      "const": "effects.v1"
+    },
+    "snapshotId": {
+      "$ref": "#/$defs/id"
+    },
+    "catalogSnapshot": {
+      "$ref": "#/$defs/catalogSnapshot"
+    },
+    "tickMs": {
+      "const": 50
+    },
+    "endTick": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1800
+    },
+    "initialFighters": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/fighter"
+      }
+    },
+    "events": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 100000,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "outcome": {
+      "enum": [
+        "attacker",
+        "defender",
+        "draw"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "time_limit",
+        "elimination"
+      ]
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+    },
+    "effectId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "maybeHash": {
+      "type": "string",
+      "pattern": "^(|[0-9a-f]{64})$"
+    },
+    "maybeId": {
+      "type": "string",
+      "pattern": "^(|[a-z][a-z0-9._-]{0,63})$"
+    },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "originId",
+        "rootId",
+        "parentOriginId",
+        "sourceId",
+        "targetId",
+        "skillId",
+        "effectId",
+        "tokenKind",
+        "bindingId",
+        "depth",
+        "periodOrdinal"
+      ],
+      "properties": {
+        "originId": {
+          "$ref": "#/$defs/hash"
+        },
+        "rootId": {
+          "$ref": "#/$defs/hash"
+        },
+        "parentOriginId": {
+          "$ref": "#/$defs/maybeHash"
+        },
+        "sourceId": {
+          "$ref": "#/$defs/id"
+        },
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "skillId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "effectId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "tokenKind": {
+          "enum": [
+            "direct",
+            "binding"
+          ]
+        },
+        "bindingId": {
+          "$ref": "#/$defs/maybeId"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "periodOrdinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1800
+        }
+      }
+    },
+    "modifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "originId",
+        "sourceId",
+        "targetId",
+        "skillId",
+        "effectId",
+        "groupId",
+        "factorBps",
+        "startTick",
+        "endTick"
+      ],
+      "properties": {
+        "originId": {
+          "$ref": "#/$defs/hash"
+        },
+        "sourceId": {
+          "$ref": "#/$defs/id"
+        },
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "skillId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "effectId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "groupId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "factorBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20000
+        },
+        "startTick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1800
+        },
+        "endTick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3602
+        }
+      }
+    },
+    "shield": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "originId",
+        "sourceId",
+        "targetId",
+        "skillId",
+        "effectId",
+        "points"
+      ],
+      "properties": {
+        "originId": {
+          "$ref": "#/$defs/hash"
+        },
+        "sourceId": {
+          "$ref": "#/$defs/id"
+        },
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "skillId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "effectId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      }
+    },
+    "damage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "channel",
+        "attack",
+        "coefficientBps",
+        "mitigation",
+        "outgoing",
+        "incoming",
+        "frozenOriginId",
+        "unshielded",
+        "shield",
+        "absorbed",
+        "hpIntent",
+        "actualLoss"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "channel": {
+          "enum": [
+            "physical",
+            "arcane"
+          ]
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "coefficientBps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "mitigation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "outgoing": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/modifier"
+          }
+        },
+        "incoming": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/modifier"
+          }
+        },
+        "frozenOriginId": {
+          "$ref": "#/$defs/maybeHash"
+        },
+        "unshielded": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 160000000
+        },
+        "shield": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/shield"
+            }
+          ]
+        },
+        "absorbed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "hpIntent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 160000000
+        },
+        "actualLoss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "heal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "attack",
+        "coefficientBps",
+        "amount"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "coefficientBps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        }
+      }
+    },
+    "hp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetId",
+        "before",
+        "after",
+        "damage",
+        "heal",
+        "knockout",
+        "primaryLossOriginId"
+      ],
+      "properties": {
+        "targetId": {
+          "$ref": "#/$defs/id"
+        },
+        "before": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "damage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "heal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "knockout": {
+          "type": "boolean"
+        },
+        "primaryLossOriginId": {
+          "$ref": "#/$defs/maybeHash"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "transition",
+        "reason",
+        "op",
+        "selected",
+        "startTick",
+        "endTick",
+        "dispellable",
+        "sourceDeath",
+        "priority",
+        "groupId",
+        "factorBps",
+        "points",
+        "period",
+        "channel",
+        "coefficientBps"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "transition": {
+          "enum": [
+            "applied",
+            "waiting",
+            "promoted",
+            "suppressed",
+            "ended",
+            "rejected"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "",
+            "stack-limit",
+            "stack-slot",
+            "expired",
+            "target-ko",
+            "source-ko",
+            "dispelled",
+            "replaced",
+            "depleted",
+            "battle-end"
+          ]
+        },
+        "op": {
+          "enum": [
+            "modify",
+            "shield",
+            "control",
+            "dot"
+          ]
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "startTick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1801
+        },
+        "endTick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3602
+        },
+        "dispellable": {
+          "type": "boolean"
+        },
+        "sourceDeath": {
+          "enum": [
+            "remove",
+            "persist"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "groupId": {
+          "$ref": "#/$defs/maybeId"
+        },
+        "factorBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20000
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "period": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1800
+        },
+        "channel": {
+          "enum": [
+            "",
+            "physical",
+            "arcane"
+          ]
+        },
+        "coefficientBps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "dispel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "transition",
+        "removes",
+        "appliesAt"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "transition": {
+          "enum": [
+            "scheduled",
+            "applied",
+            "cancelled"
+          ]
+        },
+        "removes": {
+          "enum": [
+            "modify",
+            "shield",
+            "dot",
+            "control"
+          ]
+        },
+        "appliesAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1801
+        }
+      }
+    },
+    "reaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reactionId",
+        "rootId",
+        "parentOriginId",
+        "bindingId",
+        "ownerId",
+        "lockedEnemyId",
+        "depth",
+        "due",
+        "actualLoss",
+        "transition",
+        "targets",
+        "reason"
+      ],
+      "properties": {
+        "reactionId": {
+          "$ref": "#/$defs/hash"
+        },
+        "rootId": {
+          "$ref": "#/$defs/hash"
+        },
+        "parentOriginId": {
+          "$ref": "#/$defs/hash"
+        },
+        "bindingId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "ownerId": {
+          "$ref": "#/$defs/id"
+        },
+        "lockedEnemyId": {
+          "$ref": "#/$defs/maybeId"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "due": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1801
+        },
+        "actualLoss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "transition": {
+          "enum": [
+            "admitted",
+            "executed",
+            "cancelled"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "reason": {
+          "enum": [
+            "",
+            "owner-ko",
+            "no-target",
+            "battle-end"
+          ]
+        }
+      }
+    },
+    "energyEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "points"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        }
+      }
+    },
+    "intrinsicEnergy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "points",
+        "skillId",
+        "ordinal",
+        "originId",
+        "releaseTick"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "regen",
+            "signature-cost",
+            "basic-hit",
+            "net-hp-loss"
+          ]
+        },
+        "points": {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "skillId": {
+          "$ref": "#/$defs/maybeId"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "originId": {
+          "$ref": "#/$defs/maybeHash"
+        },
+        "releaseTick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1920
+        }
+      }
+    },
+    "energy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actorId",
+        "stage",
+        "before",
+        "after",
+        "effects",
+        "intrinsic"
+      ],
+      "properties": {
+        "actorId": {
+          "$ref": "#/$defs/id"
+        },
+        "stage": {
+          "enum": [
+            "boundary",
+            "declaration",
+            "settlement"
+          ]
+        },
+        "before": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "effects": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/energyEffect"
+          }
+        },
+        "intrinsic": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/intrinsicEnergy"
+          }
+        }
+      }
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actorId",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "actorId": {
+          "$ref": "#/$defs/id"
+        },
+        "from": {
+          "$ref": "#/$defs/position"
+        },
+        "to": {
+          "$ref": "#/$defs/position"
+        }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actorId",
+        "skillId",
+        "ordinal",
+        "castId",
+        "rootId",
+        "targets",
+        "transition",
+        "reason",
+        "windupTicks",
+        "recoveryTicks",
+        "releaseTick",
+        "lostTargets"
+      ],
+      "properties": {
+        "actorId": {
+          "$ref": "#/$defs/id"
+        },
+        "skillId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "castId": {
+          "$ref": "#/$defs/hash"
+        },
+        "rootId": {
+          "$ref": "#/$defs/maybeHash"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "transition": {
+          "enum": [
+            "declared",
+            "released",
+            "cancelled"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "",
+            "target-ko",
+            "out-of-range",
+            "source-ko",
+            "time-limit",
+            "battle-end"
+          ]
+        },
+        "windupTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "recoveryTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "releaseTick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1920
+        },
+        "lostTargets": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "move"
+            },
+            "data": {
+              "$ref": "#/$defs/move"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "cast"
+            },
+            "data": {
+              "$ref": "#/$defs/cast"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "damage-resolved"
+            },
+            "data": {
+              "$ref": "#/$defs/damage"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "heal-resolved"
+            },
+            "data": {
+              "$ref": "#/$defs/heal"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "hp-settled"
+            },
+            "data": {
+              "$ref": "#/$defs/hp"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "status"
+            },
+            "data": {
+              "$ref": "#/$defs/status"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "dispel"
+            },
+            "data": {
+              "$ref": "#/$defs/dispel"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "reaction"
+            },
+            "data": {
+              "$ref": "#/$defs/reaction"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "tick",
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999
+            },
+            "tick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1800
+            },
+            "kind": {
+              "const": "energy-settled"
+            },
+            "data": {
+              "$ref": "#/$defs/energy"
+            }
+          }
+        }
+      ]
+    },
+    "fighter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fighterId",
+        "heroId",
+        "school",
+        "role",
+        "side",
+        "slot",
+        "hp",
+        "maxHp",
+        "energy",
+        "maxEnergy",
+        "attack",
+        "defense",
+        "resistance",
+        "intervalTicks",
+        "rangeBands",
+        "position",
+        "signatureId",
+        "secondaryId"
+      ],
+      "properties": {
+        "fighterId": {
+          "$ref": "#/$defs/id"
+        },
+        "heroId": {
+          "enum": [
+            "brannoc",
+            "drost",
+            "elun",
+            "iven",
+            "kirsa",
+            "neme",
+            "orra",
+            "saeli",
+            "tovrin",
+            "vey"
+          ]
+        },
+        "school": {
+          "enum": [
+            "fold",
+            "tide",
+            "kiln",
+            "vault"
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/effectId"
+        },
+        "side": {
+          "enum": [
+            "attacker",
+            "defender"
+          ]
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "hp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "maxHp": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "energy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "maxEnergy": {
+          "const": 100
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "defense": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "resistance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "intervalTicks": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 240
+        },
+        "rangeBands": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "position": {
+          "$ref": "#/$defs/position"
+        },
+        "signatureId": {
+          "$ref": "#/$defs/effectId"
+        },
+        "secondaryId": {
+          "$ref": "#/$defs/maybeId"
+        }
+      }
+    },
+    "catalogSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rosterSha256",
+        "shoalSha256",
+        "wave2Sha256",
+        "effectsSha256",
+        "adapterVersion",
+        "scheduleVersion",
+        "scheduleSha256",
+        "worldVersion"
+      ],
+      "properties": {
+        "rosterSha256": {
+          "const": "dd336337476e8ea2231dbe7376febc18f9d0d049ffd63c8cd668aa681d3256b1"
+        },
+        "shoalSha256": {
+          "const": "ca5580910cac74d611d142af979c256b86b5574a35f5db00513720d7f0c3b3ca"
+        },
+        "wave2Sha256": {
+          "const": "0cf121117ac8b12a23b60e1f604fa750cf64bae10543721089599d88ba4c0f90"
+        },
+        "effectsSha256": {
+          "const": "e727c2f22a89c58812a300a238abb950255d8911a4308f415d76418374c116d4"
+        },
+        "adapterVersion": {
+          "const": "classic-baseline-v1"
+        },
+        "scheduleVersion": {
+          "const": "starter-kits.v1"
+        },
+        "scheduleSha256": {
+          "const": "819897aa0315bee1b63fd12f8c6e532bf3cd739dea5a40089b82b343a69c4340"
+        },
+        "worldVersion": {
+          "const": "classic-snapshot-world-v1"
+        }
+      }
+    }
+  }
+}

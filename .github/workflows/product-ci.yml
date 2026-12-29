@@ -37,6 +37,20 @@ jobs:
           files="$(gofmt -l .)"
           if [[ -n "$files" ]]; then printf '%s\n' "$files"; exit 1; fi
       - run: go vet -mod=readonly ./...
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - name: Compare complete v3 native/WASM response bytes and real JS host
+        run: |
+          mkdir -p "$RUNNER_TEMP/v3-native" "$RUNNER_TEMP/v3-wasm"
+          EFFECTS_TEST_REPLAY_DIR="$RUNNER_TEMP/v3-native" go test -mod=readonly -count=1 -v -run TestCompleteTrainingNativeWASM ./internal/effectstraining
+          EFFECTS_TEST_REPLAY_DIR="$RUNNER_TEMP/v3-wasm" GOMAXPROCS=1 GOOS=js GOARCH=wasm go test -mod=readonly -count=1 -v -run TestCompleteTrainingNativeWASM -exec "$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./internal/effectstraining
+          cmp "$RUNNER_TEMP/v3-native/world-1.json" "$RUNNER_TEMP/v3-wasm/world-1.json"
+          cmp "$RUNNER_TEMP/v3-native/world-2.json" "$RUNNER_TEMP/v3-wasm/world-2.json"
+          GOOS=js GOARCH=wasm go build -mod=readonly -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/effects.wasm" ./cmd/effects-wasm
+          GOMAXPROCS=1 node ../qa/campaign/effects_wasm_smoke.cjs "$RUNNER_TEMP/effects.wasm" "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$RUNNER_TEMP/v3-native/world-1.json"
+          sha256sum "$RUNNER_TEMP/v3-native/"*.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: v3-training-replays, path: '${{ runner.temp }}/v3-native/', if-no-files-found: error, retention-days: 7 }
       - name: golangci-lint including staticcheck
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with: { version: v2.16.0, working-directory: backend }
@@ -207,6 +221,16 @@ jobs:
           python3 campaign/hero_growth.py out/bin/guest-api
           python3 campaign/owner_guard.py out/bin/guest-api
           "$QA_CONTRACT_PYTHON" campaign/wave2_isolation.py out/bin/guest-api
+      - name: Verify actual v3 training and unchanged PostgreSQL archive across API restart
+        env:
+          GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+          EFFECTS_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/effects_test?sslmode=disable
+        run: |
+          psql -X -v ON_ERROR_STOP=1 "$GUEST_TEST_DSN" -c 'CREATE DATABASE effects_test'
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$EFFECTS_TEST_DSN" -f "$f"; done
+          "$QA_CONTRACT_PYTHON" campaign/effects_isolation.py out/bin/guest-api | tee out/v3-pg-isolation.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: v3-pg-isolation, path: qa/out/v3-pg-isolation.json, if-no-files-found: error, retention-days: 7 }
       - name: Audit the free collection economy end-to-end on two real accounts
         env:
           CAMPAIGN_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable

@@ -111,6 +111,10 @@ func serve() error {
 	if err != nil {
 		return err
 	}
+	effectsRoutes, err := effectsTrainingRoutes(catalogPath, poolPath)
+	if err != nil {
+		return err
+	}
 	recruits := recruitment.Service{Rules: rules, Reader: recruitmentpg.Store{DB: db}, Commands: ledger.Service[recruitment.Port]{Auth: guests, Store: ledgerpg.New(db, recruitmentpg.Bind)}, Roll: recruitment.RandomRoll}
 	rates := make(map[string]int64, len(routeCatalog.Nodes))
 	for _, n := range routeCatalog.Nodes {
@@ -129,7 +133,7 @@ func serve() error {
 	campaignService := campaign.Service{Catalog: routeCatalog, HasHero: extended.HasHero, Engine: trialengine.Engine{Catalog: extended, Equipment: gearRules}, Reader: campStore, Ledger: ledger.Service[campaign.Tx]{Auth: guests, Store: ledgerpg.New(db, campStore.Bind)}}
 	growth := heroupgrade.Service{Auth: guests, View: heroupgradepg.Snapshot{DB: db}, Stats: heroupgrade.CatalogStats(extended),
 		Commands: ledger.Service[heroupgrade.OwnedHero]{Auth: guests, Store: ledgerpg.New(db, heroupgradepg.Bind)}}
-	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService), api.HeroUpgradeRoutes(growth), api.IdleRoutes(chest), api.RecruitmentRoutes(recruits), inventoryRoutes(db, guests, extended, gearRules), practiceRoutes(db, guests, extended, gearRules), wave2Routes)
+	handler := api.Routes(readiness, api.Simulation[battle.ResultV2](service, 4), profiles, dist, api.CampaignRoutes(campaignService), api.HeroUpgradeRoutes(growth), api.IdleRoutes(chest), api.RecruitmentRoutes(recruits), inventoryRoutes(db, guests, extended, gearRules), practiceRoutes(db, guests, extended, gearRules), wave2Routes, effectsRoutes)
 	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
