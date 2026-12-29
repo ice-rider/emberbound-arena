@@ -97,6 +97,16 @@ function meters(
   c.translate(Math.round(x - width / 2), Math.round(y));
   c.fillStyle = "#151922";
   c.fillRect(-1, -1, width + 2, height + 5);
+  // Same luminance across teams: shape alone must identify an ally or opponent.
+  c.save();
+  c.translate(-5.5, height / 2);
+  if (f.side === "defender") c.rotate(Math.PI / 4);
+  c.fillStyle = "#f4ead6";
+  c.strokeStyle = "#151922";
+  c.lineWidth = 1.4;
+  c.fillRect(-2.6, -2.6, 5.2, 5.2);
+  c.strokeRect(-2.6, -2.6, 5.2, 5.2);
+  c.restore();
   c.fillStyle = f.side === "attacker" ? "#87e2bc" : "#fc8d7f";
   c.fillRect(0, 0, width * (f.hp / f.maxHp), height);
   c.fillStyle = "#e7b864";
@@ -285,7 +295,7 @@ export function paintBattle(
     c.globalAlpha = opacity;
     const unit = p.size / m.heroCell;
     c.drawImage(
-      a.extra?.ids.has(f.heroId) ? a.extra.heroes : a.heroes,
+      a.sheetFor(f.heroId).heroes,
       m.poses[pose] * m.heroCell,
       sprite.row * m.heroCell,
       m.heroCell,

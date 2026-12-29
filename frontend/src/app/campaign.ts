@@ -6,6 +6,7 @@ import {
   submitBattle,
   message,
   ownerChanged,
+  readWallet,
   type BattleReceipt,
 } from "../features/campaign/index.js";
 import type { Battlefield } from "../widgets/battlefield/index.js";
@@ -35,7 +36,7 @@ export async function renderNative(
   const skillNames = Object.fromEntries(
     state.catalog.heroes.map((h) => [h.signature.id, h.signature.display]),
   );
-  const onBattle = async (r: BattleReceipt, name: string) => {
+  const mountReceipt = async (r: BattleReceipt, name: string) => {
     const { mountBattlefield } =
       await import("../widgets/battlefield/index.js");
     const { showDebrief } = await import("../widgets/battle-result/index.js");
@@ -47,6 +48,9 @@ export async function renderNative(
       new URL("../art/battle/v1/", import.meta.url),
       {
         signal,
+        authorize: async () => {
+          await readWallet(owner);
+        },
         arenaName: name,
         heroNames,
         skillNames,
@@ -93,6 +97,61 @@ export async function renderNative(
         field.dispose();
       },
     });
+  };
+  // The command is already committed and journaled; rendering is a separate
+  // retryable operation. Never turn a failed image into a new battle intent.
+  const onBattle = async (receipt: BattleReceipt, name: string) => {
+    const mapAgain = () => {
+      if (location.hash === "#campaign" || location.hash === "")
+        void draw(true);
+      else location.hash = "campaign";
+    };
+    async function renderReceipt() {
+      if (signal.aborted) return;
+      const panel = document.createElement("section");
+      panel.className = "eb-loading";
+      const heading = document.createElement("h1");
+      heading.id = "screen-title";
+      heading.tabIndex = -1;
+      heading.textContent = "Открываем запись боя…";
+      const copy = document.createElement("p");
+      copy.setAttribute("role", "status");
+      copy.textContent = "Загружаем поле боя.";
+      panel.append(heading, copy);
+      stage.replaceChildren(panel);
+      try {
+        // Prevent even a retry request on another owner's receipt. mountReceipt
+        // also rechecks after art loading, which can span an account switch.
+        await readWallet(owner);
+        signal.throwIfAborted();
+        await mountReceipt(receipt, name);
+      } catch (e) {
+        if (signal.aborted) return;
+        stage.replaceChildren(panel);
+        copy.setAttribute("role", "alert");
+        const changed = ownerChanged(e);
+        heading.textContent = changed
+          ? "Профиль сменился"
+          : "Запись боя сохранена";
+        copy.textContent = changed
+          ? message(e)
+          : "Сервер уже завершил бой. Не удалось открыть запись. Новая попытка не начнёт другой бой.";
+        if (!changed) {
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.textContent = "Повторить загрузку записи";
+          retry.onclick = () => void renderReceipt();
+          panel.append(retry);
+        }
+        const back = document.createElement("button");
+        back.type = "button";
+        back.textContent = changed ? "Обновить профиль" : "Вернуться к карте";
+        back.onclick = mapAgain;
+        panel.append(back);
+        heading.focus({ preventScroll: true });
+      }
+    }
+    await renderReceipt();
   };
   if (route !== "camp") {
     const { renderCampaign } = await import("../pages/campaign/index.js");

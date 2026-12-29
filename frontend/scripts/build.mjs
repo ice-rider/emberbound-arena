@@ -1,3 +1,4 @@
+import { writeAtlasIndex } from "./atlas-index.mjs";
 import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -72,6 +73,7 @@ const shoalArt = path.join(root, "../art/battle/shoal-v1");
   ])
     await cp(path.join(shoalArt, name), path.join(dest, name));
 }
+await writeAtlasIndex(path.join(dist, "art/battle"), ["v1", "shoal-v1"]);
 // Each full-body illustration is requested only when the corresponding hero detail opens.
 const detailDir = path.join(dist, "art/hero-detail");
 await mkdir(detailDir, { recursive: true });

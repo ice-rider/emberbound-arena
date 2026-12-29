@@ -13,7 +13,7 @@ export async function nativeFormation(
   announce: (message: string) => void,
   redraw: () => void,
 ) {
-  const native = await nativeParty(state, frames, signal);
+  const native = await nativeParty(state, frames, signal, "all-owned");
   const { owner, map } = native;
   state = native.state;
   frames = native.frames;

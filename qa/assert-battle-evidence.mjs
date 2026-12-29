@@ -48,13 +48,70 @@ const bytes = (row, name) => {
   assert.ok(lstatSync(path).isFile());
   return readFileSync(path);
 };
+// Keep the original three journeys strict; the separate streaming scenarios
+// carry actual network observations rather than the old scripted combat receipts.
+const streaming = rows.filter((r) =>
+  r.fullName?.startsWith("atlas-stream.spec.mjs"),
+);
+const played = rows.filter((r) => !streaming.includes(r));
+assert.equal(streaming.length, 4, "Missing or repeated atlas checks");
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [1440, 900],
+]) {
+  const found = streaming.filter((r) => r.name.endsWith("isolation " + width));
+  assert.equal(found.length, 1);
+  assert.equal(found[0].status, "passed");
+  const rec = JSON.parse(bytes(found[0], "cold-boot-network"));
+  assert.deepEqual(rec.viewport, [width, height]);
+  assert.ok(rec.coldMs > 0 && rec.transfer.length && rec.serverCatalog);
+  assert.deepEqual(
+    rec.cold.sort(),
+    [
+      "index.v1.json",
+      "v1/manifest.json",
+      "v1/arena.webp",
+      "v1/fx.webp",
+      "v1/heroes.webp",
+      "v1/portraits.webp",
+    ]
+      .map((p) => "/art/battle/" + p)
+      .sort(),
+  );
+  assert.deepEqual(
+    rec.requestsAfter.sort(),
+    ["heroes.webp", "manifest.json", "portraits.webp"]
+      .map((p) => "/art/battle/shoal-v1/" + p)
+      .sort(),
+  );
+  const png = bytes(found[0], "actual-battle");
+  assert.deepEqual(
+    [png.readUInt32BE(16), png.readUInt32BE(20)],
+    [width, height],
+  );
+}
+const retry = streaming.find(
+  (r) =>
+    r.name ===
+    "Asset failure then navigation cancellation preserves real retry",
+);
+assert.equal(retry?.status, "passed");
+const failures = JSON.parse(bytes(retry, "failure-cancel-retry-network"));
 assert.equal(
-  rows.length,
+  failures.filter((p) => p === "/art/battle/index.v1.json").length,
+  3,
+);
+assert.ok(
+  failures.filter((p) => p === "/art/battle/shoal-v1/heroes.webp").length >= 2,
+);
+assert.equal(
+  played.length,
   cases.length,
   "Each browser journey must run once; skip/retry evidence is invalid",
 );
 for (const c of cases) {
-  const found = rows.filter((r) =>
+  const found = played.filter((r) =>
     r.labels?.some((l) => l.name === "parentSuite" && l.value === c.suite),
   );
   assert.equal(found.length, 1, c.tag);
@@ -105,5 +162,5 @@ assert.ok(
   "Allure report missing",
 );
 console.log(
-  "Verified 3 played journeys, receipts, viewport PNGs, traces and measured frame profile.",
+  "Verified 4 streaming scenarios, 3 played journeys, receipts, viewport PNGs, traces and measured frame profile.",
 );

@@ -11,6 +11,7 @@ export async function nativeParty(
   base: State,
   frames: Awaited<ReturnType<typeof loadFrames>>,
   signal: AbortSignal,
+  display: "deployed" | "all-owned" = "deployed",
 ) {
   const owner = await enter(),
     map = await readMap(owner),
@@ -20,7 +21,6 @@ export async function nativeParty(
     (id) => !base.catalog.heroes.some((h) => h.heroId === id),
   );
   const recruits = extra ? await shoalHeroes() : [];
-  const art = extra ? await loadFrames("shoal-v1") : undefined;
   signal.throwIfAborted();
   if (previous?.owner !== owner || previous.ids !== ids) {
     const catalog = {
@@ -38,12 +38,23 @@ export async function nativeParty(
     }
     previous = { owner, ids, state: { catalog, squad } };
   }
+  // Ownership is not a request for artwork. A returning player can own recruits
+  // without fielding any; only the full formation editor displays those reserves.
+  const state = previous.state;
+  const showRecruits =
+    display === "all-owned"
+      ? extra
+      : state.squad
+          .members()
+          .some((h) => recruits.some((r) => r.heroId === h.heroId));
+  const art = showRecruits ? await loadFrames("shoal-v1") : undefined;
+  signal.throwIfAborted();
   const use = (id: string) =>
     art && recruits.some((h) => h.heroId === id) ? art : frames;
   return {
     owner,
     map,
-    state: previous.state,
+    state,
     frames: {
       portrait: (id: string) => use(id).portrait(id),
       sprite: (id: string) => use(id).sprite(id),

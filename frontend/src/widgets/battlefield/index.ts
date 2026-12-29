@@ -13,6 +13,8 @@ export interface StageOptions {
   skillNames?: Readonly<Record<string, string>>;
   backToMap?: () => void;
   signal?: AbortSignal;
+  /** Revalidate a native owner after asynchronous decoding, before attaching its replay. */
+  authorize?: () => Promise<void>;
 }
 export interface Battlefield {
   dispose(): void;
@@ -42,7 +44,10 @@ export async function mountBattlefield(
   const art = await loadArt(
     assetFolder,
     [...replay.units.values()].map((f) => f.heroId),
+    options.signal,
   );
+  options.signal?.throwIfAborted();
+  if (options.authorize) await options.authorize();
   options.signal?.throwIfAborted();
   for (const f of replay.units.values())
     if (!Object.hasOwn(art.manifest.heroes, f.heroId))
@@ -87,9 +92,7 @@ export async function mountBattlefield(
       card.dataset.fighter = f.fighterId;
       const label = options.heroNames?.[f.heroId] ?? f.heroId;
       const row = art.manifest.heroes[f.heroId]!.row;
-      const portraits = art.extra?.ids.has(f.heroId)
-        ? art.extra.portraits
-        : art.portraits;
+      const portraits = art.sheetFor(f.heroId).portraits;
       const cols = portraits.naturalWidth / art.manifest.portraitCell;
       const face = document.createElement("span");
       face.className = "eb-face";

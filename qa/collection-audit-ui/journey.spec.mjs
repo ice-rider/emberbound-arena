@@ -186,6 +186,15 @@ async function battleOnMap(page, node, receipts, info, label) {
   await expect(page.locator(".eb-arena canvas")).toBeVisible();
   await expect(page.locator(".eb-party .eb-portrait")).toHaveCount(5);
   await expect(page.locator(".eb-party progress")).toHaveCount(10);
+  const names = await page.locator(".eb-party b").allTextContents();
+  expect(names).toHaveLength(5);
+  for (const name of names) expect(name).toMatch(/[А-Яа-яЁё]/u);
+  if (
+    r.battle.initialFighters.some(
+      (f) => f.heroId === "avren" && f.side === "attacker",
+    )
+  )
+    expect(names).toContain("Аврен");
   await info.attach(label, {
     body: await page.screenshot(),
     contentType: "image/png",
@@ -325,6 +334,44 @@ test("Earned ticket → elective recruit → equipped new fighter → actual 5×
       await dialog.getByRole("button", { name: "Закрыть" }).click();
     });
     await test.step("Deploy the new equipped hero in formation and observe real full battle replay", async () => {
+      // A fresh tab with the real earned Avren must not pull the Shoal sheets
+      // unless the reserve is shown in formation or deployed in an encounter.
+      const cold = await browser.newContext({
+        baseURL: base,
+        storageState: { cookies: await page.context().cookies(), origins: [] },
+      });
+      try {
+        const tab = await cold.newPage(),
+          requests = [];
+        tab.on("request", (r) => requests.push(new URL(r.url()).pathname));
+        await tab.goto("/");
+        await expect(tab.locator(".exp-patrol-unit")).toHaveCount(5);
+        expect(requests.some((p) => p.includes("/shoal-v1/"))).toBe(false);
+        expect(await tab.locator(".exp-count").innerText()).toBe("11");
+        const mapRequests = [...requests];
+        await tab.getByRole("link", { name: "Состав", exact: true }).click();
+        await expect(
+          tab.locator('.muster-pick[data-hero="avren"]'),
+        ).toBeVisible();
+        const formationExtras = requests
+          .slice(mapRequests.length)
+          .filter((p) => p.includes("/shoal-v1/"));
+        expect([...new Set(formationExtras)].sort()).toEqual(
+          ["heroes.webp", "manifest.json", "portraits.webp"]
+            .map((p) => "/art/battle/shoal-v1/" + p)
+            .sort(),
+        );
+        expect(requests.some((p) => p.includes("/hero-detail/"))).toBe(false);
+        await info.attach(
+          "Cold native map: owned Avren, starter-only deployment",
+          {
+            body: JSON.stringify({ mapRequests, formationExtras }),
+            contentType: "application/json",
+          },
+        );
+      } finally {
+        await cold.close();
+      }
       // The formation editor remains actual UI; no local-storage or state injection.
       await page.getByRole("link", { name: "Карта", exact: true }).click();
       await setTeam(page, ["avren", "vey", "iven", "saeli", "kirsa"]);
