@@ -596,6 +596,7 @@ jobs:
         run: |
           mkdir -p out/content-gate
           node content-gate/provenance.mjs > out/content-gate/provenance.json
+          node --test content-gate/assert-evidence.test.mjs
       - name: Verify three slow Chromium scenarios and real mobile WebKit smoke
         env:
           QA124_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
