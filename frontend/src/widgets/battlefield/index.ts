@@ -13,6 +13,8 @@ export interface StageOptions {
   skillNames?: Readonly<Record<string, string>>;
   backToMap?: () => void;
   signal?: AbortSignal;
+  /** Revalidate a native owner after asynchronous decoding, before attaching its replay. */
+  authorize?: () => Promise<void>;
 }
 export interface Battlefield {
   dispose(): void;
@@ -44,6 +46,8 @@ export async function mountBattlefield(
     [...replay.units.values()].map((f) => f.heroId),
     options.signal,
   );
+  options.signal?.throwIfAborted();
+  if (options.authorize) await options.authorize();
   options.signal?.throwIfAborted();
   for (const f of replay.units.values())
     if (!Object.hasOwn(art.manifest.heroes, f.heroId))
