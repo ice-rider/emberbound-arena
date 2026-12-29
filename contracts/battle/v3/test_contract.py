@@ -120,6 +120,34 @@ class Contract(unittest.TestCase):
                     for hits in permutations(vector["hits"]):
                         self.assertEqual(batch_oracle(vector, guards, hits), vector["expected"])
 
+    def test_reaction_competition_and_budget(self):
+        spec = load(HERE / "examples/reaction-vectors.json")
+        for rule in spec["competitions"]:
+            batch = spec["batches"][rule["batch"]]
+            with self.subTest(case=rule["name"]):
+                # One binding/owner/root and qualification tick per competition.
+                # Both impacts in each fixture share the root; only descendant
+                # action paths differ. Actual attribution is computed by the HP oracle.
+                self.assertEqual(len({tuple(h["rank"][3:-1]) for h in batch["hits"]}),1)
+                for hits in permutations(batch["hits"]):
+                    result = batch_oracle(batch,batch["guards"],hits)
+                    self.assertEqual((result["hp"],result["losses"],result["absorbed"]),
+                                     (batch["expectedHp"],batch["expectedLosses"],batch["expectedAbsorbed"]))
+                    def qualified(h):
+                        if rule["when"]=="damage-resolved":
+                            return h["amount"]>0
+                        return result["losses"].get(h["id"],0)>0
+                    eligible = [h for h in hits if qualified(h)]
+                    chosen = None if rule["alreadyConsumed"] or not eligible else min(
+                        eligible,key=lambda h:(-result["losses"].get(h["id"],0),h["rank"]))["id"]
+                    self.assertEqual(chosen,rule["winner"])
+                    # Count admission, not hits, eventual targets or outcomes.
+                    self.assertEqual(int(chosen is not None),rule["admitted"])
+        for case in spec["budgets"]:
+            with self.subTest(case=case["name"]):
+                self.assertEqual(case["tickBefore"]+case["admitted"]<=256
+                                 and case["battleBefore"]+case["admitted"]<=16384,case["allowed"])
+
     def test_action_token_discriminant(self):
         # The two author-chosen IDs are legal. They cannot shadow the direct
         # discriminator or each other, even with the same remaining path.
