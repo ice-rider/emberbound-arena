@@ -63,30 +63,121 @@ def check_old(dsn, profile, battle_id, first):
     return hashlib.sha256(receipt).hexdigest()
 
 
-def reject_corrupt_record(data):
-    # Mutate a genuine complete recording, not canned successful fixtures.
-    hit = next(i for i,e in enumerate(data["events"]) if e["kind"]=="damage-resolved" and e["data"]["actualLoss"]>0)
-    shield = next(i for i,e in enumerate(data["events"]) if e["kind"]=="damage-resolved" and e["data"]["shield"])
-    cases = (
-        lambda d:d.update(contractVersion="battle.v2"),
-        lambda d:d.update(rulesVersion="unknown-v3"),
-        lambda d:d["catalogSnapshot"].update(effectsSha256="0"*64),
-        lambda d:d.update(seed="0000000000000042"),
-        lambda d:d["events"][hit]["data"].update(actualLoss=0),
-        lambda d:d["events"][shield]["data"]["shield"].update(originId="f"*64),
-        lambda d:d["events"][hit]["data"]["origin"].update(rootId="f"*64),
-    )
-    for mutate in cases:
-        forged=copy.deepcopy(data);mutate(forged)
+def reject_corrupt_record(data, *, expect_reactions=False):
+    # Mutate genuine complete recordings, not canned successful fixtures.
+    events = data["events"]
+    hit = next(i for i,e in enumerate(events) if e["kind"] == "damage-resolved" and e["data"]["actualLoss"] > 0)
+    shield = next(i for i,e in enumerate(events) if e["kind"] == "damage-resolved" and e["data"]["shield"])
+    periodic = next(i for i,e in enumerate(events) if e["kind"] == "damage-resolved" and e["data"]["frozenOriginId"])
+    scheduled = next(i for i,e in enumerate(events) if e["kind"] == "dispel" and e["data"]["transition"] == "scheduled")
+    dispel_id = events[scheduled]["data"]["origin"]["originId"]
+    applied = next(i for i,e in enumerate(events) if e["kind"] == "dispel" and e["data"]["transition"] == "applied" and e["data"]["origin"]["originId"] == dispel_id)
+
+    def remove_rows(doc, *indices):
+        doc["events"] = [dict(e, seq=i) for i,e in enumerate(e for j,e in enumerate(doc["events"]) if j not in indices)]
+
+    def duplicate_row(doc, index):
+        es = doc["events"]
+        es.insert(index + 1, copy.deepcopy(es[index]))
+        for i,e in enumerate(es):
+            e["seq"] = i
+
+    releases = [e for e in events if e["kind"] == "cast" and e["data"]["transition"] == "released"]
+    earlier = next((i,r["data"]["rootId"]) for i,e in enumerate(events)
+                   if e["kind"] == "damage-resolved" and e["data"]["origin"]["skillId"] == "basic"
+                   for r in releases if r["tick"] < e["tick"] and r["data"]["actorId"] == e["data"]["origin"]["sourceId"]
+                   and r["data"]["skillId"] == "basic" and e["data"]["origin"]["targetId"] in r["data"]["targets"])
+    # The latest heal at a surviving fighter is not followed by another HP
+    # row: changing its after HP used to pass loss and continuity checks.
+    last_hp = {e["data"]["targetId"]: i for i,e in enumerate(events) if e["kind"] == "hp-settled"}
+    terminal_heal = next((i for i in last_hp.values() if events[i]["data"]["heal"] > 0 and
+                          events[i]["data"]["after"] > events[i]["data"]["before"] + 1), None)
+
+    cases = [
+        ("v2 version", lambda d:d.update(contractVersion="battle.v2")),
+        ("rules version", lambda d:d.update(rulesVersion="unknown-v3")),
+        ("effects digest", lambda d:d["catalogSnapshot"].update(effectsSha256="0"*64)),
+        ("private seed", lambda d:d.update(seed="0000000000000042")),
+        ("damage accounting", lambda d:d["events"][hit]["data"].update(actualLoss=0)),
+        ("shield origin", lambda d:d["events"][shield]["data"]["shield"].update(originId="f"*64)),
+        ("unknown release", lambda d:d["events"][hit]["data"]["origin"].update(rootId="f"*64)),
+        ("earlier unrelated-in-time release", lambda d:d["events"][earlier[0]]["data"]["origin"].update(rootId=earlier[1])),
+        ("missing dispel schedule", lambda d:remove_rows(d, scheduled)),
+        ("missing dispel application", lambda d:remove_rows(d, applied)),
+        ("missing no-op dispel pair", lambda d:remove_rows(d, scheduled, applied)),
+        ("duplicate dispel application", lambda d:duplicate_row(d, applied)),
+        ("changed dispel category", lambda d:d["events"][applied]["data"].update(removes="modify")),
+        ("false early dispel cancellation", lambda d:d["events"][scheduled]["data"].update(transition="cancelled")),
+        ("wrong periodic ordinal", lambda d:d["events"][periodic]["data"]["origin"].update(periodOrdinal=99)),
+        ("changed periodic coefficient", lambda d:d["events"][periodic]["data"].update(coefficientBps=1)),
+        ("base attack forged", lambda d:d["initialFighters"][0].update(attack=1)),
+        ("base signature forged", lambda d:d["initialFighters"][0].update(signatureId="forged")),
+        ("fighter identity forged", lambda d:d["initialFighters"][0].update(fighterId="forged")),
+        ("snapshot identity changed", lambda d:d.update(snapshotId="forged")),
+    ]
+    if terminal_heal is not None:
+        cases.append(("terminal HP clamp", lambda d:d["events"][terminal_heal]["data"].update(after=events[terminal_heal]["data"]["after"]-1)))
+    else:
+        assert expect_reactions, "the first real fixture must exercise the healed terminal survivor"
+
+    basic_energy = next(i for i,e in enumerate(events) if e["kind"] == "energy-settled" and any(c["kind"] == "basic-hit" for c in e["data"]["intrinsic"]))
+    cases.append(("duplicate energy stage", lambda d:duplicate_row(d, basic_energy)))
+    def duplicate_intrinsic(d):
+        es = d["events"][basic_energy]["data"]
+        basic = next(c for c in es["intrinsic"] if c["kind"] == "basic-hit")
+        es["intrinsic"].append(copy.deepcopy(basic))
+    cases.append(("duplicate intrinsic contribution", duplicate_intrinsic))
+    energy_rows = [(i,e) for i,e in enumerate(events) if e["kind"] == "energy-settled" and any(c["kind"] == "basic-hit" for c in e["data"]["intrinsic"])]
+    old_origin, new_i = next((next(c["originId"] for c in older["data"]["intrinsic"] if c["kind"] == "basic-hit"), j)
+        for _,older in energy_rows for j,newer in energy_rows
+        if older["tick"] < newer["tick"] and older["data"]["actorId"] == newer["data"]["actorId"])
+    def old_basic_gain(d):
+        next(c for c in d["events"][new_i]["data"]["intrinsic"] if c["kind"] == "basic-hit")["originId"] = old_origin
+    cases.append(("wrong-tick basic contribution", old_basic_gain))
+
+    heal_idx = next(i for i,e in enumerate(events) if e["kind"] == "heal-resolved")
+    heal_row = events[heal_idx]
+    heal_target = heal_row["data"]["origin"]["targetId"]
+    heal_settle = next(i for i,e in enumerate(events) if e["kind"] == "hp-settled" and
+                       e["tick"] == heal_row["tick"] and e["data"]["targetId"] == heal_target)
+    def duplicate_heal(d):
+        d["events"][heal_settle]["data"]["heal"] += heal_row["data"]["amount"]
+        duplicate_row(d, heal_idx)
+    cases.append(("reused heal origin", duplicate_heal))
+
+    # A previous cast ID cannot be recycled even after its release completed.
+    cast_rows = [(i,e) for i,e in enumerate(events) if e["kind"] == "cast" and e["data"]["transition"] == "declared"]
+    old_cast, new_cast = next((a["data"]["castId"], b["data"]["castId"]) for i,a in cast_rows for j,b in cast_rows
+                             if i < j and a["data"]["actorId"] == b["data"]["actorId"] and a["data"]["skillId"] == b["data"]["skillId"])
+    def reused_cast(d):
+        for e in d["events"]:
+            if e["kind"] == "cast" and e["data"]["castId"] == new_cast:
+                e["data"]["castId"] = old_cast
+    cases.append(("reused cast identity", reused_cast))
+
+
+    terminal_reaction = next((i for i,e in enumerate(events) if e["kind"] == "reaction" and e["data"]["transition"] == "executed"), None)
+    if expect_reactions:
+        assert terminal_reaction is not None, "second real fixture must exercise reactions"
+    if terminal_reaction is not None:
+        cases.extend([
+            ("changed reaction depth", lambda d:d["events"][terminal_reaction]["data"].update(depth=4)),
+            ("changed reaction due", lambda d:d["events"][terminal_reaction]["data"].update(due=events[terminal_reaction]["tick"]+1)),
+            ("changed reaction root", lambda d:d["events"][terminal_reaction]["data"].update(rootId="f"*64)),
+            ("changed locked enemy", lambda d:d["events"][terminal_reaction]["data"].update(lockedEnemyId=events[terminal_reaction]["data"]["ownerId"])),
+        ])
+    for label, mutate in cases:
+        forged = copy.deepcopy(data)
+        mutate(forged)
         try:
             validate(forged)
         except (ValueError, ValidationError):
             continue
-        raise AssertionError("corrupt replay accepted")
+        raise AssertionError("corrupt replay accepted: " + label)
     return len(cases)
 
 
-def training(intent, token=None, profile=None, *, negatives=False):
+def training(intent, token=None, profile=None, *, negatives=False, expect_reactions=False):
     status, cookie, body = restart.request("POST", PATH, token=token, profile=profile, intent=intent)
     assert status == 200 and cookie is None
     data = json.loads(body)
@@ -94,7 +185,7 @@ def training(intent, token=None, profile=None, *, negatives=False):
     assert data["contractVersion"] == "battle.v3"
     assert not any(key in data for key in ("seed", "profileId", "reward", "gear"))
     return {"bytes": len(body), "eventCount": len(data["events"]), "endTick": data["endTick"],
-            "sha256": hashlib.sha256(body).hexdigest(), "rejectedCorruptReplays": reject_corrupt_record(data) if negatives else 0}
+            "sha256": hashlib.sha256(body).hexdigest(), "rejectedCorruptReplays": reject_corrupt_record(data, expect_reactions=expect_reactions) if negatives else 0}
 
 
 def main():
@@ -105,6 +196,9 @@ def main():
     intent = {"attackers": picks(["iven","orra","neme","vey","saeli"]),
               "defenders": picks(["kirsa","elun","brannoc","drost","tovrin"])}
     REQ.validate(intent)
+    reaction_intent = {"attackers": picks(["vey","iven","orra","neme","tovrin"]),
+                       "defenders": picks(["elun","kirsa","saeli","brannoc","drost"])}
+    REQ.validate(reaction_intent)
     evidence = []
     with restart.process(binary, dsn):
         profile_a, token_a = guest()
@@ -121,7 +215,11 @@ def main():
         # Anonymous, real cookie A, real cookie B and malicious old cookie are
         # all equivalent training; none can create/change account records.
         for cookie, profile in ((None,None),(token_a,profile_b),(token_b,profile_a),("__Host-ember_guest=invalid",profile_a)):
-            evidence.append(training(intent,cookie,profile,negatives=cookie is None))
+            # Exercise the actual second formation as well. It is the same
+            # stateless endpoint; no extra owner or persistence path.
+            reaction_fixture = cookie == token_b
+            evidence.append(training(reaction_intent if reaction_fixture else intent, cookie, profile,
+                                     negatives=cookie is None or reaction_fixture, expect_reactions=reaction_fixture))
         for bad in (dict(intent,seed="0000000000000042"),dict(intent,rulesVersion="classic-skills-v2"),
                     dict(intent,effects=[]),dict(intent,stats={}),dict(intent,gear=[]),dict(intent,auto=False),
                     dict(intent,attackers=picks(["vorren","orra","neme","vey","saeli"])),
