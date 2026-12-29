@@ -1,0 +1,232 @@
+{
+  "catalogVersion": "effects.v1",
+  "rulesVersion": "classic-effects-v3",
+  "replayVersion": "battle.v3",
+  "rosterVersion": "roster.v1-shoal.v1-wave2.v1",
+  "groups": [
+    {
+      "id": "opening-team-ward",
+      "stage": "incoming",
+      "policy": "replace",
+      "maxStacks": 1
+    },
+    {
+      "id": "opening-personal-ward",
+      "stage": "incoming",
+      "policy": "replace",
+      "maxStacks": 1
+    },
+    {
+      "id": "return-loop-weaken",
+      "stage": "outgoing",
+      "policy": "replace",
+      "maxStacks": 1
+    },
+    {
+      "id": "tempered-frame-power",
+      "stage": "outgoing",
+      "policy": "replace",
+      "maxStacks": 1
+    }
+  ],
+  "effects": [
+    {
+      "id": "classic-spillway-row",
+      "op": "damage",
+      "selector": {
+        "which": "enemy-front"
+      },
+      "priority": 50,
+      "channel": "arcane",
+      "coefficientBps": 10000
+    },
+    {
+      "id": "classic-double-weft-row",
+      "op": "heal",
+      "selector": {
+        "which": "ally-front"
+      },
+      "priority": 50,
+      "coefficientBps": 14000
+    },
+    {
+      "id": "orra-canopy",
+      "op": "modify",
+      "selector": {
+        "which": "all-allies"
+      },
+      "priority": 50,
+      "group": "opening-team-ward",
+      "factorBps": 5000,
+      "ticks": 32,
+      "sourceDeath": "remove",
+      "dispellable": true
+    },
+    {
+      "id": "orra-knell",
+      "op": "control",
+      "selector": {
+        "which": "enemy-front"
+      },
+      "priority": 50,
+      "blocks": "signature-start",
+      "ticks": 18,
+      "sourceDeath": "remove",
+      "dispellable": true
+    },
+    {
+      "id": "iven-string",
+      "op": "modify",
+      "selector": {
+        "which": "self"
+      },
+      "priority": 50,
+      "group": "opening-personal-ward",
+      "factorBps": 5000,
+      "ticks": 24,
+      "sourceDeath": "remove",
+      "dispellable": true
+    },
+    {
+      "id": "iven-string-shield",
+      "op": "shield",
+      "selector": {
+        "which": "self"
+      },
+      "priority": 50,
+      "mode": "strongest-single-hit",
+      "points": 10,
+      "ticks": 24,
+      "sourceDeath": "persist",
+      "dispellable": true
+    },
+    {
+      "id": "iven-bridge",
+      "op": "heal",
+      "selector": {
+        "which": "ally-front"
+      },
+      "priority": 50,
+      "coefficientBps": 4500
+    },
+    {
+      "id": "vey-snip",
+      "op": "dispel",
+      "selector": {
+        "which": "enemy-front"
+      },
+      "priority": 50,
+      "removes": "shield"
+    },
+    {
+      "id": "vey-loop",
+      "op": "modify",
+      "selector": {
+        "which": "locked-enemy"
+      },
+      "priority": 50,
+      "group": "return-loop-weaken",
+      "factorBps": 8000,
+      "ticks": 30,
+      "sourceDeath": "remove",
+      "dispellable": true
+    },
+    {
+      "id": "neme-embers-dot",
+      "op": "dot",
+      "selector": {
+        "which": "locked-enemy"
+      },
+      "priority": 50,
+      "channel": "arcane",
+      "coefficientBps": 3000,
+      "period": 12,
+      "ticks": 37,
+      "sourceDeath": "persist",
+      "dispellable": true
+    },
+    {
+      "id": "neme-tempered",
+      "op": "modify",
+      "selector": {
+        "which": "self"
+      },
+      "priority": 50,
+      "group": "tempered-frame-power",
+      "factorBps": 11200,
+      "ticks": 40,
+      "sourceDeath": "remove",
+      "dispellable": true
+    }
+  ],
+  "bindings": [
+    {
+      "id": "classic-spillway-release",
+      "owner": "tovrin",
+      "when": "signature",
+      "effect": "classic-spillway-row"
+    },
+    {
+      "id": "classic-double-weft-release",
+      "owner": "saeli",
+      "when": "signature",
+      "effect": "classic-double-weft-row"
+    },
+    {
+      "id": "orra-canopy-start",
+      "owner": "orra",
+      "when": "battle-start",
+      "effect": "orra-canopy"
+    },
+    {
+      "id": "orra-knell-release",
+      "owner": "orra",
+      "when": "secondary",
+      "effect": "orra-knell"
+    },
+    {
+      "id": "iven-string-start",
+      "owner": "iven",
+      "when": "battle-start",
+      "effect": "iven-string"
+    },
+    {
+      "id": "iven-string-shield-start",
+      "owner": "iven",
+      "when": "battle-start",
+      "effect": "iven-string-shield"
+    },
+    {
+      "id": "iven-bridge-release",
+      "owner": "iven",
+      "when": "secondary",
+      "effect": "iven-bridge"
+    },
+    {
+      "id": "vey-snip-release",
+      "owner": "vey",
+      "when": "secondary",
+      "effect": "vey-snip"
+    },
+    {
+      "id": "vey-loop-on-loss",
+      "owner": "vey",
+      "when": "hp-loss",
+      "effect": "vey-loop",
+      "listenTo": "basic"
+    },
+    {
+      "id": "neme-embers-release",
+      "owner": "neme",
+      "when": "secondary",
+      "effect": "neme-embers-dot"
+    },
+    {
+      "id": "neme-temper-on-ko",
+      "owner": "neme",
+      "when": "knockout",
+      "effect": "neme-tempered",
+      "listenTo": "neme-embers-dot"
+    }
+  ]
+}
