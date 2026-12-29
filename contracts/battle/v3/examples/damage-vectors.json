@@ -1,0 +1,11 @@
+[
+  {"name":"team + personal + single-use shield","attack":100,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":99,"outgoing":[],"incoming":[5000,5000],"shield":10,"unshielded":25,"absorbed":10,"hpIntent":15},
+  {"name":"ally only","attack":100,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":99,"outgoing":[],"incoming":[5000],"shield":0,"unshielded":50,"absorbed":0,"hpIntent":50},
+  {"name":"opposing team not covered","attack":100,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":99,"outgoing":[],"incoming":[],"shield":0,"unshielded":100,"absorbed":0,"hpIntent":100},
+  {"name":"outgoing weaken and arcane resistance","attack":200,"coefficientBps":10000,"channel":"arcane","defense":0,"resistance":100,"outgoing":[5000],"incoming":[],"shield":0,"unshielded":50,"absorbed":0,"hpIntent":50},
+  {"name":"floor only once","attack":3,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":0,"outgoing":[5000],"incoming":[20000],"shield":0,"unshielded":3,"absorbed":0,"hpIntent":3},
+  {"name":"incoming stage cap 4x","attack":100,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":0,"outgoing":[],"incoming":[20000,20000,20000],"shield":0,"unshielded":400,"absorbed":0,"hpIntent":400},
+  {"name":"immunity not raised to one","attack":100,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":0,"outgoing":[],"incoming":[0],"shield":10,"unshielded":0,"absorbed":0,"hpIntent":0},
+  {"name":"shield absorbs all","attack":50,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":0,"outgoing":[],"incoming":[5000],"shield":30,"unshielded":25,"absorbed":25,"hpIntent":0},
+  {"name":"cap is applied to complete product, not a prefix","attack":100,"coefficientBps":10000,"channel":"physical","defense":0,"resistance":0,"outgoing":[20000,20000,20000,5000],"incoming":[20000,20000,20000,5000],"shield":0,"unshielded":1600,"absorbed":0,"hpIntent":1600}
+]

@@ -1,0 +1,88 @@
+{
+  "catalogVersion": "effects.v1",
+  "rulesVersion": "classic-effects-v3",
+  "replayVersion": "battle.v3",
+  "rosterVersion": "roster.v1-shoal.v1-wave2.v1",
+  "groups": [
+    {"id":"team-ward","stage":"incoming","policy":"replace","maxStacks":1},
+    {"id":"focus-ward","stage":"incoming","policy":"replace","maxStacks":1},
+    {"id":"enemy-weaken","stage":"outgoing","policy":"replace","maxStacks":1}
+  ],
+  "effects": [
+    {
+      "id": "team-ward",
+      "op": "modify",
+      "selector": {"which":"all-allies"},
+      "priority": 50,
+      "group": "team-ward",
+      "factorBps": 5000,
+      "ticks": 1801,
+      "sourceDeath": "remove",
+      "dispellable": true
+    },
+    {
+      "id": "focus-ward",
+      "op": "modify",
+      "selector": {"which":"self"},
+      "priority": 50,
+      "group": "focus-ward",
+      "factorBps": 5000,
+      "ticks": 100,
+      "sourceDeath": "persist",
+      "dispellable": true
+    },
+    {
+      "id": "ten-point-ward",
+      "op": "shield",
+      "mode": "strongest-single-hit",
+      "selector": {"which":"self"},
+      "priority": 50,
+      "points": 10,
+      "ticks": 50,
+      "sourceDeath": "persist",
+      "dispellable": true
+    },
+    {
+      "id": "response-ward",
+      "op": "shield",
+      "mode": "strongest-single-hit",
+      "selector": {"which":"self"},
+      "priority": 50,
+      "points": 6,
+      "ticks": 30,
+      "sourceDeath": "persist",
+      "dispellable": true
+    },
+    {
+      "id": "weaken-enemies",
+      "op": "modify",
+      "selector": {"which":"all-enemies"},
+      "priority": 50,
+      "group": "enemy-weaken",
+      "factorBps": 5000,
+      "ticks": 30,
+      "sourceDeath": "remove",
+      "dispellable": true
+    },
+    {
+      "id": "ember-pulse",
+      "op": "dot",
+      "selector": {"which":"locked-enemy"},
+      "priority": 50,
+      "channel": "arcane",
+      "coefficientBps": 4000,
+      "period": 5,
+      "ticks": 15,
+      "sourceDeath": "persist",
+      "dispellable": true
+    }
+  ],
+  "bindings": [
+    {"id":"team-at-start","owner":"orra","when":"battle-start","effect":"team-ward"},
+    {"id":"personal-at-start","owner":"iven","when":"battle-start","effect":"focus-ward"},
+    {"id":"ward-at-start","owner":"iven","when":"battle-start","effect":"ten-point-ward"},
+    {"id":"ward-on-loss","owner":"iven","when":"hp-loss","effect":"response-ward","listenTo":"basic"},
+    {"id":"weaken-on-cast","owner":"veskar","when":"signature","effect":"weaken-enemies"},
+    {"id":"periodic-on-cast","owner":"vorren","when":"signature","effect":"ember-pulse"}
+  ]
+}

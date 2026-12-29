@@ -109,6 +109,9 @@ jobs:
         run: |
           "$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_contract.py
           node --experimental-strip-types --test replay.test.ts
+      - name: Validate versioned combat-effect authoring contract
+        working-directory: contracts/battle/v3
+        run: '"$RUNNER_TEMP/contract-env/bin/python" -m unittest -v test_contract.py'
       - name: Validate authored roster and encounter controls
         working-directory: content/catalog/v1
         run: |
