@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Emberbound: authoritative authored effect catalog v1 (battle.v3 only)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["catalogVersion","rulesVersion","replayVersion","rosterVersion","groups","effects","bindings"],
+  "properties": {
+    "catalogVersion": {"const":"effects.v1"},
+    "rulesVersion": {"const":"classic-effects-v3"},
+    "replayVersion": {"const":"battle.v3"},
+    "rosterVersion": {"const":"roster.v1-shoal.v1-wave2.v1"},
+    "groups": {"type":"array","items":{"$ref":"#/$defs/group"},"minItems":0,"maxItems":32},
+    "effects": {"type":"array","items":{"$ref":"#/$defs/effect"},"minItems":1,"maxItems":128},
+    "bindings": {"type":"array","items":{"$ref":"#/$defs/binding"},"minItems":1,"maxItems":128}
+  },
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-z][a-z0-9-]{0,47}(?![\\s\\S])"},
+    "actionToken": {
+      "description": "Internal ActionKey discriminant; not an authored catalog field or public replay",
+      "oneOf": [
+        {
+          "type":"object","additionalProperties":false,"required":["kind"],
+          "properties":{"kind":{"const":"direct"}}
+        },
+        {
+          "type":"object","additionalProperties":false,"required":["kind","bindingId"],
+          "properties":{"kind":{"const":"binding"},"bindingId":{"$ref":"#/$defs/id"}}
+        }
+      ]
+    },
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["which"],
+      "properties": {
+        "which": {
+          "enum": [
+            "self",
+            "locked-enemy",
+            "all-allies",
+            "all-enemies",
+            "ally-front",
+            "ally-rear",
+            "enemy-front",
+            "enemy-rear",
+            "wounded-ally"
+          ]
+        },
+        "school": {"enum":["kiln","tide","fold","vault"]}
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","stage","policy","maxStacks"],
+      "properties": {
+        "id": {"$ref":"#/$defs/id"},
+        "stage": {"enum":["outgoing","incoming"]},
+        "policy": {"enum":["replace","stack"]},
+        "maxStacks": {"type":"integer","minimum":1,"maximum":4}
+      }
+    },
+    "effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","selector","priority","op","group","factorBps","ticks","sourceDeath","dispellable"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"modify"},
+            "group": {"$ref":"#/$defs/id"},
+            "factorBps": {"type":"integer","minimum":0,"maximum":20000},
+            "ticks": {"type":"integer","minimum":1,"maximum":1801},
+            "sourceDeath": {"enum":["remove","persist"]},
+            "dispellable": {"type":"boolean"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","selector","priority","op","points","mode","ticks","sourceDeath","dispellable"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"shield"},
+            "mode": {"const":"strongest-single-hit"},
+            "points": {"type":"integer","minimum":1,"maximum":1000000},
+            "ticks": {"type":"integer","minimum":1,"maximum":1801},
+            "sourceDeath": {"enum":["remove","persist"]},
+            "dispellable": {"type":"boolean"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","selector","priority","op","channel","coefficientBps"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"damage"},
+            "channel": {"enum":["physical","arcane"]},
+            "coefficientBps": {"type":"integer","minimum":1,"maximum":100000}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "priority",
+            "op",
+            "channel",
+            "coefficientBps",
+            "period",
+            "ticks",
+            "sourceDeath",
+            "dispellable"
+          ],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"dot"},
+            "channel": {"enum":["physical","arcane"]},
+            "coefficientBps": {"type":"integer","minimum":1,"maximum":100000},
+            "period": {"type":"integer","minimum":1,"maximum":1800},
+            "ticks": {"type":"integer","minimum":1,"maximum":1801},
+            "sourceDeath": {"enum":["remove","persist"]},
+            "dispellable": {"type":"boolean"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","selector","priority","op","blocks","ticks","sourceDeath","dispellable"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"control"},
+            "blocks": {"const":"signature-start"},
+            "ticks": {"type":"integer","minimum":1,"maximum":1801},
+            "sourceDeath": {"enum":["remove","persist"]},
+            "dispellable": {"type":"boolean"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","selector","priority","op","removes"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"dispel"},
+            "removes": {"enum":["modify","shield","dot","control"]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","selector","priority","op","coefficientBps"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"heal"},
+            "coefficientBps": {"type":"integer","minimum":1,"maximum":100000}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","selector","priority","op","points"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "selector": {"$ref":"#/$defs/selector"},
+            "priority": {"type":"integer","minimum":0,"maximum":100},
+            "op": {"const":"energy"},
+            "points": {"type":"integer","minimum":-100,"maximum":100,"not":{"const":0}}
+          }
+        }
+      ]
+    },
+    "binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","owner","when","effect"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "owner": {"$ref":"#/$defs/id"},
+            "when": {"enum":["battle-start","signature","secondary"]},
+            "effect": {"$ref":"#/$defs/id"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id","owner","when","listenTo","effect"],
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "owner": {"$ref":"#/$defs/id"},
+            "when": {"enum":["damage-resolved","hp-loss","hp-cross-down","knockout"]},
+            "listenTo": {"$ref":"#/$defs/id"},
+            "effect": {"$ref":"#/$defs/id"},
+            "thresholdBps": {"type":"integer","minimum":1,"maximum":9999}
+          }
+        }
+      ]
+    }
+  }
+}

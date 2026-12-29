@@ -1,0 +1,17 @@
+[
+  {
+    "case": "unknown selector",
+    "path": "/effects/0/selector/which",
+    "value": "nearest-by-script",
+    "error": "schema"
+  },
+  {"case":"absent reference","path":"/bindings/0/effect","value":"ghost","error":"semantic"},
+  {"case":"out of bounds","path":"/effects/0/factorBps","value":20001,"error":"schema"},
+  {"case":"cycle","path":"/bindings/3/listenTo","value":"response-ward","error":"semantic"},
+  {"case":"unknown school","path":"/effects/0/selector/school","value":"sand","error":"schema"},
+  {"case":"invalid group cap","path":"/groups/0/maxStacks","value":4,"error":"semantic"},
+  {"case":"invalid DoT interval","path":"/effects/5/period","value":15,"error":"semantic"},
+  {"case":"unknown hero","path":"/bindings/1/owner","value":"unpublished-hero","error":"semantic"},
+  {"case":"foreign contract","path":"/replayVersion","value":"battle.v2","error":"schema"},
+  {"case":"program rejected","path":"/effects/0/script","value":"world.hp=0","error":"schema"}
+]

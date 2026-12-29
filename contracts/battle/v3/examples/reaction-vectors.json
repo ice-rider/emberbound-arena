@@ -1,0 +1,22 @@
+{
+  "batches": {
+    "all-zero": {"tick":8,"startHp":80,"maxHp":100,"heal":6,"dispelShield":false,"guards":[{"id":"guard","effectId":"guard","sourceSlot":1,"points":10,"priority":50,"start":3,"end":13,"ordinal":1,"sourceAlive":true,"sourceDeath":"remove","dispellable":true}],"hits":[{"id":"alpha","amount":6,"rank":[2,"double-strike","double-strike","enemy",2,"cast",8,"double-strike",1,[["binding","alpha","double-strike","ally",2,"enemy",3,0]]]},{"id":"zeta","amount":9,"rank":[2,"double-strike","double-strike","enemy",2,"cast",8,"double-strike",1,[["binding","zeta","double-strike","ally",2,"enemy",3,0]]]}],"expectedHp":80,"expectedLosses":{},"expectedAbsorbed":{"zeta":9}},
+    "positive-loss": {"tick":8,"startHp":80,"maxHp":100,"heal":0,"dispelShield":false,"guards":[],"hits":[{"id":"alpha","amount":6,"rank":[2,"double-strike","double-strike","enemy",2,"cast",8,"double-strike",1,[["binding","alpha","double-strike","ally",2,"enemy",3,0]]]},{"id":"zeta","amount":9,"rank":[2,"double-strike","double-strike","enemy",2,"cast",8,"double-strike",1,[["binding","zeta","double-strike","ally",2,"enemy",3,0]]]}],"expectedHp":65,"expectedLosses":{"zeta":9,"alpha":6},"expectedAbsorbed":{}},
+    "immune": {"tick":8,"startHp":80,"maxHp":100,"heal":0,"dispelShield":false,"guards":[{"id":"guard","effectId":"guard","sourceSlot":1,"points":10,"priority":50,"start":3,"end":13,"ordinal":1,"sourceAlive":true,"sourceDeath":"remove","dispellable":true}],"hits":[{"id":"alpha","amount":0,"rank":[2,"double-strike","double-strike","enemy",2,"cast",8,"double-strike",1,[["binding","alpha","double-strike","ally",2,"enemy",3,0]]]},{"id":"zeta","amount":0,"rank":[2,"double-strike","double-strike","enemy",2,"cast",8,"double-strike",1,[["binding","zeta","double-strike","ally",2,"enemy",3,0]]]}],"expectedHp":80,"expectedLosses":{},"expectedAbsorbed":{}}
+  },
+  "competitions": [
+    {"name":"two same-root eligible, one absorbed and one canceled, both zero","batch":"all-zero","when":"damage-resolved","alreadyConsumed":false,"winner":"alpha","admitted":1},
+    {"name":"the same root was consumed in an earlier tick","batch":"all-zero","when":"damage-resolved","alreadyConsumed":true,"winner":null,"admitted":0},
+    {"name":"zero actual loss never qualifies hp-loss","batch":"all-zero","when":"hp-loss","alreadyConsumed":false,"winner":null,"admitted":0},
+    {"name":"larger actual HP-loss wins among qualified impacts","batch":"positive-loss","when":"damage-resolved","alreadyConsumed":false,"winner":"zeta","admitted":1},
+    {"name":"zero unshielded damage never qualifies damage-resolved","batch":"immune","when":"damage-resolved","alreadyConsumed":false,"winner":null,"admitted":0},
+    {"name":"chosen trigger counts even if selector later has no live target","batch":"all-zero","when":"damage-resolved","alreadyConsumed":false,"winner":"alpha","admitted":1,"executionTargets":0}
+  ],
+  "budgets": [
+    {"name":"inclusive last slot","tickBefore":255,"battleBefore":16383,"admitted":1,"allowed":true},
+    {"name":"tick overflow","tickBefore":256,"battleBefore":256,"admitted":1,"allowed":false},
+    {"name":"whole battle overflow","tickBefore":0,"battleBefore":16384,"admitted":1,"allowed":false},
+    {"name":"already consumed not counted","tickBefore":256,"battleBefore":16384,"admitted":0,"allowed":true},
+    {"name":"admission atomic, not truncate","tickBefore":255,"battleBefore":1000,"admitted":2,"allowed":false}
+  ]
+}

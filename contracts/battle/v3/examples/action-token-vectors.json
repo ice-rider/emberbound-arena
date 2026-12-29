@@ -1,0 +1,15 @@
+{
+  "valid": [
+    {"kind":"direct"},
+    {"kind":"binding","bindingId":"direct"},
+    {"kind":"binding","bindingId":"basic"}
+  ],
+  "invalid": [
+    "direct",
+    "basic",
+    {"kind":"direct","bindingId":"direct"},
+    {"kind":"binding"},
+    {"kind":"basic"},
+    {"kind":"binding","bindingId":""}
+  ]
+}
