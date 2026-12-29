@@ -1,12 +1,12 @@
-name: Stage 04.D one-time native issue hierarchy
+name: Stage 04.D world one-time native issue hierarchy
 on:
   push:
     branches: [develop]
-    paths: ['.github/workflows/stage04d-native-hierarchy.yml']
+    paths: ['.github/workflows/stage04d-world-native-hierarchy.yml']
 permissions:
   issues: write
 concurrency:
-  group: stage04d-native-hierarchy
+  group: stage04d-world-native-hierarchy
   cancel-in-progress: false
 jobs:
   hierarchy:
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Link and verify approved Stage 04.D issues; preserve existing 04.A-C
+      - name: Link #157 under #136; preserve all 23 prior Stage 04 links
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -28,18 +28,7 @@ jobs:
           repo = "ice-rider/emberbound-arena"
           base = f"https://api.github.com/repos/{repo}/issues"
           pairs = (
-              (114, 136, 7354958634),
-              (136, 138, 7355040859),
-              (136, 139, 7355041459),
-              (136, 140, 7355042300),
-              (136, 141, 7355043138),
-              (136, 142, 7355044166),
-              (136, 143, 7355044991),
-              (136, 144, 7355045661),
-              (136, 145, 7355047170),
-              (136, 146, 7355047769),
-              (136, 147, 7355048387),
-              (136, 148, 7355049059),
+              (136, 157, 7357333587),
           )
           preserved_pairs = (
               (114, 115, 7333390601),
@@ -53,6 +42,18 @@ jobs:
               (117, 123, 7333409067),
               (117, 124, 7333409841),
               (117, 125, 7333410675),
+              (114, 136, 7354958634),
+              (136, 138, 7355040859),
+              (136, 139, 7355041459),
+              (136, 140, 7355042300),
+              (136, 141, 7355043138),
+              (136, 142, 7355044166),
+              (136, 143, 7355044991),
+              (136, 144, 7355045661),
+              (136, 145, 7355047170),
+              (136, 146, 7355047769),
+              (136, 147, 7355048387),
+              (136, 148, 7355049059),
           )
           ids = {114: 7333387402, **{child: child_id for _, child, child_id in (*pairs, *preserved_pairs)}}
           if os.environ["GITHUB_REPOSITORY"] != repo or os.environ["GITHUB_REF"] != "refs/heads/develop":
@@ -134,5 +135,5 @@ jobs:
           for parent, child, _ in preserved_pairs:
               if not check_parent(parent, child):
                   raise SystemExit(f"Previously verified link changed: #{parent} -> #{child}")
-          print(f"Verified {len(pairs)} Stage 04.D native parent-child links and {len(preserved_pairs)} preserved Stage 04.A-C links.")
+          print(f"Verified {len(pairs)} new world-enabler native link and {len(preserved_pairs)} preserved Stage 04 native parent-child links.")
           PY

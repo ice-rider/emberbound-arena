@@ -16,7 +16,7 @@
     "QA-09": "QA / E2E и производительность",
     "OPS-10": "платформа / CI"
   },
-  "notes": "Story Points являются относительными оценками, а не часами и не рейтингом отдельных агентов. proposedSprint — предварительный пакет; capacity уточняется после приёмки. Не импортировать будущие этапы автоматически.",
+  "notes": "Story Points являются относительными оценками, а не часами и не рейтингом отдельных агентов. proposedSprint — предварительный пакет; capacity уточняется после приёмки. Не импортировать будущие этапы автоматически. Уточнение 29.12.2026: согласованы 05.D (ручное управление, 7/39) и 07.D (WebGPU измерительный spike, 1/5); это план будущих этапов, не фактический статус. Не импортировать их на GitHub Project до старта соответствующего этапа. Предложение 04.E (13 SP) вне этих итогов. Дополнительное уточнение 04-24/#157 (5 SP) выделяет authoritative world/energy из будущего #141; 04-20…04-23 зарезервированы для неутверждённого предложения 04.E и не заняты. Новые итоги Stage04 20/83, весь план 97/370.",
   "stages": [
     {
       "id": "00",
@@ -233,10 +233,10 @@
       "title": "Оригинальная ростерная и художественная фабрика",
       "goal": "Выпустить пакеты оригинального контента, поддерживая лёгкий первый запуск.",
       "out": "Не переносить исходные имена, силуэты, тексты и изображения референса в игру.",
-      "gate": "Все опубликованные герои имеют авторские ассеты, проверяемые контракты умений и историю происхождения. Дополнительный gate 04.D: приняты мобильная тренировка 5×5, 20 оригинальных комплектов (сигнатура, второй активный навык, пассивка), четыре школы, доказанная совместимость кампании/экипировки и записей v2. Для конкурентной арены обязательны 04-19 и отдельный положительный результат #131; статусы и очки первоначальных работ не пересчитываются задним числом.",
+      "gate": "Все опубликованные герои имеют авторские ассеты, проверяемые контракты умений и историю происхождения. Дополнительный gate 04.D: приняты мобильная тренировка 5×5, 20 оригинальных комплектов (сигнатура, второй активный навык, пассивка), четыре школы, доказанная совместимость кампании/экипировки и записей v2. Для конкурентной арены обязательны 04-19 и отдельный положительный результат #131; статусы и очки первоначальных работ не пересчитываются задним числом. Уточнение 04-24/#157 выделяет настоящий world/energy до API 04-12 и комплектов 04-13; отдельные 5 SP, не засчитаны как завершённые.",
       "target": "v0.4",
-      "taskCount": 19,
-      "points": 78,
+      "taskCount": 20,
+      "points": 83,
       "epicId": "04",
       "blocks": [
         {
@@ -288,11 +288,12 @@
             "04-16",
             "04-17",
             "04-18",
-            "04-19"
+            "04-19",
+            "04-24"
           ],
           "parent": "04",
           "storyPoints": null,
-          "rollupPoints": 51
+          "rollupPoints": 56
         }
       ]
     },
@@ -301,10 +302,10 @@
       "title": "Режимы и межаккаунтная игра",
       "goal": "Повторно использовать коллекцию в экспедиции, асинхронном PvP и гильдейском PvE.",
       "out": "Синхронные дуэли, чат без модерации и денежные ставки не входят.",
-      "gate": "Два независимых аккаунта завершают защищённый сервером асинхронный сценарий; сезон перезапускается без потери истории.",
+      "gate": "Два независимых аккаунта завершают защищённый сервером асинхронный сценарий; сезон перезапускается без потери истории. Дополнительный gate 05.D: реально управляемая native тренировка и rewarded campaign 5×5 (оба активных умения, Auto, законный выбор целей), авторитетные tick/seq/replay, восстановление сессии и однократная выдача. Асинхронный PvP и защита остаются ИИ; конкурентные матчи продолжают требовать 04-19/#131. Не обязательно для независимой подготовки 05.A/05.B.",
       "target": "v0.5",
-      "taskCount": 9,
-      "points": 37,
+      "taskCount": 16,
+      "points": 76,
       "epicId": "05",
       "blocks": [
         {
@@ -342,6 +343,22 @@
           "parent": "05",
           "storyPoints": null,
           "rollupPoints": 13
+        },
+        {
+          "id": "05.D",
+          "title": "Ручное управление боем в тренировке и PvE",
+          "children": [
+            "05-10",
+            "05-11",
+            "05-12",
+            "05-13",
+            "05-14",
+            "05-15",
+            "05-16"
+          ],
+          "parent": "05",
+          "storyPoints": null,
+          "rollupPoints": 39
         }
       ]
     },
@@ -398,10 +415,10 @@
       "title": "Баланс, доступность и релиз",
       "goal": "Закрепить измеримые бюджеты браузера, проверку баланса, релиз и восстановление.",
       "out": "Не запускать коммерческую монетизацию и неподтверждённую аналитику.",
-      "gate": "Релиз-кандидат переживает чистый deploy, нагрузочный прогон, восстановление и откат; исходный tag неизменен.",
+      "gate": "Релиз-кандидат переживает чистый deploy, нагрузочный прогон, восстановление и откат; исходный tag неизменен. Дополнительный gate 07.D: принят воспроизводимый сравнительный Canvas2D/WebGPU benchmark и ADR go/no-go. Миграция WebGPU и наличие физического GPU не являются обязательным результатом этого spike; при недостатке доказательств сохраняется Canvas2D.",
       "target": "v1.0",
-      "taskCount": 6,
-      "points": 19,
+      "taskCount": 7,
+      "points": 24,
       "epicId": "07",
       "blocks": [
         {
@@ -436,6 +453,16 @@
           "parent": "07",
           "storyPoints": null,
           "rollupPoints": 2
+        },
+        {
+          "id": "07.D",
+          "title": "WebGPU: измерения и решение",
+          "children": [
+            "07-07"
+          ],
+          "parent": "07",
+          "storyPoints": null,
+          "rollupPoints": 5
         }
       ]
     }
@@ -2222,16 +2249,19 @@
       "scopeOut": "Тренировка не создаёт запись кампании, не платит наград и не владеет профилем; старые receipts и battle.v2 не сериализовать заново.",
       "requirements": [
         "Клиент отправляет состав, не силы и не подменённые пассивки; невалидный ввод даёт 4xx без записи.",
-        "По версии выбирать декодер; сторожевые архивные golden v2 и исходные байты receipt читаются отдельно; старые URL ведут к прежней семантике."
+        "По версии выбирать декодер; сторожевые архивные golden v2 и исходные байты receipt читаются отдельно; старые URL ведут к прежней семантике.",
+        "HTTP/PG/WASM и replay адаптер потребляют детерминированный готовый world/energy из 04-24/#157; в HTTP не реализовывать отдельную симуляцию движения, атак или энергии. 5 SP исходной истории сохраняются."
       ],
       "acceptanceCriteria": [
         "Один и тот же вход и seed даёт одинаковую каноническую запись v3 на Go native и Go WASM; телефонный браузер может проиграть её без собственного расчёта.",
-        "В тренинге нет побочных записей; старый receipt и повтор остаются байт-в-байт после перезапуска; проверены неподдерживаемая версия и подмена состава."
+        "В тренинге нет побочных записей; старый receipt и повтор остаются байт-в-байт после перезапуска; проверены неподдерживаемая версия и подмена состава.",
+        "Native/WASM интеграция запускает ровно accepted world и проверяет реальные 5×5 события/исход, никаких заглушек движения/энергии; старые API/replay неизменны."
       ],
       "tests": "Контрактные фикстуры, native+WASM differential, HTTP/PG integration, golden до/после рестарта.",
       "dependsOn": [
         "04-09",
-        "04-11"
+        "04-11",
+        "04-24"
       ],
       "state": "Planned",
       "blockId": "04.D",
@@ -2252,16 +2282,19 @@
       "scopeOut": "Остальным 16 пока не приписывать новые пассивки; не открывать чужих героев в кампании и не заимствовать названия/графику.",
       "requirements": [
         "Данные и описания указывают триггер, цель, окно применения, стакинг, слабость и союзника; для личной и командной защиты задать ограниченное окно и раздельные источники.",
-        "Совместимый v3-манифест переводит существующую сигнатуру остальных стартовых героев в формат v3 как baseline; две легальные разные пятёрки собираются без дублей/манекенов."
+        "Совместимый v3-манифест переводит существующую сигнатуру остальных стартовых героев в формат v3 как baseline; две легальные разные пятёрки собираются без дублей/манекенов.",
+        "Четыре комплекта принимаются на реальном принятом v3 world/energy из 04-24/#157; без synthetic no-op или клиентской симуляции."
       ],
       "acceptanceCriteria": [
         "4 комплекта валидируются; подготовлены две фиксированные легальные расстановки 5×5 и пары A/B с отключением одного влияния под тем же seed.",
-        "В серверном 5×5 четыре набора дают в одном окне −50% всей своей команде по входящему урону, отдельные −50% одной цели и щит 10, либо контрприём/DoT. Есть след реального попадания с обоими источниками и серия A/B: 100→50→25→15 на векторе и измеримая разница HP на составе. В 04-14 это же доказывается через игровой UI."
+        "В серверном 5×5 четыре набора дают в одном окне −50% всей своей команде по входящему урону, отдельные −50% одной цели и щит 10, либо контрприём/DoT. Есть след реального попадания с обоими источниками и серия A/B: 100→50→25→15 на векторе и измеримая разница HP на составе. В 04-14 это же доказывается через игровой UI.",
+        "В реальном v3 world наблюдаются authored активные навыки/пассивки и корректная энергия; no-op baseline не считается законченным комплектом."
       ],
       "tests": "Go-тренировка 5×5 с фиксированным seed и отключением одного источника; семантические тесты каталога и контрольный вектор 100 базового урона.",
       "dependsOn": [
         "04-09",
-        "04-11"
+        "04-11",
+        "04-24"
       ],
       "state": "Planned",
       "blockId": "04.D",
@@ -2453,6 +2486,38 @@
       "githubIssue": 148
     },
     {
+      "id": "04-24",
+      "stage": "04",
+      "proposedSprint": "04.3",
+      "role": "бэкенд / симуляция",
+      "agentId": "BE-02",
+      "assignee": "ice-rider",
+      "storyPoints": 5,
+      "title": "Серверный мир v3: движение, атаки и единая энергия",
+      "goal": "Связать принятый чистый resolver и lifecycle с детерминированным настоящим боевым миром, не смешивая симуляцию с HTTP.",
+      "scopeIn": "Virtual Step(tick/immutable frame, deterministic actor intents): размещение, путь/движение, basic attack/skill windup/recovery и pending target, общий intrinsic energy gain/cost; доверенный серверный адаптер прежних signature ID/stats/targets/attack-scaled shield и canonical school, новая вторичная способность из утверждённого v3 descriptor; terminal/replay actions, перспективная граница manual input.",
+      "scopeOut": "Не менять семантику v2/архивные receipts, не смешивать resolver и HTTP/PG/WASM/FE упаковку (#141), не создавать ручной режим, клиентскую симуляцию, PvP рейтинги или платежи. Конкурентная fairness остаётся отдельным #131. Не выдумывать геройские коэффициенты и не отключать валидацию.",
+      "requirements": [
+        "Реальный deterministic Go Step связывает world/snapshot, движение/путь, диапазон, basic/signature/secondary scheduling, pending/windup/recovery и terminal с принятыми damage/lifecycle (#139/#140). Freeze target при объявлении; invalid target → no retarget в утверждённой версии. Control не отменяет уже готовый к разрешению cast; KO/timeout явны. Перестановка обхода не меняет канонический output; prospective manual intent boundary без реализации управления.",
+        "Единственная авторитетная энергия в lifecycle state от intrinsic gain/cost операций, не enemy drain: +7 каждые 20 ticks, +10 при успешной обычной атаке, +4 при фактической итоговой потере HP за тик у цели, оставшейся живой после пакетного разрешения, расход при signature. Clamp и порядок gain/cost; net heal/shield/KO не создают ошибочного +4, skill не перерасходует. Secondary scheduling использует approved v3 descriptor/real kits, не no-op.",
+        "Версионированный доверенный server catalog adapter сохраняет прежние оригинальные signature ID, базовые характеристики/цели и attack-scaled shield, canonical school из каталога; typed operation validation, не per-hero hardcode или клиентские stats. #141 получает готовый world и занимается транспортом/PG/WASM/replay, #142 даёт реальные authored комплекты для продуктового включения."
+      ],
+      "acceptanceCriteria": [
+        "Реальный 5×5 Go v3 world вызывает принятый damage/lifecycle; canonical replay repeat/reorder, path/movement/range/cast/target freeze, invalid target no retarget, KO/timeout.",
+        "Энергия clamp/порядок, +7/+10/+4/cost и direct drain различены; exactly one authority. Тесты net heal/shield/KO, недопустимого overspend и control+already due cast; фактические baseline energy и secondary precedence fixtures.",
+        "Canonical adapter сохраняет все оригинальные signature ID, stats/target selectors и валидирует typed operations; настоящий v3 baseline, без synthetic no-op training; 04-13/#142 real authored kits обязательны для product enable.",
+        "Сторожевые v2 fixtures/audits и архивы побайтно неизменны; Go gofmt/vet/race, полный hosted CI и независимое review точного SHA."
+      ],
+      "tests": "Go deterministic world/energy table+integration tests, actual 5×5, reorder/negative cases, canonical replay; v2 regression + gofmt/vet/race/CI.",
+      "dependsOn": [
+        "04-11"
+      ],
+      "state": "Planned",
+      "blockId": "04.D",
+      "parentBlockId": "04.D",
+      "githubIssue": 157
+    },
+    {
       "id": "05-01",
       "stage": "05",
       "proposedSprint": "05.1",
@@ -2593,14 +2658,16 @@
         "Изменение защиты после матча не меняет replay",
         "повторный ответ не удваивает рейтинг",
         "игрок не матчится сам с собой",
-        "До начала конкурентных матчей приняты 04-19 и отдельный #131 на совместимом ruleset; аккаунты/несоревновательные части этапа не блокируются."
+        "До начала конкурентных матчей приняты 04-19 и отдельный #131 на совместимом ruleset; аккаунты/несоревновательные части этапа не блокируются.",
+        "В атакующем и защитном слепках асинхронной рейтинговой арены применяется полностью автоматическая AI policy. Live session из 05.D и его ручные команды не допускаются в PvP; сборка транспорта или 05.D не блокируют самостоятельную подготовку арены."
       ],
       "acceptanceCriteria": [
         "Изменение защиты после матча не меняет replay",
         "Повторный ответ не удваивает рейтинг",
         "Игрок не матчится сам с собой",
         "Приложено свидетельство проверки: Пара аккаунтов на фиксированном seed; UTC-граница сезона.",
-        "Есть ссылка на go-решение 04-19 с закрытым #131; версии защиты, умений и правил фиксируются в PvP-снимке, старый replay не пересчитывается."
+        "Есть ссылка на go-решение 04-19 с закрытым #131; версии защиты, умений и правил фиксируются в PvP-снимке, старый replay не пересчитывается.",
+        "Присланная manual-команда/target/cursor не позволяет изменить исход сохранённого асинхронного матча или защитный слепок; владельцы и старые receipts не меняются."
       ],
       "tests": "Пара аккаунтов на фиксированном seed; UTC-граница сезона",
       "dependsOn": [
@@ -2736,6 +2803,223 @@
       "state": "Planned",
       "blockId": "05.C",
       "parentBlockId": "05.C"
+    },
+    {
+      "id": "05-10",
+      "stage": "05",
+      "proposedSprint": "05.3",
+      "role": "геймдизайн / баланс",
+      "agentId": "GD-06",
+      "assignee": "ice-rider",
+      "storyPoints": 3,
+      "title": "Контракт ручного и автоматического управления умениями",
+      "goal": "Игрок самостоятельно выбирает момент применения обоих активных умений; обычные действия бойца остаются автоматическими.",
+      "scopeIn": "Auto on/off до и в ходе боя, активный slot, опциональная цель, авторитетный tick/seq, очередь, причины отказа, states session, запись решений, ADR протокола.",
+      "scopeOut": "Не расширять #140/#141, не добавлять ручное перемещение, multiplayer live duel, клиентский урон, новые валюты или платежи.",
+      "requirements": [
+        "Auto off: обе активные кнопки собственной пятёрки доступны по правилам энергии/перезарядки/контроля; автоматические движение, обычные атаки, пассивки, ауры и ИИ противника сохраняются. Auto on: планировщик v3 выбирает умения, ручной cast отклоняется. Переключение не отменяет уже начатое разрешённое действие и не даёт второй cast. При нескольких командах в одном effective tick обработка по выданному сервером command seq: toggle меняет режим для последующих seq, а tap до toggle проверяется по предыдущему режиму. Успешно принятый ручной cast резервирует action slot; более поздний toggle и Auto policy не могут его повторить или отменить. После ordered controls авто-планировщик заполняет только ещё свободные допустимые действия по финальному Auto. Пример: on→tap→off (tap rejected), on→off→tap (tap accepted), off→tap→on (уже принятый tap остаётся, без второго cast).",
+        "Команда передаёт actorId, skillId из замороженного каталога и targetId только для явно разрешённого выбора. Для self, ряда, команды или фиксированного автоматического выбора лишняя цель отклоняется. Seed/урон/энергия/cooldown/tick не доверяются клиенту. Ack очереди не равен фактическому применению; перед стартом умения сервер заново проверяет snapshot, при отказе не списывает энергию. Ожидаемый nextSeq — precondition, а не назначенный клиентом номер; actual seq выдаёт сервер. Дубликат commandId с тем же payload проверяется прежде устаревшей precondition; новый конфликт/gap отвергается без постановки в очередь и без расхода seq.",
+        "Выбран lean-протокол same-origin fetch-SSE + идемпотентный POST: редкие входные действия и односторонний поток не требуют WebSocket; fetch поддерживает owner header; описать resume cursor, proxy buffering/backpressure и auth. WebSocket только для отдельного ADR при доказанной необходимости. В первом срезе native guest training без наград, затем native campaign; async PvP полностью AI. GET session snapshot возвращает актуальные logical tick, event cursor и nextSeq. 202 — неизменное подтверждение принятия в очередь; отдельное applied/rejected событие описывает фактическое решение. SSE не обязан отправлять пустой игровой кадр на каждом тике, heartbeat отделён от игровых событий."
+      ],
+      "acceptanceCriteria": [
+        "Фикстуры: два разных активных слота, Auto on/off, явная разрешённая и запрещённая цель, dead/stunned/energy/cooldown, concurrent intent и toggles; actual accepted tick/seq/skill/target/mode входят в replay; rejected с причиной без лишнего действия. Проверены duplicate/conflict/gap и сохранение отличия command seq от stream event cursor. Эти три порядка toggle/tap в одном тике закреплены отдельными детерминированными fixtures; commandId (idempotency), command seq (arbitration), accepted tick и stream cursor различены.",
+        "Описаны running/disconnected/server-paused/finished/expired: disconnect не пауза наградного боя и не включает Auto; server downtime не даёт клиенту двигать время. Новый versioned session envelope использует v3 #141, история v2/v3 и one-shot API неизменны."
+      ],
+      "tests": "Контрактные/schema fixtures, таблица переходов и ADR с протоколом reconnect; примеры реального выбора двух активных слотов.",
+      "dependsOn": [
+        "04-09",
+        "04-12"
+      ],
+      "state": "Planned",
+      "blockId": "05.D",
+      "parentBlockId": "05.D"
+    },
+    {
+      "id": "05-11",
+      "stage": "05",
+      "proposedSprint": "05.3",
+      "role": "бэкенд / симуляция",
+      "agentId": "BE-02",
+      "assignee": "ice-rider",
+      "storyPoints": 8,
+      "title": "Пошаговое детерминированное ядро и обе ручные активные способности",
+      "goal": "Исполнять пользовательские намерения на серверной границе тика по тем же правилам, что в автобое.",
+      "scopeIn": "Тонкая адаптация принятого v3 lifecycle #140, world/energy Step #157 и ленты #141: единый детерминированный Step(state,commands) → state/events без сетевых/DB-зависимостей, snapshot, выбор Auto/manual intent, сериализуемый state+PRNG cursor, журнал фактических tick/seq/mode/actor/skill/target и отказов.",
+      "scopeOut": "Не переписывать эффект-кернел, #140/#141/#157, баланс, v2, архивы, one-shot sim. Не добавлять другую механику урона или специальные правила по имени героя.",
+      "requirements": [
+        "Источник истины — server logical tick; арбитраж intent по серверному seq и принятой snapshot-семантике v3. Перед началом умения проверять живого своего героя, активный slot, энергию, cooldown, контроль, selector и цель. Одновременные HP/щит/ауры остаются пакетными, порядок обхода не меняет исход. При изменении законности цели до apply — нормативный отказ/retarget строго по контракту, не решение клиента.",
+        "Auto off прекращает только новые auto-active действия своей стороны; начатый windup/resolve и остальные действия продолжаются. При on применяется та же AI policy. Declared intent, отказ, переключение и actual resolution имеют канонический tick/seq; отказанный intent не тратит ресурс. На одной границе тика последовательно разбирать только control/command seq и резервирование разрешённого action slot; фактические HP/effect resolve по неизменному v3 snapshot/batch. Раньше принятая manual команда не отменяется более поздним toggle, Auto не выбирает уже зарезервированный action slot; повторный tap не списывает ресурс второй раз.",
+        "С фиксированными initial snapshot, seed, immutable engine/config/catalog versions и accepted tick/command journal воспроизводятся выбранные цели, события, эффекты и исход. Полное auto simulation и incremental wrapper переиспользуют единый Step из #157, не два независимых движка. Состояние serializable: PRNG cursor, очереди реакций и pending commands, Auto и текущие фазы; хеш канонического состояния каждого тика пригоден для differential и replay restore. v3 auto parity и старые v2/v3 не меняются."
+      ],
+      "acceptanceCriteria": [
+        "Реальный Go бой 5×5: два разных ручных активных умения успешно применены, показаны фактические HP/эффекты, обычная атака и пассивка продолжаются; переключения off/on/off не дают двойного каста. Смена одной законной команды влияет на ход боя, точный повтор журнала совпадает.",
+        "Негативы dead/control/cooldown/energy/invalid target/auto, одновременный toggle+cast, target became illegal, finish/deadline, повтор входа и отсутствие double spend. Snapshot/restore в незавершённом windup/ожидающей реакции и differential с принятым one-shot v3 на фиксированных seed: каждый logical tick совпадает по нормализованному state hash, каноническим событиям, числам и финальному исходу. Старые golden v2/v3 читаются побайтно. Для одного effective tick проверить on→tap→off, on→off→tap и off→tap→on: по seq ровно ожидаемый accepted/rejected и не более одного cast/debit у актора; состояние/логи повторяемы."
+      ],
+      "tests": "Go table/property tests с виртуальными тиками, deterministic journal roundtrip, differential с one-shot; без настоящего wall-clock для юнитов.",
+      "dependsOn": [
+        "05-10",
+        "04-11",
+        "04-19"
+      ],
+      "state": "Planned",
+      "blockId": "05.D",
+      "parentBlockId": "05.D"
+    },
+    {
+      "id": "05-12",
+      "stage": "05",
+      "proposedSprint": "05.3",
+      "role": "бэкенд / данные",
+      "agentId": "BE-03",
+      "assignee": "ice-rider",
+      "storyPoints": 8,
+      "title": "Владение интерактивной сессией, устойчивый журнал и восстановление",
+      "goal": "Один серверный бой переживает обрыв, перезапуск и повтор запроса без повторных действий.",
+      "scopeIn": "Go use-case/session storage port + PostgreSQL; один авторитетный writer на бой, immutable owner/initial snapshot/seed/engine/config/catalog versions; checkpoints+append-only command journal, seq/cursor/watermark, идемпотентный start/command, восстановление и expiry. Native training для существующего guest/аккаунта без наград.",
+      "scopeOut": "Не заводить профиль незаметно, старую anonymous auto training сохранять. Redis только необязательный кэш, не источник истины; не менять бизнес-таблицы тренировкой, не выдавать GPT Sites stateless preview за live сессию. Не вводить распределённые leases/message bus в single-process MVP; при масштабировании на несколько writers отдельный обязательный lock/fencing contract до такого деплоя.",
+      "requirements": [
+        "Владелец выводится из cookie и стабильного профиля/аккаунта после 05-01; X-Expected-Profile — stale-tab guard, не selector владельца. Фиксировать initial snapshot, stats/engine/config/catalog version/seed. Start с тем же ключом возвращает ту же session. Unique (owner, session, commandId): одинаковый payload даёт прежнюю queue receipt даже при продвинувшемся nextSeq, отличный → 409. Новый высокий/устаревший expectedNextSeq → конфликт без очереди/расхода seq. Server seq назначается единственным writer под блокировкой.",
+        "Сохранять принятый вход до 202 подтверждения очереди; effective apply/reject привязывается к фактическому тику. Checkpoint с logical tick, canonical state hash, PRNG cursor, реакциями, pending commands, Auto и watermark + журнал восстанавливают каноническую последовательность. Интервал checkpoint (например 100 тиков как стартовая гипотеза) выбирается по замерам стоимости записи и времени восстановления, не жёсткое число и не запись кадра в БД каждый тик. Перед публикацией события его входы и порядок долговечны: события либо записаны, либо однозначно воспроизводимы из durable checkpoint/journal; terminal/award не публикуется как завершённый до фиксации. Cursor сохраняет стабильный eventId при восстановлении, при отсутствии старого диапазона отдаётся проверенный snapshot.",
+        "В первой поставке single-process один writer на бой; транзакционные ограничения и expected revision не допускают две одновременные записи. Если topology требует несколько активных процессов, до масштабирования обязателен lock/lease fencing и отклонение late writer; не внедрять распределённый lease заранее. Лимиты active sessions/очереди/TTL/размера журнала, crash/change-owner enforcement, cleanup не удаляет финальную историю.",
+        "При network disconnect сервер продолжает logical tick с прежним Auto-состоянием, без превращения ручного режима в auto; пользователь видит disconnected, не неподтверждённый прогресс. При полном server downtime logical time paused, восстановление из checkpoint/журнала, не client timestamps и не catch-up client. User pause наградного live-боя не входит, replay-пауза визуальна; expired/aborted незавершённые сессии не дают наград. Finished итог не теряется."
+      ],
+      "acceptanceCriteria": [
+        "Go+PG: A/B профили, stale-cookie/перенос аккаунта, duplicate start/command, conflicting payload, seq duplicate/conflict/gap, конкурентное исполнение одной сессии. Единственный writer и транзакционные guards отсекают late update; если поставка multi-process — доказать fencing/lease takeover. B не получает данные или управление A.",
+        "Реальный restart после queued ack, после apply и перед terminal, включая ожидающие реакции и команды, восстанавливает checkpoint/PRNG/mode/hash/event cursor/receipt и не повторяет cast. Expiry, reconnect, single-writer exclusivity и лимиты доказаны; multi-process fencing только если используется. В тренировке изменяется лишь scoped session/journal storage; ноль изменений экономики, коллекции, кампании и исторических receipts."
+      ],
+      "tests": "Go+PostgreSQL integration, fault injection на ack/checkpoint/terminal и pending reactions, race/single-writer tests, canonical hashes; при multi-process отдельно lease/fencing tests.",
+      "dependsOn": [
+        "05-10",
+        "05-11",
+        "05-01",
+        "02-10"
+      ],
+      "state": "Planned",
+      "blockId": "05.D",
+      "parentBlockId": "05.D"
+    },
+    {
+      "id": "05-13",
+      "stage": "05",
+      "proposedSprint": "05.4",
+      "role": "бэкенд / данные",
+      "agentId": "BE-03",
+      "assignee": "ice-rider",
+      "storyPoints": 5,
+      "title": "Авторитетный live API: поток SSE и идемпотентные команды",
+      "goal": "Соединить нативный браузер с единственной серверной сессией через двустороннее взаимодействие без WebSocket-сервера.",
+      "scopeIn": "Версионные Start/Command/EventStream/Status/Replay endpoints: same-origin HTTPS fetch-SSE + POST, 202 queued, effective tick/reject, Last-Event-ID, snapshot fallback, heartbeat и backpressure; API contract отдельно от реализации.",
+      "scopeOut": "Не заменять old simulate/replay URL, не передавать seed/HP/урон/награду на усмотрение клиента. Не использовать токены в URL и не заявлять публичный endpoint до проверенного deploy.",
+      "requirements": [
+        "Stream eventId/cursor отличается от commandId/seq. GET status/snapshot возвращает authoritative snapshot, tick, cursor, nextSeq и Auto; nextSeq используется для optimistic precondition, actual seq назначает сервер. При resume отдаёт недостающий долговечный/однозначно воспроизводимый диапазон либо проверенный snapshot+cursor, затем живой поток. Стабильная POST queue receipt 202, отдельное applied/rejected с effective tick; duplicate receipt не повторяет применение, конфликт/gap не ставится в очередь. Чужой cursor/другая session отвергаются.",
+        "Fetch streaming передаёт native cookie и X-Expected-Profile; auth и owner повторно проверяются при resume/command, поток закрывается при отзыве сессии, смене её авторизации или потере полномочий writer. Не доверять profile/actor из URL, защищать same-origin POST от cross-origin/CSRF. Ни данных другой сессии, ни credential query/log.",
+        "Лимиты body/rate/buffer/streams/reconnect, heartbeat отдельно от игровых событий (нет требования пустого сообщения на каждый logical tick), flush/no cache/no proxy buffering, понятный retry. Целевая доставка Go API на native origin/VPS; интеграция с реальным same-origin HTTPS обязательна. Если VPS недоступен, указать cloud test отдельно, не публиковать фиктивный endpoint. Stateless GPT Sites остаётся авторитетным auto/WASM-preview без ручных live controls до явной server session integration."
+      ],
+      "acceptanceCriteria": [
+        "Из живого Go HTTP+PG потока получены фактические события двух ручных действий; disconnect после cursor N → resume и snapshot fallback с тем же исходом/лентой; duplicate POST не вызывает cast; старый v3/v2 /simulate, replay и offline adapter не сломаны. Ack и definitive executed/rejected проверены отдельно, sparse stream без пустых тиков не теряет состояние; GET snapshot cursor/nextSeq даёт корректное восстановление.",
+        "HTTP/PG негативы A/B owner, stale tab, invalid cursor/session/origin/payload/seq gap, rate limit, slow consumer/disconnect и cleanup. Сервер присваивает actual tick/seq и закрывает неавторизованный поток; ни client damage, ни фиктивного payout."
+      ],
+      "tests": "Contract fixtures, реальные Go HTTP SSE/POST integration через same-origin TLS, проверки reconnect/backpressure/owner.",
+      "dependsOn": [
+        "05-12",
+        "04-12"
+      ],
+      "state": "Planned",
+      "blockId": "05.D",
+      "parentBlockId": "05.D"
+    },
+    {
+      "id": "05-14",
+      "stage": "05",
+      "proposedSprint": "05.4",
+      "role": "фронтенд / интерфейс",
+      "agentId": "FE-05",
+      "assignee": "ice-rider",
+      "storyPoints": 5,
+      "title": "Играбельная ручная тренировка: Auto и два активных умения",
+      "goal": "Выбирать героя, момент и разрешённую цель, видеть настоящий эффект или причину отказа.",
+      "scopeIn": "Живой native training с существующим guest/аккаунтом: Auto до/в бою, выбор из пяти своих героев и две разные активные кнопки с energy/cooldown/status; разрешённая цель, feedback применённого/отказанного действия; reconnect/resync; FSD и существующий renderer/визуальный код 04-14.",
+      "scopeOut": "Не считать урон/энергию/итог на клиенте и не подменять игру демонстрационным UI; не показывать fake manual в архивном replay, old one-shot auto или GPT Sites без live API; не расширять PvP.",
+      "requirements": [
+        "В live Auto off доступны обе активные кнопки каждого героя при серверных условиях; визуально различимы недоступное умение, queued, cast, cooldown, недостаток энергии/контроль. Auto on показывает фактическое состояние после сервера; отказ объясняется. Автоматические атаки/пассивки/движение остаются видимы.",
+        "Клиент отправляет только actor/skill/опциональный разрешённый target/mode/idempotency key; target selector ясно показывается. Повтор после обрыва переиспользует key; stream dedup/snapshot cursor; UI не делает локальный dmg/оптимистическую энергию. При disconnect честная индикация, не позволяет задним числом посылать в завершённый бой.",
+        "Оригинальный мобильный экран 320/390 и адаптивный ПК: доступные кнопки/переключатель с клавиатуры, явная выбранность и слабовидимый режим без цвета как единственного индикатора, не ломать lazy art и текущие бюджеты. One-shot auto и v2/v3 replay остаются отдельным рабочим путём просмотра."
+      ],
+      "acceptanceCriteria": [
+        "На настоящем native server 5×5 в Chromium и WebKit обе активные способности нажимаются игроком при Auto off, одна с разрешённой целью, обе меняют игровой результат по серверному логу; включение Auto возвращает auto cast, basic/passive происходят в обоих состояниях. Обе стороны отображаются, не скриншот-мок. В одном реальном seeded 5×5 с Auto off показать, что готовое active умение намеренно удерживается (нет автоматического каста), затем игрок нажимает на авторитетном eligible tick, и сервер фиксирует изменившиеся события/эффект относительно контрольного запуска с тем же seed/snapshot.",
+        "На 320/390/desktop проверены неподходящая цель/энергия/cooldown, queued vs accepted, disconnect/resume/duplicate, stale owner и archived replay без ручных кнопок; интерфейс не регрессирует в обычной тренировке; actual replay видит принятые choices/ticks, не повторный POST. Отдельный fault: сервер получил POST и сохранил queued receipt, ответ потерян; retry с тем же commandId и прежней seq precondition, reload вкладки, resume по event cursor приводят ровно к одному фактическому cast и одному debit; непрерывный replay без повторов."
+      ],
+      "tests": "Playwright actual Go+PG native training, viewport screenshots/trace, accessibility и отрицательные сценарии.",
+      "dependsOn": [
+        "05-13",
+        "04-14"
+      ],
+      "state": "Planned",
+      "blockId": "05.D",
+      "parentBlockId": "05.D"
+    },
+    {
+      "id": "05-15",
+      "stage": "05",
+      "proposedSprint": "05.4",
+      "role": "бэкенд / данные",
+      "agentId": "BE-03",
+      "assignee": "ice-rider",
+      "storyPoints": 5,
+      "title": "Ручная кампания: законный состав и однократный результат",
+      "goal": "Использовать live управление в одном реальном PvE маршруте с существующей системой наград.",
+      "scopeIn": "Подключить именно native campaign к проверенной сессии и UI, immutable owned progression/equipment/loadout snapshot и проверка доступности узла. Авторитетный terminal settlement по той же first-clear/ledger/campaign semantics, read-only result/receipt, совместимость прошлого one-shot auto.",
+      "scopeOut": "Не включать ручное управление экспедицией, гильдейским боссом или PvP, не открывать Wave2 в профиле до отдельного принятого 04.E. Не менять цены, валюты/платежи, билет/предмет/AFK правила, старую выдачу или защитный снимок асинхронной арены.",
+      "requirements": [
+        "Native live start строго проверяет владельца, реально owned heroes и доступность узла, фиксирует level/rank/equipment и версию до боя как 04-17/#146; изменения экипировки после старта не меняют replay/силу. Учебный или чужой герой отклоняется без business writes. Native UI использует обе active кнопки и Auto из 05-14, не создаёт фиктивной тренировки.",
+        "Только признанный серверный terminal win/loss/draw запускает расчёт existing rewards exactly once в одной транзакции. Settlement key привязан к неизменной session/outcome и owner, сохраняет прежние bytes receipt. Unique first-clear охраняет от параллельного auto и manual боя того же узла; проигрыш, training, expired/aborted/reconnect не начисляют. Клиентский запрос результата не может заявить победу и не выполняет новую выдачу. Terminal canonical result + уникальная запись award по owner/session/battle и ledger/inventory changes фиксируются атомарно; read-only результат не подтверждает финал до commit. Внутренние транзакционные записи достаточны, outbox добавляется только при отдельной реальной внешней доставке, не в MVP.",
+        "После разрыва/перезапуска между finish/commit/reply сохранённый результат/receipt восстанавливается; повтор возвращает ту же выдачу, не добавляет монеты/билет/предмет, не ускоряет AFK. Rollback transaction оставляет повторно разрешаемое состояние без половины награды; account/version/feature flag не переписывают старые v2/v3 записи. Быстрый auto one-shot остаётся рабочим."
+      ],
+      "acceptanceCriteria": [
+        "Реальный Go+PG+native browser: законная победа с ручными навыками → прежние first-clear amounts; повторы/reconnect/restart/параллельный auto→ ровно одна выдача. Отдельный честный loss/expired/aborted не платит; B unaffected. Изменение предметов после старта и получение следующего узла соответствуют архивному snapshot.",
+        "Fault injection перед/после ledger commit и terminal reply, same-key byte-identical, разные ключи не дублируют, old battle.v2/v3 receipts без пересериализации; клиентская победа/подложный seed/target/damage и недоступная учетная запись не влияют на игру."
+      ],
+      "tests": "Go+PostgreSQL actual integration двух owners, concurrent auto+manual, ledger/fault/receipt tests, web campaign E2E.",
+      "dependsOn": [
+        "05-12",
+        "05-14",
+        "04-17",
+        "02-10"
+      ],
+      "state": "Planned",
+      "blockId": "05.D",
+      "parentBlockId": "05.D"
+    },
+    {
+      "id": "05-16",
+      "stage": "05",
+      "proposedSprint": "05.5",
+      "role": "QA / E2E и производительность",
+      "agentId": "QA-09",
+      "assignee": "ice-rider",
+      "storyPoints": 5,
+      "title": "Сквозная приёмка интерактивной боёвки и регрессия Auto",
+      "goal": "Убедиться, что пользователь действительно управляет боем в тренировке/PvE, а сервер восстанавливается и честно платит.",
+      "scopeIn": "Настоящий native Go+PG+Chromium/WebKit, 320/390 и ПК, two-owner, автоматический бой/ручной бой, обе активные способности/target/auto, disconnect/restart/idempotency/expiry, ledger сравнение, legacy receipts; отдельная web-отчётность и traces.",
+      "scopeOut": "Не обещать multiplayer live, WebSocket, ручную защиту async PvP, физический телефон/публичный VPS без теста, не требовать charter расширение и WebGPU миграцию.",
+      "requirements": [
+        "Воспроизвести один 5×5 native training без наград и минимум один законный campaign бой, где игрок по реальным действиям применяет оба активных слота и меняет Auto в процессе; сравнить с fixed-seed controlled auto/manual, effects от v3, basic/passive независимо, live stream и состояние при восстановлении.",
+        "Проверить обе причинности: auto-agent при on, player commands при off, отклонённые попытки без списания/победы; replay фиксирует принятые tick/seq/skill/target/mode и не принимает управляющие команды. Сверить старые golden v2/v3, one-shot, one-shot AI (фактический async API только если уже принят 05-05; иначе его auto-only ограничение проверяется отдельно в 05-05), кошелёк/билеты/предметы/AFK и profile isolation. Сравнить per-tick canonical hashes для полного auto и incremental; проверить duplicate/conflict/gap, checkpoint с pending reaction и отсутствие повторного списания ресурса.",
+        "Тестируемый native HTTPS origin, browser network drop/retry/slow client, реальный restart Go/PG persistence и fault settlement; no client timestamp progress exploit. Зафиксировать метрики p95 времени реакции server ack/apply/stream и размер очереди, а не обещать realtime latency без фактических измерений."
+      ],
+      "acceptanceCriteria": [
+        "На проверенной точной версии проходит реальное E2E на 320/390 Chromium/WebKit и ПК: обе active abilities, правильная цель и switch Auto; rejected/queued/applied различимы; 2 profiles, concurrent attempts и terminal settlement дают одну выдачу, тренировка — ноль. Не подменять продукт unit fixtures. Fault tests crash до/после settlement, восстановленная pending reaction и конкурентная попытка settle доказаны отдельно. При том же seed/snapshot два живых запуска 5×5 сравнивают Auto off с удержанием готового навыка и явный tap на разрешённом сервером тике: второй создаёт другое игровое событие/эффект. Потеря ответа после queued commit, повтор тем же commandId, reload и reconnect восстанавливают непрерывный replay, сохраняют последнее Auto-состояние, ровно один cast и один energy debit; disconnect не даёт бесплатной паузы.",
+        "Доступный с телефона Allure, реальные кадры/трассы, canonical replay corpus и отдельные Go/TS coverage; любые непроверенные физические устройства/VPS перечислены. No-go при double reward/stale owner/срыве resume/отличии старого auto; 05-05/06 независимы и не получают manual-control. Перед release обязательна приёмка."
+      ],
+      "tests": "Интеграционный/Playwright real native suite и сетевые fault scenarios, архив доказательств с SHA; independent REV-11/CI.",
+      "dependsOn": [
+        "05-14",
+        "05-15",
+        "04-19"
+      ],
+      "state": "Planned",
+      "blockId": "05.D",
+      "parentBlockId": "05.D"
     },
     {
       "id": "06-01",
@@ -3010,20 +3294,23 @@
         "Один отчёт на desktop и mobile с устройством/настройками",
         "нет горизонтального скролла на 360×800",
         "управление без звука и мыши",
-        "нарушенный бюджет блокирует релиз или требует ADR"
+        "нарушенный бюджет блокирует релиз или требует ADR",
+        "Бюджет 05.D включает фактический live UI и streaming transport: cold/WARM transfer и время до первого управляемого кадра, p95 rendered frame и отдельные server ack/apply/stream latency. Сравнивать с auto/replay на той же конфигурации; измерения browser emulation явно отмечены."
       ],
       "acceptanceCriteria": [
         "Один отчёт на desktop и mobile с устройством/настройками",
         "Нет горизонтального скролла на 360×800",
         "Управление без звука и мыши",
         "Нарушенный бюджет блокирует релиз или требует ADR",
-        "Приложено свидетельство проверки: Cold/warm trace 30 с, клавиатура и reduced-motion, разобрать самые тяжёлые запросы."
+        "Приложено свидетельство проверки: Cold/warm trace 30 с, клавиатура и reduced-motion, разобрать самые тяжёлые запросы.",
+        "Отчёт раскрывает отдельные значения Canvas2D live/one-shot, память/кадры/startup где доступны и ограничения физического устройства; набор baseline используется в 07-07."
       ],
       "tests": "Cold/warm trace 30 с, клавиатура и reduced-motion, разобрать самые тяжёлые запросы",
       "dependsOn": [
         "04-07",
         "05-09",
-        "06-08"
+        "06-08",
+        "05-16"
       ],
       "state": "Planned",
       "blockId": "07.A",
@@ -3137,18 +3424,21 @@
       "scopeOut": "Не запускать коммерческую монетизацию и неподтверждённую аналитику.",
       "requirements": [
         "В отчёте указаны RPS, p50/p95/p99, конфигурация и ошибки",
-        "за время прогона нет раздвоенных наград или нарушенных инвариантов"
+        "за время прогона нет раздвоенных наград или нарушенных инвариантов",
+        "Дополнить синтетический нагрузочный сценарий реальными авторитетными live sessions: число потоков, распределение команд, retry/reconnect, bounded buffers, checkpoint/lease, terminal settlement; сравнить нагрузку on Auto/one-shot/idle и проверить ограничение ресурсов."
       ],
       "acceptanceCriteria": [
         "В отчёте указаны RPS, p50/p95/p99, конфигурация и ошибки",
         "За время прогона нет раздвоенных наград или нарушенных инвариантов",
-        "Приложено свидетельство проверки: Ограниченный прогон с согласованным нагрузочным профилем и post-run сверкой."
+        "Приложено свидетельство проверки: Ограниченный прогон с согласованным нагрузочным профилем и post-run сверкой.",
+        "При измеренной нагрузке нет double settlement, cross-owner доступа, незакрытых writer/session leaks или unbounded очередей. Зафиксированы реальные пропускная способность и p95 задержек, а не заявленные показатели."
       ],
       "tests": "Ограниченный прогон с согласованным нагрузочным профилем и post-run сверкой",
       "dependsOn": [
         "02-10",
         "05-09",
-        "07-04"
+        "07-04",
+        "05-16"
       ],
       "state": "Planned",
       "blockId": "07.B",
@@ -3170,25 +3460,60 @@
         "К каждому требованию указан PR и артефакт проверки",
         "незавершённое обозначено",
         "релизный tag связан со сборкой",
-        "тестовый адаптер не выдан за платёж в прод"
+        "тестовый адаптер не выдан за платёж в прод",
+        "Проверить действующие 05-16 и 07-07: интерактивная тренировка/PvE приняты сквозным тестом; отчёт Canvas2D/WebGPU с решением, отрицательный результат допустим. Реальная WebGPU миграция — только отдельный принятый scope."
       ],
       "acceptanceCriteria": [
         "К каждому требованию указан PR и артефакт проверки",
         "Незавершённое обозначено",
         "Релизный tag связан со сборкой",
         "Тестовый адаптер не выдан за платёж в прод",
-        "Приложено свидетельство проверки: Финальный review, retrospective и решение о следующем этапе."
+        "Приложено свидетельство проверки: Финальный review, retrospective и решение о следующем этапе.",
+        "Решение release не содержит ложного обещания WebGPU, телефона/батареи или публичного VPS; Canvas2D остаётся гарантированным рабочим путём, если эксперимент не обосновал отдельную работу."
       ],
       "tests": "Финальный review, retrospective и решение о следующем этапе",
       "dependsOn": [
         "07-01",
         "07-02",
         "07-04",
-        "07-05"
+        "07-05",
+        "07-07"
       ],
       "state": "Planned",
       "blockId": "07.C",
       "parentBlockId": "07.C"
+    },
+    {
+      "id": "07-07",
+      "stage": "07",
+      "proposedSprint": "07.2",
+      "role": "фронтенд / рендер",
+      "agentId": "FE-04",
+      "assignee": "ice-rider",
+      "storyPoints": 5,
+      "title": "Измерительный spike Canvas2D и WebGPU",
+      "goal": "Понять, выгодна ли замена рендера, не ломая лёгкую игру.",
+      "scopeIn": "Изолированный renderer-port prototype WebGPU, общий сценарий/asset list/drawing state с Canvas2D; измерения нескольких одинаковых реальных replay auto/manual на поддерживаемых браузерах, mobile viewport и desktop, CPU/GPU/frame p95/allocation/startup/memory, fallback и итоговый ADR go/no-go.",
+      "scopeOut": "Не мигрировать production по умолчанию, не расширять visual/gameplay contracts, не вносить WebGPU bundle в холодный Canvas2D. Не покупать железо, не использовать ноутбук без отдельного разрешения, не обещать экономию батареи, не заявлять GPU метрики, недоступные аппаратно.",
+      "requirements": [
+        "Одинаковые seed/replay/10-fighter positions/effects/atlas, resolution/devicePixelRatio/refresh/reset/cache setting, viewport и browser version. Сравнить кадры, порядок layers, HP/status markers и affordances (без изменения игрового движка); не сравнивать другой бой/упрощённые эффекты. Вычисление боя остаётся Go; render adapter получает одинаковый state.",
+        "Отдельная таблица cold/warm assets/JS/initialization+TTFR, CPU frame submit/render time, frame interval p50/p95/p99/dropped frames, allocation/heap, graphics memory/GPU time только при поддерживаемом telemetry/timestamp-query; указывать метод, hardware/backend (real/software), browser versions и unavailable values; ≥5 repeated runs после warm-up. Сравнивать стабильные медианы/вариацию, не один удачный кадр.",
+        "Feature detection при отсутствии navigator.gpu, requestAdapter/device fail или device lost переключает на Canvas2D без потери replay/status и с прежними budgets. Проверить supported Chromium/WebKit/Firefox по факту; если один не поддерживает, только fallback. Cloud/виртуальный GPU и мобильный viewport не доказывают показатели физического телефона или батареи.",
+        "До эксперимента зафиксировать минимально значимое улучшение (например ≥20% p95 frame interval или CPU render time при сопоставимом качестве и условиях измерения; ≤10% регрессия startup и в существующих бюджете, memory где измеримо). Это порог решения о следующей задаче, не обязательство выиграть. Если нет доступного реального GPU, доказательств или выигрыша, решение KEEP Canvas2D, оставить измерения и будущую отдельную задачу только при обосновании."
+      ],
+      "acceptanceCriteria": [
+        "Приложены воспроизводимый standalone benchmark/prototype и отчет с raw traces, native Canvas2D baseline и тем же replay WebGPU; кадры/выходы согласованы, fallback на unsupported/device loss проверен, production cold bundle не изменил renderer. Результат может быть отрицательным/частично недоступным.",
+        "ADR на exact SHA: go/no-go к **отдельной** будущей миграции по измеренной экономии с сохранением fallback, тестов visual/functional/replay и бюджетов. Без обязательной миграции, ложных цифр GPU или батареи; release-review учитывает решение, но не блокируется отсутствием WebGPU hardware для миграции.",
+        "QA-09/REV-11 независимым сравнением подтверждают одинаковый тестовый вход, рамки измерений и вывод, а не только таблицу с красивыми числами."
+      ],
+      "tests": "Изолированный benchmark runner, repeated frame/CPU/GPU/heap/startup capture где доступно, visual/replay equivalence и device fallback; короткий report/ADR с ограничениями.",
+      "dependsOn": [
+        "07-01",
+        "05-16"
+      ],
+      "state": "Planned",
+      "blockId": "07.D",
+      "parentBlockId": "07.D"
     }
   ],
   "defaultBranch": "develop",
