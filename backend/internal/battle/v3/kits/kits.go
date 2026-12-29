@@ -24,7 +24,7 @@ import (
 const (
 	KitVersion      = "starter-kits.v1"
 	EffectsSHA256   = "e727c2f22a89c58812a300a238abb950255d8911a4308f415d76418374c116d4"
-	ManifestSHA256  = "54058725caa1909b0aedd667daacefedcfc041d73e0183ac00c04b98ac8fb6ed"
+	ManifestSHA256  = "819897aa0315bee1b63fd12f8c6e532bf3cd739dea5a40089b82b343a69c4340"
 	maxContentBytes = 256 << 10
 )
 

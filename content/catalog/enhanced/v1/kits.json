@@ -36,7 +36,7 @@
       "secondary": {
         "skillId": "furnace-knell",
         "display": "Звон заслонки",
-        "description": "Короткий удар створки печи по переднему ряду.",
+        "description": "Створка печи на 18 тиков блокирует начало новых сигнатур у живых врагов переднего ряда; урона нет.",
         "statusLabel": "Блок новых сигнатур",
         "bindingIds": [
           "orra-knell-release"
