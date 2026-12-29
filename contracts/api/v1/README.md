@@ -108,3 +108,22 @@ key, identity, quote and intent; retry returns the saved bytes, not a new draw.
 ### Wave2 isolated training
 
 `POST /api/v1/battles/wave2/simulate` accepts exactly two five-hero formations, `attackers` and `defenders`, each with distinct slots 1–5 and distinct hero IDs. The twenty IDs are defined by the immutable starter, Shoal and Wave2 extensions. Same hero on opposing sides is legal. The endpoint uses server-generated entropy and native classic-skills-v2 at L1/R0 without equipment. It is anonymous even when cookies are supplied; it has no profile, persistence, wallet, recruitment or reward port. No player receives a Wave2 hero or any resources. Reject unknown or duplicate IDs/slots, unknown/duplicate fields, query selectors, nulls and injected stats/levels/seeds. Every response identifies the full catalog `roster.v1-shoal.v1-wave2.v1`, including all-starter exhibition matches. The old anonymous trial and authenticated campaign/practice remain separate. The content path may be set by `WAVE2_CATALOG_PATH`; the immutable file is required and digest-pinned (startup fails closed rather than falling back).
+
+
+### Classic effects isolated training (battle.v3)
+
+POST /api/v1/battles/effects/simulate is an autonomous, reward-free 5×5
+exhibition on classic-effects-v3, not campaign or an owned practice session.
+Both sides contain five distinct slots and heroes from the ten reviewed
+starter IDs. No rank, equipment, profile, seed, overrides, version negotiation
+or manual command is accepted. Same hero may appear on opposing teams.
+The result is the versioned battle.v3 presentation recording; v2 URLs and
+stored receipts keep their original meaning and bytes.
+
+The server requires immutable enhanced/v1/effects.json and kits.json alongside
+the existing three source catalogs. ENHANCED_EFFECTS_PATH and ENHANCED_KITS_PATH
+override deployment location only, not the digest or approved data. Invalid
+catalog startup fails closed. Native API and the stateless Go WASM host use
+the same request/service/serializer; Worker bindings are separate from the
+normal player's browser renderer. The latter consumes settled replay events
+without running a second simulator.

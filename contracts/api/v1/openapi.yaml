@@ -505,6 +505,29 @@ paths:
         '422': { $ref: '#/components/responses/Error' }
         '500': { $ref: '#/components/responses/Error' }
         '503': { $ref: '#/components/responses/Error' }
+  /api/v1/battles/effects/simulate:
+    post:
+      operationId: simulateEffectsTraining
+      summary: Isolated Classic effects v3 L1 gearless training from the ten reviewed starter heroes
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: './effects-simulate-request.schema.json' }
+      responses:
+        '200':
+          description: A server-authored battle.v3 replay with pinned rules, catalogue and kit digests. No ownership, seed, gear, grants, or rewards.
+          content:
+            application/json:
+              schema: { $ref: '../../battle/v3/battle-result.schema.json' }
+        '400': { $ref: '#/components/responses/Error' }
+        '405': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/v1/battles/simulate:
     post:
       operationId: simulateGuestBattle
