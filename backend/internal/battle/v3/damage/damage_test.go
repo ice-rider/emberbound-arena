@@ -505,7 +505,7 @@ func TestFrozenDoTUsesOldOutgoing(t *testing.T) {
 	start := snapshot(t, SnapshotInput{Tick: 2, Fighters: []Fighter{a, d, d2}, Groups: groups,
 		Modifiers: []Modifier{mod(a, a, "weak", "weak", 5000, 50, 1, 1)}})
 	app := directKey(a, d, "dot-skill", "dot", 2, 2)
-	frozen, err := start.FreezeOffense(a.ID, d.ID, "dot-skill", "dot", app)
+	frozen, err := start.FreezeOffense(a.ID, d.ID, "dot-skill", "dot", app, Physical, 10000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -644,5 +644,152 @@ func TestFallenTargetsDoNotRevive(t *testing.T) {
 	r := resolve(t, s, []DamageIntent{hit(a, d, 100, 8, 1)}, []HealIntent{{Origin: origin(d2, d, "heal", "heal", 8, 1), CoefficientBPS: 100}})
 	if len(r.Hits) != 0 || len(r.Heals) != 0 || len(r.Targets) != 0 {
 		t.Fatal("fallen target changed")
+	}
+}
+
+// Periodic intent kind, identity and authored parameters must all be checked
+// BEFORE a dead source/target shortcut and before any result can be published.
+func TestPeriodicProofRequiredBeforeKOSkip(t *testing.T) {
+	a, d := fighter(Attacker, 1), fighter(Defender, 1)
+	a.Attack = 100
+	start := snapshot(t, SnapshotInput{Tick: 2, Fighters: []Fighter{a, d}})
+	app := directKey(a, d, "dot-skill", "dot", 2, 2)
+	frozen, err := start.FreezeOffense(a.ID, d.ID, "dot-skill", "dot", app, Physical, 5000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []struct {
+		name    string
+		channel Channel
+		coeff   int64
+	}{{"bad channel", "invalid", 5000}, {"zero coeff", Physical, 0}, {"large coeff", Physical, MaxCoefficientBPS + 1}} {
+		t.Run(bad.name, func(t *testing.T) {
+			if _, err := start.FreezeOffense(a.ID, d.ID, "dot-skill", "dot", app, bad.channel, bad.coeff); err == nil {
+				t.Fatal("bad authored definition accepted")
+			}
+		})
+	}
+	k := app
+	k.Path[0].PeriodOrdinal = 1
+	valid := DamageIntent{Origin: Origin{Key: k, SourceID: a.ID, TargetID: d.ID, SkillID: "dot-skill", EffectID: "dot", ParentEventID: "release"}, Channel: Physical, CoefficientBPS: 5000, Frozen: frozen}
+	for _, life := range []struct {
+		name                   string
+		deadSource, deadTarget bool
+	}{{"living", false, false}, {"source-ko", true, false}, {"target-ko", false, true}, {"both-ko", true, true}} {
+		t.Run(life.name, func(t *testing.T) {
+			source, target := a, d
+			source.Attack = 1000
+			if life.deadSource {
+				source.HP = 0
+			}
+			if life.deadTarget {
+				target.HP = 0
+			}
+			s := snapshot(t, SnapshotInput{Tick: 7, Fighters: []Fighter{source, target}})
+			result := resolve(t, s, []DamageIntent{valid}, nil)
+			if life.deadTarget {
+				if len(result.Hits) != 0 || len(result.Targets) != 0 {
+					t.Fatal("valid periodic effect revived/retargeted KO")
+				}
+			} else if len(result.Hits) != 1 || result.Hits[0].Unshielded != 50 || result.Hits[0].Attack != 100 {
+				t.Fatal("periodic effect failed to preserve frozen offense")
+			}
+			for _, tc := range []struct {
+				name   string
+				mutate func(*DamageIntent)
+			}{
+				{"missing frozen", func(x *DamageIntent) { x.Frozen = nil }},
+				{"zero final ordinal", func(x *DamageIntent) { x.Key.Path[0].PeriodOrdinal = 0 }},
+				{"different channel", func(x *DamageIntent) { x.Channel = Arcane }},
+				{"different coefficient", func(x *DamageIntent) { x.CoefficientBPS++ }},
+				{"different application", func(x *DamageIntent) { x.Key.Root.Ordinal++ }},
+				{"no parent provenance", func(x *DamageIntent) { x.ParentEventID = "" }},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					bad := valid
+					tc.mutate(&bad)
+					// A valid intent (different root) precedes the malformed one, to
+					// verify that no partial batch can be returned even after a calculation.
+					preceding := hit(source, target, 1, 7, 777)
+					got, err := ResolveBatch(s, []DamageIntent{preceding, bad}, nil)
+					if err == nil || !reflect.DeepEqual(got, Result{}) {
+						t.Fatalf("invalid periodic provenance accepted or partial result: err=%v", err)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestPeriodicHealRejectedButPeriodicAncestorAllowed(t *testing.T) {
+	a, d, d2 := fighter(Attacker, 1), fighter(Defender, 1), fighter(Defender, 2)
+	d.HP = 10
+	orig := origin(d, d2, "heal", "heal", 7, 1)
+	bad := HealIntent{Origin: orig, CoefficientBPS: 10}
+	bad.Key.Path[0].PeriodOrdinal = 1
+	for _, dead := range []bool{false, true} {
+		target := d2
+		if dead {
+			target.HP = 0
+		}
+		s := snapshot(t, SnapshotInput{Tick: 8, Fighters: []Fighter{a, d, target}})
+		if got, err := ResolveBatch(s, nil, []HealIntent{bad}); err == nil || !reflect.DeepEqual(got, Result{}) {
+			t.Fatal("periodic heal accepted")
+		}
+	}
+	// A heal produced by reaction to an earlier DoT is not itself a DoT.
+	root := directKey(a, d, "dot-skill", "dot", 1, 1)
+	root.Path[0].PeriodOrdinal = 1
+	root.PathLen = 2
+	root.Path[1] = ActionStep{Token: ActionToken{Kind: Binding, BindingID: "on-dot"}, EffectID: "heal", EmitterRole: Enemy, EmitterSlot: d.Slot.Number, TargetRole: Enemy, TargetSlot: d2.Slot.Number}
+	good := HealIntent{Origin: Origin{Key: root, SourceID: d.ID, TargetID: d2.ID, SkillID: "heal", EffectID: "heal", Depth: 1, ParentEventID: "period-1"}, CoefficientBPS: 10}
+	s := snapshot(t, SnapshotInput{Tick: 8, Fighters: []Fighter{a, d, d2}})
+	if r := resolve(t, s, nil, []HealIntent{good}); len(r.Heals) != 1 || r.Heals[0].Amount != 10 {
+		t.Fatal("ordinary reaction to periodic ancestor rejected")
+	}
+}
+
+func TestBattleStartStatusOnly(t *testing.T) {
+	a, d := fighter(Attacker, 1), fighter(Defender, 1)
+	a.Attack = 100
+	m := mod(d, d, "ward", "incoming-half", 5000, 50, 0, 1)
+	m.Key.Root.Kind = BattleStart
+	sh := guard(d, d, "opening-shield", 10, 50, 0, 10, 2)
+	sh.Key.Root.Kind = BattleStart
+	s := snapshot(t, SnapshotInput{Tick: 0, Fighters: []Fighter{a, d}, Groups: []Group{{"ward", Incoming, Replace, 1}}, Modifiers: []Modifier{m}, Shields: []Shield{sh}})
+	r := resolve(t, s, []DamageIntent{hit(a, d, 10000, 0, 1)}, nil)
+	if len(r.Hits) != 1 || r.Hits[0].Unshielded != 50 || r.Hits[0].Absorbed != 10 || r.Targets[0].AfterHP != 60 {
+		t.Fatal("valid startup statuses did not apply to ordinary cast")
+	}
+	opening := hit(a, d, 10000, 0, 1)
+	opening.Key.Root.Kind = BattleStart
+	h := HealIntent{Origin: origin(d, d, "heal", "heal", 0, 2), CoefficientBPS: 100}
+	h.Key.Root.Kind = BattleStart
+	for _, tc := range []struct {
+		name   string
+		damage []DamageIntent
+		heal   []HealIntent
+	}{
+		{"opening-damage", []DamageIntent{opening}, nil}, {"opening-heal", nil, []HealIntent{h}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got, err := ResolveBatch(s, tc.damage, tc.heal); err == nil || !reflect.DeepEqual(got, Result{}) {
+				t.Fatal("battle-start root entered HP calculation")
+			}
+		})
+	}
+	app := directKey(a, d, "dot-skill", "dot", 0, 5)
+	app.Root.Kind = BattleStart
+	if _, err := s.FreezeOffense(a.ID, d.ID, "dot-skill", "dot", app, Physical, 10000); err == nil {
+		t.Fatal("battle-start periodic release accepted")
+	}
+	// The precombat root remains status-only at later ticks, not merely t=0.
+	// The accepted descriptor graph cannot trigger HP reactions from any
+	// battle-start status (reactive origins are damage/dot or basic only).
+	later := snapshot(t, SnapshotInput{Tick: 8, Fighters: []Fighter{a, d}})
+	opening.Depth = 1
+	opening.ParentEventID = "startup-status"
+	if _, err := ResolveBatch(later, []DamageIntent{opening}, nil); err == nil {
+		t.Fatal("battle-start root produced later HP effect")
 	}
 }

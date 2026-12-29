@@ -14,6 +14,8 @@ const (
 	Arcane   Channel = "arcane"
 )
 
+func (c Channel) valid() bool { return c == Physical || c == Arcane }
+
 type Origin struct {
 	Key                                   ActionKey
 	SourceID, TargetID, SkillID, EffectID string
@@ -79,7 +81,7 @@ type Result struct {
 
 func (s *Snapshot) validateOrigin(o Origin, coefficient int64, seen map[ActionKey]bool) (*unit, *unit, error) {
 	source, target := s.units[o.SourceID], s.units[o.TargetID]
-	if source == nil || target == nil || o.Depth > MaxDepth || o.Depth > 0 && o.ParentEventID == "" ||
+	if source == nil || target == nil || o.Key.Root.Kind == BattleStart || o.Depth > MaxDepth || o.Depth > 0 && o.ParentEventID == "" ||
 		coefficient < 1 || coefficient > MaxCoefficientBPS {
 		return nil, nil, fmt.Errorf("invalid intent")
 	}
@@ -93,28 +95,41 @@ func (s *Snapshot) validateOrigin(o Origin, coefficient int64, seen map[ActionKe
 	return source, target, nil
 }
 
-func (s *Snapshot) resolveHit(in DamageIntent, source, target *unit, scratch *arithmeticScratch) (DamageResolved, error) {
+// Validate provenance before checking current HP: a malformed periodic
+// occurrence must not be silently skipped just because its caster or
+// target has already fallen. No partial batch escapes on failure.
+func (s *Snapshot) validateFrozen(in DamageIntent, source *unit) error {
+	frozen := in.Frozen
+	if in.Key.isPeriodicOccurrence() != (frozen != nil) {
+		return fmt.Errorf("periodic occurrence requires matching frozen offense")
+	}
+	if frozen == nil {
+		return nil
+	}
+	if frozen.source.ID != source.ID || frozen.source.Slot != source.Slot ||
+		frozen.skillID != in.SkillID || frozen.effectID != in.EffectID || frozen.targetID != in.TargetID ||
+		frozen.channel != in.Channel || frozen.coefficientBPS != in.CoefficientBPS ||
+		frozen.source.Attack < 1 || frozen.source.Attack > MaxStat || frozen.captureTick >= s.tick || in.ParentEventID == "" {
+		return fmt.Errorf("invalid frozen offense")
+	}
+	periodKey := in.Key
+	periodKey.Path[periodKey.PathLen-1].PeriodOrdinal = 0
+	if periodKey != frozen.application {
+		return fmt.Errorf("periodic occurrence does not match application")
+	}
+	for _, m := range frozen.stage.modifiers {
+		group, ok := s.groups[m.GroupID]
+		if !ok || group.Stage != Outgoing {
+			return fmt.Errorf("frozen catalog differs")
+		}
+	}
+	return nil
+}
+
+func (s *Snapshot) resolveHit(in DamageIntent, source, target *unit, scratch *arithmeticScratch) DamageResolved {
 	attack, out := source.Attack, source.outgoing
 	var frozenKey *ActionKey
 	if frozen := in.Frozen; frozen != nil {
-		if frozen.source.ID != source.ID || frozen.source.Slot != source.Slot ||
-			frozen.skillID != in.SkillID || frozen.effectID != in.EffectID || frozen.targetID != in.TargetID || frozen.source.Attack < 1 || frozen.source.Attack > MaxStat || frozen.captureTick >= s.tick || in.ParentEventID == "" || in.Key.PathLen == 0 {
-			return DamageResolved{}, fmt.Errorf("invalid frozen offense")
-		}
-		periodKey := in.Key
-		if periodKey.Path[periodKey.PathLen-1].PeriodOrdinal == 0 {
-			return DamageResolved{}, fmt.Errorf("periodic occurrence requires a positive ordinal")
-		}
-		periodKey.Path[periodKey.PathLen-1].PeriodOrdinal = 0
-		if periodKey != frozen.application {
-			return DamageResolved{}, fmt.Errorf("periodic occurrence does not match application")
-		}
-		for _, m := range frozen.stage.modifiers {
-			group, ok := s.groups[m.GroupID]
-			if !ok || group.Stage != Outgoing {
-				return DamageResolved{}, fmt.Errorf("frozen catalog differs")
-			}
-		}
 		attack, out = frozen.source.Attack, frozen.stage
 		key := frozen.application
 		frozenKey = &key
@@ -127,7 +142,7 @@ func (s *Snapshot) resolveHit(in DamageIntent, source, target *unit, scratch *ar
 	return DamageResolved{Origin: in.Origin, sourceSlot: source.Slot.Number, rootRole: relative(in.Key.Root.Owner.Side, target.Slot.Side),
 		Channel: in.Channel, Attack: attack, CoefficientBPS: in.CoefficientBPS, Mitigation: mitigation,
 		Outgoing: ModifierProofs{out.modifiers}, Incoming: ModifierProofs{target.incoming.modifiers},
-		FrozenApplication: frozenKey, Unshielded: potential, HPIntent: potential}, nil
+		FrozenApplication: frozenKey, Unshielded: potential, HPIntent: potential}
 }
 
 // ResolveBatch reads exactly one snapshot. It neither changes fighters nor
@@ -151,16 +166,16 @@ func ResolveBatch(s *Snapshot, damage []DamageIntent, heals []HealIntent) (Resul
 		if err != nil {
 			return Result{}, err
 		}
-		if source.Slot.Side == target.Slot.Side || (in.Channel != Physical && in.Channel != Arcane) {
+		if source.Slot.Side == target.Slot.Side || !in.Channel.valid() {
 			return Result{}, fmt.Errorf("invalid damage side/channel")
+		}
+		if err := s.validateFrozen(in, source); err != nil {
+			return Result{}, err
 		}
 		if target.HP == 0 || source.HP == 0 && in.Frozen == nil {
 			continue
 		}
-		hit, err := s.resolveHit(in, source, target, &scratch)
-		if err != nil {
-			return Result{}, err
-		}
+		hit := s.resolveHit(in, source, target, &scratch)
 		if hit.Unshielded < 0 || hit.Unshielded > MaxHit {
 			return Result{}, fmt.Errorf("damage arithmetic bound violated")
 		}
@@ -171,8 +186,8 @@ func ResolveBatch(s *Snapshot, damage []DamageIntent, heals []HealIntent) (Resul
 		if err != nil {
 			return Result{}, err
 		}
-		if source.Slot.Side != target.Slot.Side {
-			return Result{}, fmt.Errorf("invalid heal side")
+		if source.Slot.Side != target.Slot.Side || in.Key.isPeriodicOccurrence() {
+			return Result{}, fmt.Errorf("invalid heal side or periodic occurrence")
 		}
 		if source.HP == 0 || target.HP == 0 {
 			continue

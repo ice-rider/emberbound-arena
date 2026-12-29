@@ -288,23 +288,27 @@ func (s *Snapshot) compareShields(a, b Shield) int {
 type FrozenOffense struct {
 	source                      Fighter
 	skillID, effectID, targetID string
+	channel                     Channel
+	coefficientBPS              int64
 	captureTick                 uint32
 	application                 ActionKey
 	stage                       selectedStage
 }
 
 // FreezeOffense captures the outgoing proof at release (not activation or a
-// later DoT tick). The caller owns the periodic-effect lifecycle.
-func (s *Snapshot) FreezeOffense(sourceID, targetID, skillID, effectID string, application ActionKey) (*FrozenOffense, error) {
+// later DoT tick). It also pins the authored channel/coefficient, which
+// the caller must supply from the validated server catalogue. The caller
+// owns the periodic-effect lifecycle.
+func (s *Snapshot) FreezeOffense(sourceID, targetID, skillID, effectID string, application ActionKey, channel Channel, coefficientBPS int64) (*FrozenOffense, error) {
 	source, target := s.units[sourceID], s.units[targetID]
-	if source == nil || target == nil || source.HP == 0 || target.HP == 0 || source.Slot.Side == target.Slot.Side {
+	if source == nil || target == nil || source.HP == 0 || target.HP == 0 || source.Slot.Side == target.Slot.Side || application.Root.Kind != Cast || !channel.valid() || coefficientBPS < 1 || coefficientBPS > MaxCoefficientBPS {
 		return nil, fmt.Errorf("invalid periodic release")
 	}
 	if err := s.validateKey(application, source.Fighter, target.Fighter, skillID, effectID); err != nil {
 		return nil, err
 	}
-	if application.PathLen == 0 || application.Path[application.PathLen-1].PeriodOrdinal != 0 {
+	if application.PathLen == 0 || application.isPeriodicOccurrence() {
 		return nil, fmt.Errorf("periodic application must identify its original emission")
 	}
-	return &FrozenOffense{source: source.Fighter, skillID: skillID, effectID: effectID, targetID: targetID, captureTick: s.tick, application: application, stage: source.outgoing}, nil
+	return &FrozenOffense{source: source.Fighter, skillID: skillID, effectID: effectID, targetID: targetID, channel: channel, coefficientBPS: coefficientBPS, captureTick: s.tick, application: application, stage: source.outgoing}, nil
 }

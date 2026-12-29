@@ -14,11 +14,16 @@ API sequence:
    owner retains `ActiveShield` and records `ReplacedShields`; queued effects
    whose start is in the future must not be passed.
 2. Once per periodic effect release, optionally use `FreezeOffense`. Its
-   opaque frozen source/stat and exact outgoing evidence can be reused only
-   for that application's scheduled occurrences. The later target's armor,
+   opaque frozen source/stat, exact outgoing evidence, and authored
+   channel/coefficient can be reused only
+   for that application's scheduled occurrences. A positive final path period ordinal requires this frozen proof, even
+   for an already fallen caster/target; a proof on a nonperiodic emission
+   or a periodic heal is rejected. Earlier periodic ancestors are allowed
+   for ordinary reaction emissions. The later target's armor,
    incoming modifier groups, and shield come from the current snapshot.
-3. Declare all damage/heal intents with semantic comparable ActionKeys, not
-   traversal indexes. `ResolveBatch` rejects duplicate keys/bad data and
+3. Declare all damage/heal intents with cast roots and semantic comparable ActionKeys, not
+   traversal indexes. The battle-start root is status-only in v3 and cannot
+   initiate HP effects or their descendants. `ResolveBatch` rejects duplicate keys/bad data and
    returns either the entire batch or an error with a zero result. The caller
    applies per-target HP once and consumes exactly the recorded shields. There
    is no mutable combat-world callback.

@@ -122,6 +122,12 @@ func (k ActionKey) validate(tick uint32) error {
 	return nil
 }
 
+// isPeriodicOccurrence classifies the final emission only. A nonperiodic
+// reaction can have a periodic ancestor in its earlier path elements.
+func (k ActionKey) isPeriodicOccurrence() bool {
+	return k.PathLen > 0 && k.Path[k.PathLen-1].PeriodOrdinal > 0
+}
+
 // ImpactRank is side-relative and comparable independent of traversal order.
 // It is intended only for events targeting the same fighter, not for selecting
 // across teams. Absolute side is present in ActionKey for identity alone.
