@@ -348,3 +348,111 @@ func TestSharedImmutableStateFrameAndLedger(t *testing.T) {
 		t.Fatal("exported copies aliased frame or ledger")
 	}
 }
+
+func TestSelectedAndWaitingStatusViewsAndPromotion(t *testing.T) {
+	r := map[string]School{"strong": Kiln, "weak": Tide, "enemy": Fold}
+	g := damage.Group{ID: "ward", Stage: damage.Incoming, Policy: damage.Replace, MaxStacks: 1}
+	strong := Definition{ID: "strong", Op: Modify, Selector: Selector{Which: AllAllies}, Group: g.ID, FactorBPS: 5000, Priority: 80, Ticks: 2, SourceDeath: Remove}
+	weak := strong
+	weak.ID = "weak"
+	weak.FactorBPS = 8000
+	weak.Priority = 20
+	weak.Ticks = 5
+	c := compiled(t, []damage.Group{g}, []Definition{strong, weak}, []Binding{{ID: "s-start", Owner: "strong", When: BattleStart, Effect: strong.ID}, {ID: "w-start", Owner: "weak", When: BattleStart, Effect: weak.ID}}, r)
+	s := battle(t, c, cActor(c, "s", "strong", damage.Defender, 1, 1000, 100), cActor(c, "w", "weak", damage.Defender, 2, 1000, 100), cActor(c, "e", "enemy", damage.Attacker, 1, 1000, 100))
+	f := begin(t, s)
+	if len(f.EligibleStatuses()) != 4 || len(f.ActiveStatuses()) != 2 || statusPresent(f.ActiveStatuses(), "w", "weak") {
+		t.Fatal("waiting candidate exposed as effective")
+	}
+	next, r0, err := f.Resolve(Declarations{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, event := range r0.StatusEvents {
+		if event.Status.Definition.ID == "weak" && (event.Kind != "waiting" || event.Status.Selected) {
+			t.Fatal("waiting status mislabelled as applied")
+		}
+	}
+	next, _ = step(t, next, Declarations{})
+	f = begin(t, next)
+	if len(f.ActiveStatuses()) != 2 || len(f.EligibleStatuses()) != 2 || !statusPresent(f.ActiveStatuses(), "w", "weak") {
+		t.Fatal("waiting candidate did not promote")
+	}
+	found := 0
+	for _, event := range f.events {
+		if event.Kind == "promoted" && event.Status.Definition.ID == "weak" {
+			found++
+			if !event.Status.Selected || event.Status.Start != 0 || event.Status.End != 5 {
+				t.Fatal("bad promotion or implicit refresh")
+			}
+		}
+	}
+	if found != 2 {
+		t.Fatalf("promotion events=%d want2", found)
+	}
+}
+func TestBasicSkillEffectReservedPair(t *testing.T) {
+	c := loadExample(t)
+	s := battle(t, c, cActor(c, "a", "orra", damage.Attacker, 1, 1000, 100), cActor(c, "d", "drost", damage.Defender, 1, 1000, 100))
+	f := begin(t, s)
+	a := basic("a", "d", 1)
+	for _, bad := range []DirectAction{
+		{SourceID: a.SourceID, TargetID: a.TargetID, SkillID: "legacy-skill", Ordinal: a.Ordinal, Effect: a.Effect},
+		{SourceID: a.SourceID, TargetID: a.TargetID, SkillID: "basic", Ordinal: a.Ordinal, Effect: Definition{ID: "legacy-damage", Op: Damage, Channel: damage.Physical, CoefficientBPS: 10000}},
+	} {
+		if next, result, err := f.Resolve(Declarations{Direct: []DirectAction{bad}}); err == nil || next != nil || !reflect.DeepEqual(result, TickResult{}) {
+			t.Fatal("reserved pair alias accepted")
+		}
+	}
+	if _, _, err := f.Resolve(Declarations{Direct: []DirectAction{a}}); err != nil {
+		t.Fatal("actual basic rejected")
+	}
+}
+func TestTerminalCancelsScheduledDispelExplicitly(t *testing.T) {
+	r := map[string]School{"a": Kiln, "d": Fold}
+	purge := Definition{ID: "purge", Op: Dispel, Selector: Selector{Which: Self}, Removes: Modify}
+	c := compiled(t, nil, []Definition{purge}, []Binding{{ID: "purge-cast", Owner: "a", When: Signature, Effect: "purge"}}, r)
+	s := battle(t, c, cActor(c, "a", "a", damage.Attacker, 1, 1000, 100), cActor(c, "d", "d", damage.Defender, 1, 1, 10))
+	next, out := step(t, s, Declarations{Releases: []SkillRelease{{ActorID: "a", SkillID: "purge-skill", When: Signature, Ordinal: 1}}, Direct: []DirectAction{basic("a", "d", 2)}})
+	if !next.Terminal() || len(out.ScheduledDispels) != 0 || len(out.CancelledDispels) != 1 || out.CancelledDispels[0].Origin.EffectID != "purge" || out.CancelledDispels[0].AppliesAt != 1 || len(next.dispels) != 0 {
+		t.Fatal("future dispel misleadingly advertised after terminal")
+	}
+}
+
+func TestEffectiveModifierSuppressionThenOriginalPromotion(t *testing.T) {
+	r := map[string]School{"owner": Kiln, "enemy": Fold}
+	group := damage.Group{ID: "ward", Stage: damage.Incoming, Policy: damage.Replace, MaxStacks: 1}
+	weak := Definition{ID: "weak", Op: Modify, Selector: Selector{Which: Self}, Group: group.ID, FactorBPS: 8000, Priority: 20, Ticks: 5, SourceDeath: Persist}
+	strong := weak
+	strong.ID = "strong"
+	strong.FactorBPS = 5000
+	strong.Priority = 80
+	strong.Ticks = 2
+	c := compiled(t, []damage.Group{group}, []Definition{weak, strong}, []Binding{{ID: "weak-start", Owner: "owner", When: BattleStart, Effect: weak.ID}, {ID: "strong-cast", Owner: "owner", When: Signature, Effect: strong.ID}}, r)
+	s := battle(t, c, cActor(c, "o", "owner", damage.Defender, 1, 1000, 100), cActor(c, "e", "enemy", damage.Attacker, 1, 1000, 100))
+	s, _ = step(t, s, Declarations{Releases: []SkillRelease{{ActorID: "o", SkillID: "strong-skill", When: Signature, Ordinal: 1}}})
+	f := begin(t, s)
+	if len(f.EligibleStatuses()) != 2 || len(f.ActiveStatuses()) != 1 || f.ActiveStatuses()[0].Definition.ID != "strong" {
+		t.Fatal("strong status did not suppress weak")
+	}
+	for _, ev := range f.events {
+		if ev.Status.Definition.ID == "weak" && (ev.Kind != "suppressed" || ev.Status.Selected || ev.Status.End != 5) {
+			t.Fatal("suppressed weak misreported")
+		}
+	}
+	found := false
+	for _, ev := range f.events {
+		if ev.Kind == "suppressed" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("missing suppression transition")
+	}
+	s, _ = step(t, s, Declarations{})
+	s, _ = step(t, s, Declarations{})
+	f = begin(t, s)
+	if len(f.ActiveStatuses()) != 1 || f.ActiveStatuses()[0].Definition.ID != "weak" || f.ActiveStatuses()[0].Start != 0 || f.ActiveStatuses()[0].End != 5 {
+		t.Fatal("weak promotion changed original interval")
+	}
+}

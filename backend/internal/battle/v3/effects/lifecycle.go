@@ -69,11 +69,15 @@ func NewState(c *Catalog, actors []Actor) (*State, error) {
 	}
 	return s, nil
 }
-func (s *State) Terminal() bool           { return s.terminal }
-func (s *State) NextTick() uint32         { return s.tick }
-func (s *State) AdmittedReactions() int   { return s.total }
-func (s *State) Actors() []Actor          { return orderedActors(s.actors) }
-func (s *State) ActiveStatuses() []Status { return slices.Clone(s.active) }
+func (s *State) Terminal() bool         { return s.terminal }
+func (s *State) NextTick() uint32       { return s.tick }
+func (s *State) AdmittedReactions() int { return s.total }
+func (s *State) Actors() []Actor        { return orderedActors(s.actors) }
+
+// ActiveStatuses returns effective statuses from the last boundary only.
+// EligibleStatuses includes waiting modifiers and their Selected flags.
+func (s *State) ActiveStatuses() []Status   { return effectiveStatuses(s.active) }
+func (s *State) EligibleStatuses() []Status { return slices.Clone(s.active) }
 
 type ReactionExecution struct {
 	Reaction  Reaction
@@ -105,7 +109,8 @@ func (f *Frame) SignatureBlocked(actorID string) bool {
 	}
 	return false
 }
-func (f *Frame) ActiveStatuses() []Status { return slices.Clone(f.active) }
+func (f *Frame) ActiveStatuses() []Status   { return effectiveStatuses(f.active) }
+func (f *Frame) EligibleStatuses() []Status { return slices.Clone(f.active) }
 
 // BeginTick does expiry/KO, common dispel, active+new arbitration, and then
 // captures one immutable normal snapshot. Reactions admitted on the preceding
@@ -203,11 +208,8 @@ func (s *State) BeginTick() (*Frame, error) {
 	}
 	f.active, events = removeShields(s.tick, active, f.damage.ReplacedShields(), "replaced")
 	f.events = append(f.events, events...)
-	for _, st := range f.active {
-		if st.Start == s.tick {
-			f.events = append(f.events, statusEvent(s.tick, "applied", "", st))
-		}
-	}
+	f.active, events = markSelected(s.tick, s.actors, f.active, f.damage)
+	f.events = append(f.events, events...)
 	f.periodic = periodicIntents(s.tick, f.active)
 	return f, nil
 }
@@ -239,7 +241,7 @@ func (f *Frame) declarations(input Declarations) ([]emission, error) {
 	roots := make(map[damage.RootAction]bool)
 	for _, r := range input.Releases {
 		owner, ok := f.actors[r.ActorID]
-		if !ok || !validID(r.SkillID) || (r.When != Signature && r.When != Secondary) {
+		if !ok || !validID(r.SkillID) || r.SkillID == "basic" || (r.When != Signature && r.When != Secondary) {
 			return nil, fmt.Errorf("invalid skill release")
 		}
 		root := damage.RootAction{Owner: owner.Slot, Kind: damage.Cast, Tick: f.tick, SkillID: r.SkillID, Ordinal: r.Ordinal}
@@ -272,6 +274,9 @@ func (f *Frame) declarations(input Declarations) ([]emission, error) {
 			return nil, fmt.Errorf("invalid direct action actor/skill")
 		}
 		e := a.Effect
+		if (e.ID == "basic") != (a.SkillID == "basic") {
+			return nil, fmt.Errorf("reserved basic skill/effect pair mismatch")
+		}
 		// This narrow bridge doesn't accept authored modifier/DoT/dispel
 		// definitions; they must execute through validated bindings.
 		switch e.Op {
@@ -317,15 +322,15 @@ type EnergyDelta struct {
 	Before, After int64
 }
 type TickResult struct {
-	Tick                             uint32
-	StatusEvents                     []StatusEvent
-	Damage                           damage.Result
-	Energy                           []EnergyDelta
-	AppliedDispels, ScheduledDispels []DispelRecord
-	Admitted                         []Reaction
-	Executed                         []ReactionExecution
-	Cancelled                        []Reaction
-	Terminal                         bool
+	Tick                                               uint32
+	StatusEvents                                       []StatusEvent
+	Damage                                             damage.Result
+	Energy                                             []EnergyDelta
+	AppliedDispels, ScheduledDispels, CancelledDispels []DispelRecord
+	Admitted                                           []Reaction
+	Executed                                           []ReactionExecution
+	Cancelled                                          []Reaction
+	Terminal                                           bool
 }
 
 func sortStatusEvents(events []StatusEvent, actors map[string]Actor) {
@@ -445,6 +450,8 @@ func (f *Frame) Resolve(input Declarations) (*State, TickResult, error) {
 			out.StatusEvents = append(out.StatusEvents, statusEvent(f.tick, "rejected", "battle-end", st))
 		}
 		out.Cancelled = slices.Clone(next.queue)
+		out.CancelledDispels = slices.Clone(next.dispels)
+		out.ScheduledDispels = nil
 		next.active, next.pending, next.queue, next.dispels = nil, nil, nil, nil
 	}
 	return next, out, nil

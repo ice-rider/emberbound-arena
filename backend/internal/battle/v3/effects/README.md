@@ -23,7 +23,10 @@ here. v2 and the accepted #139 solver are unchanged.
   A reactive shield admitted at tick t is visible in the snapshot at t+1;
   ordinary status emitted during t also waits until that boundary.
 * `Frame.Actors()`, `Frame.ActiveStatuses()` and
-  `Frame.SignatureBlocked(id)` are detached views. The engine checks
+  `Frame.SignatureBlocked(id)` are detached views. ActiveStatuses returns
+  actual selected statuses only; EligibleStatuses includes waiting
+  modifiers with explicit Selected flags. #139 exposes read-only selected
+  modifier evidence; lifecycle never duplicates its arbitration. The engine checks
   signature-start control when admitting a **new** cast; an already released
   signature is unaffected. These APIs allow deterministic per-tick commands
   without requiring a precomputed battle. No manual-mode code yet.
@@ -42,7 +45,8 @@ here. v2 and the accepted #139 solver are unchanged.
   clamps invalid >1M guard strength silently. Only damage/heal/shield/control/
   energy are allowed from this direct bridge. New authored modify/DoT/dispel
   must use validated data bindings. Direct IDs are separate from authored
-  effect IDs; `basic` has its explicit physical 10000bps meaning. The accepted
+  effect IDs; `basic` is reserved as both skill and effect ID (neither may alias
+  the other), with explicit physical 10000bps meaning. The accepted
   listener contract listens to known authored damage/dot IDs or basic,
   not arbitrary unregistered legacy origins. Any broader legacy-origin
   subscription needs an explicit versioned adapter/catalogue contract,
@@ -54,6 +58,8 @@ here. v2 and the accepted #139 solver are unchanged.
   #141 owns the eventual versioned wire replay, canonical event sequences
   and presentation. State termination clears all status/queue data, records
   cancellation without refunding prior admission, and cannot be advanced.
+  Future dispels discarded on terminal are explicitly reported as
+  CancelledDispels, not pending ScheduledDispels.
 
 ## Semantics and bounded work
 
@@ -61,11 +67,15 @@ Selectors filter school before choosing. Slots are side-relative; wounded
 selection uses exact HP/maxHP cross multiplication and no full-health or dead
 locked-target fallback. Modifiers refresh by source/effect pair; waiting
 stack candidates remain eligible and can promote at their original expiry.
+Waiting/suppressed/promoted events distinguish modifier state transitions
+from normal application without changing the original start/end.
 Shield selection and one-hit consumption use #139; control uses one winner
 by priority/end/effect/relationship/slot. Neither shield nor control losers
 return. Every status interval is [start,end); periodic ticks are
 start+period, start+2*period, ... strictly less than end. Persistent DoT
-holds #139's exact frozen offense even after source KO. Pending remove-on-KO
+holds #139's exact frozen offense even after source KO. The frozen proof
+owner is internal and no pointer is exposed in public status snapshots or
+status event copies. Pending remove-on-KO
 effects cannot appear after their source dies; dispel removes old eligible
 and waiting status, not newly proposed status at the same boundary.
 
@@ -73,7 +83,9 @@ A reaction is admitted only after settled net HP. It uses the precise
 originEffectId, recipient/source ownership rule, unshielded/actual-loss
 distinction, single attributed crossing/KO, and living post-HP owner.
 Same-tick candidates for one (root, owner, binding) choose greatest actual
-loss including zero then full ImpactRank. All admitted records are marked
+loss including zero then full ImpactRank. The due queue is separately ordered by effect
+priority, binding, relative owner slot and complete root-relative ActionKey
+(not the immediate impact skill/effect prefix). All admitted records are marked
 consumed before next tick, even if due selector has no target. Immutable
 64-way copy-on-write consumption history limits copying to touched shards;
 keys retain exact identity (hashing only chooses storage). Budget admission

@@ -13,7 +13,7 @@ func periodicIntents(t uint32, active []Status) []damage.DamageIntent {
 		o := s.Origin
 		o.ParentEventID = EventID(s.Origin.Key)
 		o.Key.Path[o.Key.PathLen-1].PeriodOrdinal = (t - s.Start) / s.Definition.Period
-		out = append(out, damage.DamageIntent{Origin: o, Channel: s.Definition.Channel, CoefficientBPS: s.Definition.CoefficientBPS, Frozen: s.Frozen})
+		out = append(out, damage.DamageIntent{Origin: o, Channel: s.Definition.Channel, CoefficientBPS: s.Definition.CoefficientBPS, Frozen: s.frozen})
 	}
 	return out
 }

@@ -10,12 +10,16 @@ import (
 
 // Status is a resolved instance. A modify instance not currently winning a
 // stacking slot remains eligible until expiry/dispel; shield/control losers
-// are removed permanently. FrozenOffense is immutable and opaque.
+// are removed permanently. Selected is the authoritative effective-state
+// flag; waiting modify candidates remain eligible with Selected=false.
+// Frozen proof ownership stays private (even an opaque exported pointer
+// could be overwritten by assigning another complete value through it).
 type Status struct {
 	Origin     damage.Origin
 	Definition Definition
 	Start, End uint32
-	Frozen     *damage.FrozenOffense
+	Selected   bool
+	frozen     *damage.FrozenOffense
 }
 type StatusEvent struct {
 	Tick         uint32
@@ -56,7 +60,7 @@ func makeStatus(e emission, start uint32, release *damage.Snapshot) (Status, err
 		if err != nil {
 			return Status{}, err
 		}
-		s.Frozen = f
+		s.frozen = f
 	}
 	return s, nil
 }
@@ -261,6 +265,60 @@ func removeShields(t uint32, active []Status, shields []damage.Shield, reason st
 			continue
 		}
 		out = append(out, s)
+	}
+	return out, events
+}
+
+func effectiveStatuses(ss []Status) []Status {
+	var out []Status
+	for _, s := range ss {
+		if s.Selected {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// markSelected reads the actual #139 selection; it never recalculates stack
+// winners. Keep the active slice structurally shared unless a flag changes.
+// New waiting candidates and later promotions/suppressions have distinct
+// presentation events and never implicitly refresh duration.
+func markSelected(tick uint32, actors map[string]Actor, eligible []Status, snapshot *damage.Snapshot) ([]Status, []StatusEvent) {
+	selected := make(map[damage.ActionKey]bool)
+	for id := range actors {
+		for _, stage := range []damage.Stage{damage.Incoming, damage.Outgoing} {
+			proof := snapshot.SelectedModifiers(id, stage)
+			for i := 0; i < proof.Len(); i++ {
+				selected[proof.At(i).Key] = true
+			}
+		}
+	}
+	out := eligible
+	copied := false
+	var events []StatusEvent
+	for i, s := range eligible {
+		effective := s.Definition.Op != Modify || selected[s.Origin.Key]
+		changed := s.Selected != effective
+		if changed {
+			if !copied {
+				out = slices.Clone(eligible)
+				copied = true
+			}
+			s.Selected = effective
+			out[i] = s
+		}
+		switch {
+		case s.Start == tick:
+			kind, reason := "applied", ""
+			if !effective {
+				kind, reason = "waiting", "stack-limit"
+			}
+			events = append(events, statusEvent(tick, kind, reason, s))
+		case changed && effective:
+			events = append(events, statusEvent(tick, "promoted", "stack-slot", s))
+		case changed && !effective:
+			events = append(events, statusEvent(tick, "suppressed", "stack-limit", s))
+		}
 	}
 	return out, events
 }

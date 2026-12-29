@@ -125,8 +125,7 @@ func (c *Catalog) orderReactions(items []Reaction, actors map[string]Actor) {
 		// Last absolute side compares presentation only, not admission.
 		return cmp.Or(cmp.Compare(a.Due, b.Due), cmp.Compare(c.effects[bb.Effect].Priority, c.effects[ab.Effect].Priority),
 			cmp.Compare(a.BindingID, b.BindingID), cmp.Compare(x.Slot.Number, y.Slot.Number),
-			cmp.Compare(relation(a.ParentKey.Root.Owner.Side, x.Slot.Side), relation(b.ParentKey.Root.Owner.Side, y.Slot.Side)),
-			a.ParentRank.Compare(b.ParentRank), cmp.Compare(x.Slot.Side, y.Slot.Side))
+			compareCausalAction(a.ParentKey, b.ParentKey, x.Slot.Side, y.Slot.Side), cmp.Compare(x.Slot.Side, y.Slot.Side))
 	})
 }
 

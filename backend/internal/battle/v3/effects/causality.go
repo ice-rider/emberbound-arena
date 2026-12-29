@@ -38,3 +38,14 @@ func effectRank(o damage.Origin, actors map[string]Actor) damage.ImpactRank {
 	return damage.ImpactRank{SourceSlot: source.Slot.Number, SkillID: o.SkillID, EffectID: o.EffectID,
 		RootRole: relation(o.Key.Root.Owner.Side, target.Slot.Side), Key: o.Key}
 }
+
+// Due-queue presentation compares the *complete causal key*, relative to
+// the reaction owner, after priority/binding/relative slot. Unlike choosing
+// the parent impact, it must not compare the immediate skill/effect before
+// the root. Reuse the canonical root/path comparator with its impact-only
+// prefix deliberately zeroed.
+func compareCausalAction(a, b damage.ActionKey, aSide, bSide damage.Side) int {
+	ar := damage.ImpactRank{RootRole: relation(a.Root.Owner.Side, aSide), Key: a}
+	br := damage.ImpactRank{RootRole: relation(b.Root.Owner.Side, bSide), Key: b}
+	return ar.Compare(br)
+}

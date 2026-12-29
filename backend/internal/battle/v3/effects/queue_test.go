@@ -238,3 +238,30 @@ func TestReactiveDotFreezesAfterDispelBeforeNewActivations(t *testing.T) {
 		t.Fatal("reactive DoT froze pre-dispel or new activation")
 	}
 }
+
+func TestDueReactionUsesFullRootBeforeImmediateSkill(t *testing.T) {
+	r := map[string]School{"source": Kiln, "owner": Fold}
+	d := Definition{ID: "retort", Op: Damage, Selector: Selector{Which: LockedEnemy}, Channel: damage.Physical, CoefficientBPS: 10000}
+	c := compiled(t, nil, []Definition{d}, []Binding{{ID: "react", Owner: "owner", When: DamageResolved, ListenTo: "basic", Effect: d.ID}}, r)
+	a, o := actor("a", "source", Kiln, damage.Attacker, 1, 100, 100), actor("o", "owner", Fold, damage.Defender, 1, 100, 100)
+	makeReaction := func(rootSkill, immediate string) Reaction {
+		key := damage.ActionKey{Root: damage.RootAction{Owner: a.Slot, Kind: damage.Cast, Tick: 1, SkillID: rootSkill, Ordinal: 1}, PathLen: 1, Path: [damage.MaxPath]damage.ActionStep{{Token: damage.ActionToken{Kind: damage.Binding, BindingID: immediate}, EffectID: "retort", EmitterRole: damage.Ally, EmitterSlot: 1, TargetRole: damage.Enemy, TargetSlot: 1}}}
+		return Reaction{BindingID: "react", OwnerID: o.ID, Due: 2, ParentKey: key, ParentRank: damage.ImpactRank{SourceSlot: 1, SkillID: immediate, EffectID: "retort", RootRole: damage.Enemy, Key: key}}
+	}
+	alpha, zeta := makeReaction("a-open", "z-retort"), makeReaction("b-open", "a-retort")
+	for _, mirror := range []bool{false, true} {
+		if mirror {
+			a.Slot.Side ^= 1
+			o.Slot.Side ^= 1
+			alpha.ParentKey.Root.Owner.Side ^= 1
+			zeta.ParentKey.Root.Owner.Side ^= 1
+			alpha.ParentRank.Key = alpha.ParentKey
+			zeta.ParentRank.Key = zeta.ParentKey
+		}
+		items := []Reaction{zeta, alpha}
+		c.orderReactions(items, map[string]Actor{a.ID: a, o.ID: o})
+		if items[0].ParentKey.Root.SkillID != "a-open" {
+			t.Fatal("due order used immediate skill instead of full root/path")
+		}
+	}
+}

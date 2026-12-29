@@ -793,3 +793,26 @@ func TestBattleStartStatusOnly(t *testing.T) {
 		t.Fatal("battle-start root produced later HP effect")
 	}
 }
+
+func TestSelectedModifierViewIsAuthoritativeAndDetached(t *testing.T) {
+	a, d := fighter(Attacker, 1), fighter(Defender, 1)
+	in := SnapshotInput{Tick: 8, Fighters: []Fighter{a, d}, Groups: []Group{{"ward", Incoming, Replace, 1}}, Modifiers: []Modifier{
+		mod(d, d, "ward", "strong", 5000, 80, 1, 1), mod(d, d, "ward", "weak", 8000, 20, 1, 2),
+	}}
+	s := snapshot(t, in)
+	view := s.SelectedModifiers(d.ID, Incoming)
+	if view.Len() != 1 || view.At(0).EffectID != "strong" {
+		t.Fatal("view did not expose true selected winner")
+	}
+	v := view.At(0)
+	v.FactorBPS = 0
+	copy := view.Copy()
+	copy[0].FactorBPS = 0
+	if s.SelectedModifiers(d.ID, Incoming).At(0).FactorBPS != 5000 || s.SelectedModifiers(a.ID, Outgoing).Len() != 0 {
+		t.Fatal("selection witness aliases caller")
+	}
+	h := resolve(t, s, []DamageIntent{hit(a, d, 100, 8, 1)}, nil).Hits[0]
+	if h.Incoming.Len() != 1 || h.Incoming.At(0) != view.At(0) || h.Unshielded != 50 {
+		t.Fatal("read view differs from actual resolver")
+	}
+}

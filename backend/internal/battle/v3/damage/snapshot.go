@@ -94,6 +94,22 @@ type Snapshot struct {
 // Tick is the boundary represented by this snapshot.
 func (s *Snapshot) Tick() uint32 { return s.tick }
 
+// SelectedModifiers exposes only the already-arbitrated immutable modifier
+// evidence. Lifecycle/UI callers can distinguish effective and waiting
+// candidates without reimplementing stack arbitration. At/Copy return values,
+// never an alias to the snapshot's internal slice.
+func (s *Snapshot) SelectedModifiers(targetID string, stage Stage) ModifierProofs {
+	if u := s.units[targetID]; u != nil {
+		switch stage {
+		case Outgoing:
+			return ModifierProofs{u.outgoing.modifiers}
+		case Incoming:
+			return ModifierProofs{u.incoming.modifiers}
+		}
+	}
+	return ModifierProofs{}
+}
+
 // ActiveShield returns the winner as a value for the lifecycle owner.
 func (s *Snapshot) ActiveShield(targetID string) (Shield, bool) {
 	if u := s.units[targetID]; u != nil && u.shield != nil {
