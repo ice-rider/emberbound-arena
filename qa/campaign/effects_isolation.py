@@ -63,6 +63,119 @@ def check_old(dsn, profile, battle_id, first):
     return hashlib.sha256(receipt).hexdigest()
 
 
+def arc_mutation_cases(data):
+    """ARC-12 consistency regressions built from actual complete recordings."""
+    events = data["events"]
+    cases = []
+    def resequence(es):
+        for i, e in enumerate(es):
+            e["seq"] = i
+
+    # A fresh hash is not a new logical release emission. Recompute the
+    # declared resource settlement so the test cannot pass on HP algebra alone.
+    last_hp = {e["data"]["targetId"]: i for i,e in enumerate(events) if e["kind"] == "hp-settled"}
+    terminal_heal = next((i for i in last_hp.values() if events[i]["data"]["heal"] > 0 and
+                          events[i]["data"]["after"] > events[i]["data"]["before"] + 1), None)
+    if terminal_heal is not None:
+        hp = events[terminal_heal]
+        target = hp["data"]["targetId"]
+        max_hp = next(f["maxHp"] for f in data["initialFighters"] if f["fighterId"] == target)
+        heal_i = next(i for i,e in enumerate(events) if e["kind"] == "heal-resolved" and e["tick"] == hp["tick"] and e["data"]["origin"]["targetId"] == target)
+        def duplicate_logical_heal(doc):
+            es = doc["events"]
+            extra = copy.deepcopy(es[heal_i])
+            extra["data"]["origin"]["originId"] = hashlib.sha256(b"duplicate-logical-heal").hexdigest()
+            settled = es[terminal_heal]["data"]
+            settled["heal"] += extra["data"]["amount"]
+            settled["after"] = min(max_hp, max(0, settled["before"] - settled["damage"] + settled["heal"]))
+            es.insert(heal_i + 1, extra)
+            resequence(es)
+        cases.append(("duplicate logical heal with fresh origin and balanced HP", duplicate_logical_heal))
+
+    heal = next(i for i,e in enumerate(events) if e["kind"] == "heal-resolved")
+    old_hit = next(e["data"]["origin"] for e in events[:heal] if e["kind"] == "damage-resolved")
+    cases.append(("non-damage forged periodic ancestry", lambda d:d["events"][heal]["data"]["origin"].update(
+        periodOrdinal=1, rootId=old_hit["rootId"], parentOriginId=old_hit["originId"])))
+
+    dot = next(e["data"]["origin"]["originId"] for e in events if e["kind"] == "status" and e["data"]["op"] == "dot" and e["data"]["transition"] == "applied")
+    assert any(e["kind"] == "damage-resolved" and e["data"]["frozenOriginId"] == dot for e in events)
+    def replace_frozen_definition(doc):
+        for e in doc["events"]:
+            d = e["data"]
+            if e["kind"] == "status" and d["origin"]["originId"] == dot or e["kind"] == "damage-resolved" and d["frozenOriginId"] == dot:
+                d["coefficientBps"] = 3001
+    cases.append(("self-consistent forged pinned DoT coefficient", replace_frozen_definition))
+
+    # Capture an actual living target, wrong-owner reactive binding, and
+    # fabricate only the admission plus owner-ko cancellation. No impact.
+    victim_hit = next(e for e in events if e["kind"] == "damage-resolved" and e["data"]["origin"]["skillId"] == "basic" and
+                      e["data"]["actualLoss"] > 0 and not e["data"]["origin"]["targetId"].endswith(".vey"))
+    origin = victim_hit["data"]["origin"]
+    def fake_reaction(doc):
+        t = victim_hit["tick"]
+        body = {"reactionId": hashlib.sha256(b"fake-other-owner-reaction").hexdigest(),
+                "rootId": origin["rootId"], "parentOriginId": origin["originId"], "bindingId": "vey-loop-on-loss",
+                "ownerId": origin["targetId"], "lockedEnemyId": origin["sourceId"], "depth": origin["depth"]+1,
+                "due": t+1, "actualLoss": victim_hit["data"]["actualLoss"], "transition": "admitted", "targets": [], "reason": ""}
+        es = doc["events"]
+        position = next(i for i,e in enumerate(es) if e["tick"] > t)
+        es[position:position] = [
+            {"tick":t,"kind":"reaction","data":body},
+            {"tick":t+1,"kind":"reaction","data":dict(body,transition="cancelled",reason="owner-ko")},
+        ]
+        resequence(es)
+    cases.append(("unauthored cancelled reaction while owner alive", fake_reaction))
+    # A genuine admission with a surviving owner cannot claim owner-ko.
+    # Choose an executed reaction whose status is never used in a proof;
+    # remove that status's entire lifecycle, leaving all other receipts intact.
+    proof_refs = set()
+    for e in events:
+        d = e["data"]
+        if "origin" in d:
+            proof_refs.add(d["origin"]["parentOriginId"])
+        if e["kind"] == "damage-resolved":
+            proof_refs.update(p["originId"] for p in d["incoming"] + d["outgoing"])
+            if d["shield"]:
+                proof_refs.add(d["shield"]["originId"])
+    for ri,e in enumerate(events):
+        if e["kind"] != "reaction" or e["data"]["transition"] != "executed":
+            continue
+        r = e["data"]
+        ids = {x["data"]["origin"]["originId"] for x in events if x["kind"] == "status" and
+               x["data"]["origin"]["parentOriginId"] == r["parentOriginId"] and
+               x["data"]["origin"]["bindingId"] == r["bindingId"] and x["data"]["origin"]["sourceId"] == r["ownerId"]}
+        if not ids or ids & proof_refs:
+            continue
+        def false_ko_cancellation(doc):
+            doc["events"][ri]["data"].update(transition="cancelled",reason="owner-ko",targets=[])
+            doc["events"] = [x for x in doc["events"] if not (x["kind"] == "status" and x["data"]["origin"]["originId"] in ids)]
+            resequence(doc["events"])
+        cases.append(("genuine reaction falsely cancelled by living owner KO", false_ko_cancellation))
+        break
+
+
+    sched = next(i for i,e in enumerate(events) if e["kind"] == "dispel" and e["data"]["transition"] == "scheduled")
+    dispel_id = events[sched]["data"]["origin"]["originId"]
+    apply = next(i for i,e in enumerate(events) if e["kind"] == "dispel" and e["data"]["transition"] == "applied" and e["data"]["origin"]["originId"] == dispel_id)
+    def fake_dispel(doc):
+        es = doc["events"]
+        for i in (apply,sched):
+            extra = copy.deepcopy(es[i])
+            extra["data"]["origin"].update(originId=hashlib.sha256(b"fake-direct-dispel").hexdigest(),tokenKind="direct",bindingId="")
+            es.insert(i + 1, extra)
+        resequence(es)
+    cases.append(("extra unauthorized no-op dispel pair", fake_dispel))
+
+    declared = [e["data"] for e in events if e["kind"] == "cast" and e["data"]["transition"] == "declared" and e["data"]["skillId"] == "basic"]
+    old, new = next((a,b) for i,a in enumerate(declared) for b in declared[i+1:] if a["actorId"] == b["actorId"])
+    def same_ordinal(doc):
+        for e in doc["events"]:
+            if e["kind"] == "cast" and e["data"]["castId"] == new["castId"]:
+                e["data"]["ordinal"] = old["ordinal"]
+    cases.append(("distinct cast IDs reuse actor skill ordinal", same_ordinal))
+    return cases
+
+
 def reject_corrupt_record(data, *, expect_reactions=False):
     # Mutate genuine complete recordings, not canned successful fixtures.
     events = data["events"]
@@ -166,6 +279,7 @@ def reject_corrupt_record(data, *, expect_reactions=False):
             ("changed reaction root", lambda d:d["events"][terminal_reaction]["data"].update(rootId="f"*64)),
             ("changed locked enemy", lambda d:d["events"][terminal_reaction]["data"].update(lockedEnemyId=events[terminal_reaction]["data"]["ownerId"])),
         ])
+    cases.extend(arc_mutation_cases(data))
     for label, mutate in cases:
         forged = copy.deepcopy(data)
         mutate(forged)

@@ -63,6 +63,8 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
     casts = {}
     release_roots = {}
     seen_casts = set()
+    seen_cast_ordinals = set()
+    logical_emissions = set()
     seen_reactions = set()
     reaction_keys = set()
     seen_dispels = set()
@@ -90,27 +92,90 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
         return known[fid] if known is not None else None
 
     def emission_key(o):
-        return (o["rootId"], o["sourceId"], o["targetId"], o["bindingId"], o["effectId"])
+        return tuple(o[k] for k in ("rootId", "sourceId", "targetId", "tokenKind", "bindingId", "effectId", "periodOrdinal"))
 
     def expect_dispel(root, actor, targets, binding):
         for target in targets:
-            expected_dispels.add((root, actor, target, binding["id"], binding["effect"]))
+            expected_dispels.add((root, actor, target, "binding", binding["id"], binding["effect"], 0))
 
-    def remember(o, category, cause_tick):
+    def consume_dispel(o):
+        identity = emission_key(o)
+        if _catalog is not None:
+            check(identity in expected_dispels, "unexpected dispel receipt")
+        expected_dispels.discard(identity)
+
+    def definition_for(o, source):
+        # The immutable catalogue and the versioned legacy adapter define
+        # operation identity and authored numeric metadata, not computed HP.
+        if o["tokenKind"] == "binding":
+            binding = bindings.get(o["bindingId"])
+            check(binding and binding["owner"] == source["heroId"] and binding["effect"] == o["effectId"], "unknown authored binding")
+            return definitions[binding["effect"]]
+        if o["skillId"] == o["effectId"] == "basic":
+            return {"op": "damage", "channel": "physical", "coefficientBps": 10000}
+        sig = _catalog[0][source["heroId"]]["signature"]
+        check(o["skillId"] == sig["id"] and not any(b["owner"] == source["heroId"] and b["when"] == "signature" for b in bindings.values()), "invalid direct signature")
+        effect = "legacy-" + sig["id"]
+        if o["effectId"] == effect + "-control" and sig["id"] == "plumb-mark" and sig["effect"] == "drain":
+            return {"op": "control", "priority": 50, "ticks": 20, "dispellable": True, "sourceDeath": "persist"}
+        check(o["effectId"] == effect, "invalid direct effect")
+        op = sig["effect"]
+        if op in ("physical", "arcane"):
+            return {"op": "damage", "channel": op, "coefficientBps": sig["attackBps"]}
+        if op == "heal":
+            return {"op": "heal", "coefficientBps": sig["attackBps"]}
+        if op == "guard":
+            return {"op": "shield", "priority": 50, "ticks": 100, "dispellable": True, "sourceDeath": "persist",
+                    "points": max(1, source["attack"] * sig["attackBps"] // 10000)}
+        check(op in ("drain", "energize"), "unsupported direct effect")
+        return {"op": "energy", "points": sig["energyPoints"] * (-1 if op == "drain" else 1)}
+
+    def metadata(o, category, source, data):
+        if _catalog is None:
+            return
+        definition = definition_for(o, source)
+        expected_op = {
+            "status": ("modify", "shield", "control", "dot"),
+            "damage": ("dot",) if o["periodOrdinal"] else ("damage",),
+            "heal": ("heal",),
+            "energy": ("energy",),
+            "dispel": ("dispel",),
+        }[category]
+        check(definition["op"] in expected_op, "effect operation differs from pinned definition")
+        if category == "status":
+            fields = {
+                "op": definition["op"], "priority": definition["priority"],
+                "sourceDeath": definition["sourceDeath"], "dispellable": definition["dispellable"],
+                "groupId": definition.get("group", ""), "factorBps": definition.get("factorBps", 0),
+                "points": definition.get("points", 0), "period": definition.get("period", 0),
+                "channel": definition.get("channel", ""), "coefficientBps": definition.get("coefficientBps", 0),
+            }
+            check(all(data[k] == v for k,v in fields.items()) and data["endTick"] - data["startTick"] == definition["ticks"], "status differs from pinned definition")
+        elif category in ("damage", "heal"):
+            check(data["coefficientBps"] == definition["coefficientBps"] and data["attack"] == source["attack"] and
+                  (category == "heal" or data["channel"] == definition["channel"]), "impact differs from pinned coefficient/channel")
+        elif category == "energy":
+            check(data["points"] == definition["points"], "energy differs from pinned effect")
+        else:
+            check(data["removes"] == definition["removes"], "dispel differs from pinned effect")
+
+    def remember(o, category, cause_tick, data):
         source = fighter(o["sourceId"])
         fighter(o["targetId"])
+        check(not o["periodOrdinal"] or category == "damage" and bool(o["parentOriginId"]) and o["tokenKind"] == "binding", "only verified DoT damage may be periodic")
+        check((o["tokenKind"] == "binding") == bool(o["bindingId"]), "invalid typed token")
+        metadata(o, category, source, data)
         # One immutable origin/category across a status/dispel lifecycle only.
         key = o["originId"]
         if key in origins:
             check(origins[key] == o and origin_kinds[key] == category and category in ("status", "dispel"), "origin identity changed or emission duplicated")
             return
+        identity = emission_key(o)
+        check(identity not in logical_emissions, "duplicate logical emission")
+        logical_emissions.add(identity)
         origins[key] = o
         origin_kinds[key] = category
         parent = o["parentOriginId"]
-        check((o["tokenKind"] == "binding") == bool(o["bindingId"]), "invalid typed token")
-        if _catalog is not None and o["bindingId"]:
-            binding = bindings.get(o["bindingId"])
-            check(binding and binding["owner"] == source["heroId"] and binding["effect"] == o["effectId"], "unknown authored binding")
         if parent:
             check(parent != key and parent in origins and origins[parent]["rootId"] == o["rootId"], "unknown causal parent or mismatched root")
             if not o["periodOrdinal"]:
@@ -174,6 +239,9 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
                       d["releaseTick"] == tick + d["windupTicks"], "invalid cast declaration")
                 if actor is not None:
                     check(actor["hp"] > 0 and d["skillId"] in ("basic", actor["signatureId"], actor["secondaryId"]) and d["skillId"], "invalid known actor cast")
+                ordinal_key = (d["actorId"], d["skillId"], d["ordinal"])
+                check(ordinal_key not in seen_cast_ordinals, "reused actor skill ordinal")
+                seen_cast_ordinals.add(ordinal_key)
                 seen_casts.add(key)
                 casts[key] = d
             else:
@@ -198,7 +266,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
             o, transition = d["origin"], d["transition"]
             key = o["originId"]
             cause_tick = d["startTick"] if o["parentOriginId"] or o["skillId"] == "battle-start" else d["startTick"] - 1
-            remember(o, "status", cause_tick)
+            remember(o, "status", cause_tick, d)
             original = applications.setdefault(key, d)
             check(all(original[k] == d[k] for k in d if k not in ("transition", "reason", "selected")), "status definition changed")
             if key not in statuses and transition == "rejected":
@@ -231,7 +299,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
         elif kind == "damage-resolved":
             o = d["origin"]
             check(o["originId"] not in origins, "duplicate damage origin")
-            remember(o, "damage", tick)
+            remember(o, "damage", tick, d)
             check(d["unshielded"] == d["absorbed"] + d["hpIntent"] and d["actualLoss"] <= d["hpIntent"], "inconsistent damage proof")
             for proof in d["outgoing"] + d["incoming"]:
                 fighter(proof["sourceId"]); fighter(proof["targetId"])
@@ -271,7 +339,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
             damage_ticks[o["originId"]] = tick
             hp_batch[o["targetId"]].append(d)
         elif kind == "heal-resolved":
-            remember(d["origin"], "heal", tick)
+            remember(d["origin"], "heal", tick, d)
             heal_batch[d["origin"]["targetId"]].append(d)
         elif kind == "hp-settled":
             a = fighter(d["targetId"])
@@ -294,7 +362,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
             energy_rows.add(row_key)
             check(not d["effects"] or d["stage"] == "settlement", "authored energy outside settlement")
             for c in d["effects"]:
-                remember(c["origin"], "energy", tick)
+                remember(c["origin"], "energy", tick, c)
                 check(c["origin"]["targetId"] == d["actorId"], "misattributed energy effect")
             # Only validate authoritative resource settlement and signs;
             # replay never makes skill eligibility/movement/combat decisions.
@@ -324,7 +392,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
                 check(a["energy"] == d["before"], "energy jumped")
                 a["energy"] = d["after"]
         elif kind == "reaction":
-            fighter(d["ownerId"])
+            owner = fighter(d["ownerId"])
             if d["lockedEnemyId"]:
                 fighter(d["lockedEnemyId"])
             for target in d["targets"]:
@@ -337,6 +405,22 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
                 check(key not in seen_reactions and d["due"] == tick + 1 and damage_ticks[d["parentOriginId"]] == tick and not d["targets"], "invalid reaction admission")
                 p = parent["origin"]
                 check(d["ownerId"] in (p["sourceId"], p["targetId"]) and d["lockedEnemyId"] == (p["targetId"] if d["ownerId"] == p["sourceId"] else p["sourceId"]), "invalid reaction participants")
+                if owner is not None:
+                    check(owner["hp"] > 0, "reaction admitted by defeated owner")
+                if _catalog is not None:
+                    binding = bindings.get(d["bindingId"])
+                    check(binding and binding["owner"] == owner["heroId"] and binding.get("listenTo") == p["effectId"], "unauthored reaction admission")
+                    trigger, is_target = binding["when"], d["ownerId"] == p["targetId"]
+                    delta = current_hp.get(p["targetId"])
+                    primary = bool(delta and delta["primaryLossOriginId"] == d["parentOriginId"] and parent["actualLoss"] > 0)
+                    qualified = (
+                        trigger == "damage-resolved" and is_target and parent["unshielded"] > 0 or
+                        trigger == "hp-loss" and is_target and parent["actualLoss"] > 0 or
+                        trigger == "hp-cross-down" and is_target and primary and
+                            delta["before"] * 10000 > binding["thresholdBps"] * owner["maxHp"] >= delta["after"] * 10000 or
+                        trigger == "knockout" and not is_target and primary and delta["knockout"]
+                    )
+                    check(qualified, "reaction trigger does not match settled parent")
                 identity = (d["rootId"], d["ownerId"], d["bindingId"])
                 check(identity not in reaction_keys, "duplicate root/owner/binding reaction")
                 reaction_keys.add(identity)
@@ -347,24 +431,24 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
                 check(admission and all(admission[k] == d[k] for k in ("rootId", "parentOriginId", "ownerId", "bindingId", "lockedEnemyId", "depth", "due", "actualLoss")), "unmatched reaction")
                 if d["transition"] == "executed":
                     check(tick == d["due"] and d["targets"] and not d["reason"] and len(set(d["targets"])) == len(d["targets"]), "invalid reaction execution")
+                    if owner is not None:
+                        check(owner["hp"] > 0, "defeated reaction owner executed")
                     executed_reactions[(d["parentOriginId"], d["ownerId"], d["bindingId"])] = d
                     if _catalog is not None:
-                        binding = bindings.get(d["bindingId"])
-                        check(binding and binding["owner"] == fighter(d["ownerId"])["heroId"], "unknown reaction binding")
+                        binding = bindings[d["bindingId"]]
                         if definitions[binding["effect"]]["op"] == "dispel":
                             expect_dispel(d["rootId"], d["ownerId"], d["targets"], binding)
                 else:
                     check(not d["targets"] and ((d["reason"] == "battle-end" and tick == end_tick and tick + 1 == d["due"]) or
                           (d["reason"] in ("owner-ko", "no-target") and tick == d["due"])), "invalid reaction cancellation")
+                    if owner is not None and d["reason"] != "battle-end":
+                        check((owner["hp"] == 0) == (d["reason"] == "owner-ko"), "reaction cancellation contradicts owner HP")
         elif kind == "dispel":
             o, transition = d["origin"], d["transition"]
             key = o["originId"]
             prior = pending_dispels.get(key)
             cause_tick = tick - 1 if transition == "applied" and prior else tick
-            remember(o, "dispel", cause_tick)
-            if _catalog is not None:
-                definition = definitions.get(o["effectId"])
-                check(definition and definition["op"] == "dispel" and definition["removes"] == d["removes"], "invalid authored dispel")
+            remember(o, "dispel", cause_tick, d)
             if transition == "scheduled":
                 check(key not in seen_dispels and not o["parentOriginId"] and d["appliesAt"] == tick + 1, "invalid pending dispel")
                 identity = emission_key(o)
@@ -372,7 +456,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
                 seen_dispel_keys.add(identity)
                 seen_dispels.add(key)
                 pending_dispels[key] = d
-                expected_dispels.discard(emission_key(o))
+                consume_dispel(o)
             elif transition == "applied":
                 check(d["appliesAt"] == tick, "invalid applied dispel")
                 if prior:
@@ -386,7 +470,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
                     check(identity not in seen_dispel_keys, "duplicate reactive dispel emission")
                     seen_dispel_keys.add(identity)
                     seen_dispels.add(key)
-                    expected_dispels.discard(identity)
+                    consume_dispel(o)
                 applied_dispels.add((o["targetId"], d["removes"]))
             else:
                 # The resolver reports unscheduled final-tick declarations
@@ -396,7 +480,7 @@ def validate_rows(rows, fighters=None, terminal=False, end_tick=1800, *, _schema
                 check(identity not in seen_dispel_keys, "duplicate cancelled dispel emission")
                 seen_dispel_keys.add(identity)
                 seen_dispels.add(key)
-                expected_dispels.discard(identity)
+                consume_dispel(o)
     finish_tick()
     if terminal:
         check(not statuses and not reactions and not casts and not pending_dispels, "unterminated replay state")
