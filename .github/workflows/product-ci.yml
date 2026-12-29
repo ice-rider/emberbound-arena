@@ -44,6 +44,12 @@ jobs:
         run: |
           go run -mod=readonly ./internal/trialengine/testdata/campaign-audit > "$RUNNER_TEMP/campaign-audit.csv"
           diff -u ../content/campaign/v1/audit.csv "$RUNNER_TEMP/campaign-audit.csv"
+      - name: Replay 400 distinct wave2 composition pairs and their controls
+        run: |
+          go run -mod=readonly ./cmd/balance-audit > "$RUNNER_TEMP/wave2-balance.json"
+          echo "13ecf6b587bdd6baa2a451ad9d699e2cca81c4aabf5655938542849ef1aca98c  $RUNNER_TEMP/wave2-balance.json" | sha256sum --check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: wave2-balance, path: '${{ runner.temp }}/wave2-balance.json', if-no-files-found: error, retention-days: 7 }
       - name: govulncheck
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
