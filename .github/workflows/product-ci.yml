@@ -568,10 +568,89 @@ jobs:
       - if: "${{ !cancelled() && steps.diagnostics.outputs.artifact-url != '' }}"
         env: { URL: "${{ steps.diagnostics.outputs.artifact-url }}" }
         run: printf '[Incomplete browser diagnostics; may include retained earlier shard results](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
+  wave2gate:
+    name: Wave2 independent content and throttled network gate
+    needs: typescript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      guest-db:
+        image: postgres:17.12-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+        env: { POSTGRES_USER: fixture, POSTGRES_DB: guest_test, POSTGRES_PASSWORD: local_fixture_only }
+        ports: ['5432/tcp']
+        options: --health-cmd "pg_isready -U fixture -d guest_test" --health-interval 2s --health-timeout 2s --health-retries 30
+    defaults: { run: { working-directory: qa } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: '24.24.0' }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: product-dist, path: frontend/dist }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps --only-shell chromium
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with: { go-version: '1.26.12', cache-dependency-path: backend/go.sum }
+      - run: npx --no-install playwright install --with-deps webkit
+      - name: Verify published original art provenance and active scene size
+        run: |
+          mkdir -p out/content-gate
+          node content-gate/provenance.mjs > out/content-gate/provenance.json
+          node --test content-gate/assert-evidence.test.mjs
+      - name: Verify three slow Chromium scenarios and real mobile WebKit smoke
+        env:
+          QA124_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports['5432'] }}/guest_test?sslmode=disable
+        run: |
+          mkdir -p out/bin out/content-gate/covdata
+          for f in ../backend/migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 "$QA124_DSN" -f "$f"; done
+          (cd ../backend && go build -mod=readonly -trimpath -cover -coverpkg=./... -o ../qa/out/bin/content-gate-api ./cmd/api)
+          export GOCOVERDIR="$PWD/out/content-gate/covdata"
+          npx --no-install playwright test -c content-gate.config.mjs
+      - name: Generate separate instrumented API runtime coverage
+        if: "${{ !cancelled() }}"
+        run: |
+          if compgen -G 'out/content-gate/covdata/covmeta.*' >/dev/null && compgen -G 'out/content-gate/covdata/covcounters.*' >/dev/null; then
+            (cd ../backend && go tool covdata textfmt -i=../qa/out/content-gate/covdata -o ../qa/out/content-gate/runtime.profile && go tool cover -html=../qa/out/content-gate/runtime.profile -o ../qa/out/content-gate/runtime.html)
+          else
+            echo "Missing instrumented runtime profile" >&2; exit 1
+          fi
+      - name: Generate and verify independent native Allure report
+        if: "${{ !cancelled() }}"
+        run: |
+          npx --no-install allure generate --clean --single-file out/content-gate-allure-results -o out/content-gate-report
+          node content-gate/assert-evidence.mjs
+      - name: Publish complete independent content-gate evidence
+        if: "${{ success() }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: content-gate-evidence
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            qa/out/content-gate/provenance.json
+            qa/out/content-gate/runtime.profile
+            qa/out/content-gate/runtime.html
+            qa/out/content-gate-allure-results/
+            qa/out/content-gate-report/
+            qa/out/content-gate-playwright/**/trace.zip
+      - name: Retain independent content-gate diagnostics on red
+        if: "${{ failure() && !cancelled() }}"
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: content-gate-evidence-red-attempt-${{ github.run_attempt }}
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            qa/out/content-gate/
+            qa/out/content-gate-allure-results/
+            qa/out/content-gate-report/
+            qa/out/content-gate-playwright/**/trace.zip
   required:
     name: Product CI / required
     if: always()
-    needs: [readiness, go, typescript, storage, contracts, browser_api, browser_campaign, browser_wave2, browser_collection, browser_battles, browser]
+    needs: [readiness, go, typescript, storage, contracts, browser_api, browser_campaign, browser_wave2, browser_collection, browser_battles, browser, wave2gate]
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:

@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 export const browserParts = ["browser_api","browser_campaign","browser_wave2","browser_collection","browser_battles"];
-export const mandatoryJobs = ['readiness','go','typescript','storage','contracts',...browserParts,'browser'];
+export const mandatoryJobs = ['readiness','go','typescript','storage','contracts',...browserParts,'browser','wave2gate'];
 function assertExpected(results, expected) {
   // Any additional declared dependency also has to succeed; keep the explicit
   // list so a missing mandatory needs edge cannot be hidden by that rule.

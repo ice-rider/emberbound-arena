@@ -8,6 +8,8 @@ import { assertJobResults, assertBrowserParts, mandatoryJobs, browserParts } fro
 import { assertBrowserEvidence, browserEvidenceGroups } from './assert-browser-evidence.mjs';
 
 test('required status rejects failed, skipped, cancelled and absent jobs', () => {
+  assert(mandatoryJobs.includes('wave2gate'), 'independent content gate must be mandatory');
+  assert(!browserParts.includes('wave2gate'), 'content gate must not become a compatibility shard');
   for (const [expected, verify] of [[mandatoryJobs, assertJobResults], [browserParts, assertBrowserParts]]) {
     const rows = Object.fromEntries(expected.map(k => [k,{result:'success'}]));
     assert.doesNotThrow(() => verify(rows));
