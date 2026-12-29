@@ -1,0 +1,154 @@
+{
+  "purpose": "Test-only full world conformance. Not a client request, replay input, balance estimate, or alternative product manifest.",
+  "seed": "0000000000000042",
+  "lineups": [
+    {
+      "id": "opening-left",
+      "attackers": [
+        "iven",
+        "orra",
+        "neme",
+        "vey",
+        "saeli"
+      ],
+      "defenders": [
+        "kirsa",
+        "elun",
+        "brannoc",
+        "drost",
+        "tovrin"
+      ],
+      "openingSlot": 1,
+      "openingTick": 6
+    },
+    {
+      "id": "opening-right",
+      "attackers": [
+        "vey",
+        "iven",
+        "orra",
+        "neme",
+        "tovrin"
+      ],
+      "defenders": [
+        "elun",
+        "kirsa",
+        "saeli",
+        "brannoc",
+        "drost"
+      ],
+      "openingSlot": 2,
+      "openingTick": 6
+    }
+  ],
+  "variants": [
+    {
+      "id": "full",
+      "disableEffects": [],
+      "groups": [
+        "opening-personal-ward",
+        "opening-team-ward"
+      ],
+      "unshielded": 16,
+      "absorbed": 10,
+      "hpIntent": 6,
+      "actualLoss": 6,
+      "normalized100": 15
+    },
+    {
+      "id": "team-off",
+      "disableEffects": [
+        "orra-canopy"
+      ],
+      "groups": [
+        "opening-personal-ward"
+      ],
+      "unshielded": 32,
+      "absorbed": 10,
+      "hpIntent": 22,
+      "actualLoss": 22,
+      "normalized100": 40
+    },
+    {
+      "id": "personal-off",
+      "disableEffects": [
+        "iven-string"
+      ],
+      "groups": [
+        "opening-team-ward"
+      ],
+      "unshielded": 32,
+      "absorbed": 10,
+      "hpIntent": 22,
+      "actualLoss": 22,
+      "normalized100": 40
+    },
+    {
+      "id": "shield-off",
+      "disableEffects": [
+        "iven-string-shield"
+      ],
+      "groups": [
+        "opening-personal-ward",
+        "opening-team-ward"
+      ],
+      "unshielded": 16,
+      "absorbed": 0,
+      "hpIntent": 16,
+      "actualLoss": 16,
+      "normalized100": 25
+    },
+    {
+      "id": "all-off",
+      "disableEffects": [
+        "orra-canopy",
+        "iven-string",
+        "iven-string-shield"
+      ],
+      "groups": [],
+      "unshielded": 65,
+      "absorbed": 0,
+      "hpIntent": 65,
+      "actualLoss": 65,
+      "normalized100": 100
+    }
+  ],
+  "diagnostics": [
+    {
+      "id": "temper-canonical",
+      "attackers": [
+        "vey",
+        "tovrin",
+        "neme",
+        "orra",
+        "iven"
+      ],
+      "defenders": [
+        "kirsa",
+        "drost",
+        "saeli",
+        "brannoc",
+        "elun"
+      ],
+      "expect": "neme-tempered actual DoT-KO with all canonical effects enabled"
+    },
+    {
+      "id": "snip-canonical",
+      "attackers": [
+        "elun",
+        "orra",
+        "drost",
+        "neme",
+        "kirsa"
+      ],
+      "defenders": [
+        "vey",
+        "brannoc",
+        "tovrin",
+        "iven",
+        "saeli"
+      ],
+      "expect": "Vey's real front-row dispel removes an active enemy shield, not only an empty cast"
+    }
+  ]
+}

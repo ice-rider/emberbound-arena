@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reviewed Emberbound starter kit presentation and server schedule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kitVersion",
+    "catalogVersion",
+    "rulesVersion",
+    "replayVersion",
+    "rosterVersion",
+    "effectsSHA256",
+    "allowedHeroIds",
+    "baselineAuthored",
+    "kits"
+  ],
+  "properties": {
+    "kitVersion": {
+      "const": "starter-kits.v1"
+    },
+    "catalogVersion": {
+      "const": "effects.v1"
+    },
+    "rulesVersion": {
+      "const": "classic-effects-v3"
+    },
+    "replayVersion": {
+      "const": "battle.v3"
+    },
+    "rosterVersion": {
+      "const": "roster.v1-shoal.v1-wave2.v1"
+    },
+    "effectsSHA256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "allowedHeroIds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 10,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "baselineAuthored": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "heroId",
+          "signatureId",
+          "bindingId"
+        ],
+        "properties": {
+          "heroId": {
+            "$ref": "#/$defs/id"
+          },
+          "signatureId": {
+            "$ref": "#/$defs/id"
+          },
+          "bindingId": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "kits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "heroId",
+          "signatureId",
+          "secondary",
+          "passive"
+        ],
+        "properties": {
+          "heroId": {
+            "$ref": "#/$defs/id"
+          },
+          "signatureId": {
+            "$ref": "#/$defs/id"
+          },
+          "secondary": {
+            "$ref": "#/$defs/secondary"
+          },
+          "passive": {
+            "$ref": "#/$defs/passive"
+          }
+        }
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}(?![\\s\\S])"
+    },
+    "secondary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skillId",
+        "display",
+        "description",
+        "statusLabel",
+        "bindingIds",
+        "firstReadyTick",
+        "cooldownTicks",
+        "windupTicks",
+        "recoveryTicks"
+      ],
+      "properties": {
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "statusLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "bindingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "firstReadyTick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        },
+        "cooldownTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1800
+        },
+        "windupTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "recoveryTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        }
+      }
+    },
+    "passive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skillId",
+        "display",
+        "description",
+        "statusLabel",
+        "bindingIds"
+      ],
+      "properties": {
+        "skillId": {
+          "$ref": "#/$defs/id"
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "statusLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "bindingIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

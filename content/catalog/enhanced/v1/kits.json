@@ -1,0 +1,139 @@
+{
+  "kitVersion": "starter-kits.v1",
+  "catalogVersion": "effects.v1",
+  "rulesVersion": "classic-effects-v3",
+  "replayVersion": "battle.v3",
+  "rosterVersion": "roster.v1-shoal.v1-wave2.v1",
+  "effectsSHA256": "e727c2f22a89c58812a300a238abb950255d8911a4308f415d76418374c116d4",
+  "allowedHeroIds": [
+    "brannoc",
+    "drost",
+    "elun",
+    "iven",
+    "kirsa",
+    "neme",
+    "orra",
+    "saeli",
+    "tovrin",
+    "vey"
+  ],
+  "baselineAuthored": [
+    {
+      "heroId": "saeli",
+      "signatureId": "double-weft",
+      "bindingId": "classic-double-weft-release"
+    },
+    {
+      "heroId": "tovrin",
+      "signatureId": "spillway",
+      "bindingId": "classic-spillway-release"
+    }
+  ],
+  "kits": [
+    {
+      "heroId": "orra",
+      "signatureId": "kiln-brace",
+      "secondary": {
+        "skillId": "furnace-knell",
+        "display": "Звон заслонки",
+        "description": "Створка печи на 18 тиков блокирует начало новых сигнатур у живых врагов переднего ряда; урона нет.",
+        "statusLabel": "Блок новых сигнатур",
+        "bindingIds": [
+          "orra-knell-release"
+        ],
+        "firstReadyTick": 80,
+        "cooldownTicks": 160,
+        "windupTicks": 7,
+        "recoveryTicks": 10
+      },
+      "passive": {
+        "skillId": "kiln-canopy",
+        "display": "Свод печи",
+        "description": "Прикрытие всего строя в начале боя.",
+        "statusLabel": "−50% входящего урона",
+        "bindingIds": [
+          "orra-canopy-start"
+        ]
+      }
+    },
+    {
+      "heroId": "iven",
+      "signatureId": "return-note",
+      "secondary": {
+        "skillId": "chord-bridge",
+        "display": "Мост созвучий",
+        "description": "Две лечебные дуги на живой передний ряд.",
+        "statusLabel": "Лечение фронта",
+        "bindingIds": [
+          "iven-bridge-release"
+        ],
+        "firstReadyTick": 95,
+        "cooldownTicks": 140,
+        "windupTicks": 8,
+        "recoveryTicks": 8
+      },
+      "passive": {
+        "skillId": "silent-string",
+        "display": "Тихая струна",
+        "description": "Личная защитная дуга и отдельный одноразовый щит.",
+        "statusLabel": "−50% входящего, щит 10",
+        "bindingIds": [
+          "iven-string-start",
+          "iven-string-shield-start"
+        ]
+      }
+    },
+    {
+      "heroId": "vey",
+      "signatureId": "kite-line",
+      "secondary": {
+        "skillId": "seam-snip",
+        "display": "Срез натяжения",
+        "description": "Лента змея снимает развеиваемые щиты переднего ряда противника.",
+        "statusLabel": "Снятие щита",
+        "bindingIds": [
+          "vey-snip-release"
+        ],
+        "firstReadyTick": 90,
+        "cooldownTicks": 140,
+        "windupTicks": 4,
+        "recoveryTicks": 6
+      },
+      "passive": {
+        "skillId": "return-loop",
+        "display": "Петля возврата",
+        "description": "Петля ослабляет нападающего после фактической потери HP от basic.",
+        "statusLabel": "−20% исходящего у автора удара",
+        "bindingIds": [
+          "vey-loop-on-loss"
+        ]
+      }
+    },
+    {
+      "heroId": "neme",
+      "signatureId": "afterglass",
+      "secondary": {
+        "skillId": "afterglass-embers",
+        "display": "Угли послесвета",
+        "description": "Три вспышки Углей послесвета на зафиксированной цели.",
+        "statusLabel": "Периодический урон",
+        "bindingIds": [
+          "neme-embers-release"
+        ],
+        "firstReadyTick": 70,
+        "cooldownTicks": 125,
+        "windupTicks": 10,
+        "recoveryTicks": 8
+      },
+      "passive": {
+        "skillId": "tempered-frame",
+        "display": "Закалённая рама",
+        "description": "После KO от собственной периодической атаки рама кратко усиливается.",
+        "statusLabel": "+12% исходящего урона",
+        "bindingIds": [
+          "neme-temper-on-ko"
+        ]
+      }
+    }
+  ]
+}
