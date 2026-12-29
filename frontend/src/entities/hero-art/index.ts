@@ -46,7 +46,9 @@ async function sheet(
     return `background-image:url(${url});background-size:${cols * 100}% ${rows * 100}%;background-position:${pct(x, cols)}% ${pct(y, rows)}%;--breath:${pct(m.poses.breathe, cols)}%;`;
   };
 }
-export async function loadFrames(version: "v1" | "shoal-v1" = "v1") {
+export async function loadFrames(
+  version: "v1" | "shoal-v1" | "vault-v1" | "frontier-v1" = "v1",
+) {
   const dir = "./art/battle/" + version + "/";
   const response = await fetch(dir + "manifest.json");
   if (!response.ok) throw Error("Атлас героев недоступен");

@@ -44,3 +44,21 @@ export async function simulateBattle(
   }
   return response.json();
 }
+
+export type Wave2Request = {
+  attackers: EncounterRequest["formation"];
+  defenders: EncounterRequest["formation"];
+};
+export async function simulateWave2(
+  request: Wave2Request,
+  signal: AbortSignal,
+): Promise<unknown> {
+  const r = await fetch("/api/v1/battles/wave2/simulate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(request),
+    signal,
+  });
+  if (!r.ok) throw Error("Учебный бой недоступен (HTTP " + r.status + ").");
+  return r.json();
+}

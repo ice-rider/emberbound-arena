@@ -1,0 +1,1092 @@
+{
+  "format": "emberbound.hero-art-provenance.v1",
+  "sourceGeneration": "Original AI-generated game illustrations for Emberbound by ART-07; only own previous original ART-07 style sample used for conditioning. Seven new independent portrait/idle/windup/attack sheets. Transparent crop/recenter/resize only; no reconstructed missing geometry. Four deterministic derived states. No protected reference game inputs.",
+  "thirdPartyAssets": [],
+  "rightsCaveat": "Technical provenance only; no legal copyright/mark registration, human authorship, or similarity clearance claimed.",
+  "acceptedMechanicsCommit": "19476a52785cb977a8f09bce3f5bf15a28d0523a",
+  "acceptedMechanicsGitBlobSha1": "eceb67e48daa54a4cc50458c21d28eb0885bbaaf",
+  "archivedEditableSha256": "efe6a0c702aadae7d68681a04fe308a8f084df02bd8092446c4c7e59604faf6d",
+  "poses": {
+    "idle": "illustrated",
+    "breathe": "derived",
+    "windup": "illustrated",
+    "attack": "illustrated",
+    "recover": "derived",
+    "hit": "derived",
+    "ko": "derived"
+  },
+  "packs": {
+    "vault-v1": [
+      "vorren",
+      "mavira",
+      "terrik",
+      "ossin",
+      "lumea"
+    ],
+    "frontier-v1": [
+      "radek",
+      "tesra"
+    ]
+  },
+  "publicRuntimeFiles": {
+    "art/battle/vault-v1/heroes.webp": {
+      "bytes": 144798,
+      "sha256": "7e7f5b3bfc7695c60823c887e42bdc2342fe2fa67b82a0d915fda9f1ba6c0b8c"
+    },
+    "art/battle/vault-v1/lumea.webp": {
+      "bytes": 28506,
+      "sha256": "0b396f3ece2f61fe6442e4c3e24caee2673aec942ff290163a802549d056f657"
+    },
+    "art/battle/vault-v1/manifest.json": {
+      "bytes": 1217,
+      "sha256": "15adb4cb69e52f79c2b61414aabff39c59ef087783f78d2d700b32c7e3fed970"
+    },
+    "art/battle/vault-v1/mavira.webp": {
+      "bytes": 21546,
+      "sha256": "6821dde45b9c4331a300119021243d6ad5bcfaef157c81107959ba12832d45f1"
+    },
+    "art/battle/vault-v1/ossin.webp": {
+      "bytes": 22208,
+      "sha256": "1da1a8ba555cb1ee710451f0dc8148f46a90410579485de623733ac368358e48"
+    },
+    "art/battle/vault-v1/portraits.webp": {
+      "bytes": 14624,
+      "sha256": "28b60cd8e042b0ced291913a5360862a3f5dfea10eda3041dd57d59358714cda"
+    },
+    "art/battle/vault-v1/terrik.webp": {
+      "bytes": 18430,
+      "sha256": "0defd717c1baca8dca92080e0866c9883e0369bca588ccb5ba4a86dab6170bcf"
+    },
+    "art/battle/vault-v1/vorren.webp": {
+      "bytes": 17910,
+      "sha256": "ebfdd5da43978ceca249a75aabc96ce77a151d4b055a5d5a6fc42c91f3ded330"
+    },
+    "art/battle/frontier-v1/heroes.webp": {
+      "bytes": 56134,
+      "sha256": "cbacb59eae8716a1058ce995b25685f746c2bc070309d21b54ceaf95e7d95cb6"
+    },
+    "art/battle/frontier-v1/manifest.json": {
+      "bytes": 686,
+      "sha256": "d8ff9669ac0f833d7bc7f3e5214604eb66603fdb7559b631e1b94b06c347adbb"
+    },
+    "art/battle/frontier-v1/portraits.webp": {
+      "bytes": 5988,
+      "sha256": "5d14ae03648dc5897cb21a857f03da7570d14eb96317e6971899d18273c86dc2"
+    },
+    "art/battle/frontier-v1/radek.webp": {
+      "bytes": 24344,
+      "sha256": "a95214ec01f97315852798bd1a0111fd0ac2015023900d96489fbd48e0d1b920"
+    },
+    "art/battle/frontier-v1/tesra.webp": {
+      "bytes": 18960,
+      "sha256": "690160ce3dd91628cbdf0183271757a7b24e9a7beb3baccf89a408be4802de14"
+    },
+    "art/hero-detail/vorren.webp": {
+      "bytes": 37796,
+      "sha256": "8591d421158569b40f36697d622c102ba2f096ce15556b45a2a5732745040e11"
+    },
+    "art/hero-detail/mavira.webp": {
+      "bytes": 38648,
+      "sha256": "875ce2305e0bb7a9ffce51216e5080dd4b119d88733d78b651dd3bc61c31ab24"
+    },
+    "art/hero-detail/terrik.webp": {
+      "bytes": 28824,
+      "sha256": "c7c9868b1527250d7f6aeb42fa29b0cd61c299147eb76e7ed11abfd0e04c140c"
+    },
+    "art/hero-detail/ossin.webp": {
+      "bytes": 26864,
+      "sha256": "2b2fe950743c6566b9878973650089da308b41328d93d2e1e553cd50acc11e0a"
+    },
+    "art/hero-detail/lumea.webp": {
+      "bytes": 39024,
+      "sha256": "25f083e32c2c86c51c2d01fb5f700ff70cf96496d053d69aa7960a733bb8a696"
+    },
+    "art/hero-detail/radek.webp": {
+      "bytes": 37348,
+      "sha256": "7c065cba1aed3cbcc313bbebe3234afc6f57157a32f0d983da787bcca68a0332"
+    },
+    "art/hero-detail/tesra.webp": {
+      "bytes": 38728,
+      "sha256": "b866120799c1f1058bb8558d5caf91bf453f1c21c8780cabfdeb1fd1c9a5769e"
+    }
+  },
+  "inheritedShoal": {
+    "heroIds": [
+      "avren",
+      "liora",
+      "veskar"
+    ],
+    "provenance": "art/hero-template/accepted-provenance.json",
+    "immutable": true,
+    "files": {
+      "art/battle/shoal-v1/avren.webp": {
+        "bytes": 28486,
+        "sha256": "f02c88bb9b5ba7514251b21a585aa8a53029182b61ac6d6f12fa97e4f452a98e"
+      },
+      "art/battle/shoal-v1/heroes.webp": {
+        "bytes": 96344,
+        "sha256": "58e9b682c40bf1c063d6ae76f2e664d3d78fe88731fb8cb8429489698ec04103"
+      },
+      "art/battle/shoal-v1/liora.webp": {
+        "bytes": 32400,
+        "sha256": "fb02e2e81c4bb1b40a2da7b8472812d810570d1ca987233e7657203e2ce8bbce"
+      },
+      "art/battle/shoal-v1/manifest.json": {
+        "bytes": 861,
+        "sha256": "9db72887d2fef457a4420c3863cc35986cb65a3fad21c530cf57b0572e66e1ca"
+      },
+      "art/battle/shoal-v1/portraits.webp": {
+        "bytes": 10402,
+        "sha256": "09d2fcf6845dba639376eb34e4e7b333204bc0ed1268dfdb9141b1f304bfa9aa"
+      },
+      "art/battle/shoal-v1/veskar.webp": {
+        "bytes": 28164,
+        "sha256": "661184e60c00c1fa1a32f7af0bbca2830e3a48bb02aaa94fef802a902d40cab4"
+      },
+      "art/hero-detail/avren.webp": {
+        "bytes": 43998,
+        "sha256": "385b3bb72428de3adee8998fd7f6f0d89ef748ca1686f339c83f69075a722f2c"
+      },
+      "art/hero-detail/liora.webp": {
+        "bytes": 50414,
+        "sha256": "271c55b0323677579c6099bd02e09fca5cd98690a095f4af2470d4b9c1fba026"
+      },
+      "art/hero-detail/veskar.webp": {
+        "bytes": 40528,
+        "sha256": "44f0f98cee62dfbadf106648185511a9838053f1eb71d6d127085bb6c66ef20d"
+      }
+    }
+  },
+  "heroes": {
+    "vorren": {
+      "rawMaster": {
+        "filename": "vorren-initial.png",
+        "bytes": 1597039,
+        "sha256": "02cbfc0dbfb931e2e267d043cbd64b069b9315fa8ffeb1c6c4645b9b67e02754"
+      },
+      "sourceMaster": {
+        "filename": "vorren-keys.png",
+        "bytes": 1347172,
+        "sha256": "6340d0b16099a4a1c31254217b466cdcf403e259e6d02e1a95f1a69d1d226b54"
+      },
+      "privatePortrait": {
+        "filename": "vorren.webp",
+        "bytes": 19730,
+        "sha256": "426958c9a0bc44481c2e17385bda6f2cf8925c98010c76384cbcf292bf81f425"
+      },
+      "normalizationProof": {
+        "raw": "vorren-initial.png",
+        "rawSize": [
+          1247,
+          1261
+        ],
+        "rawSha256": "02cbfc0dbfb931e2e267d043cbd64b069b9315fa8ffeb1c6c4645b9b67e02754",
+        "normalized": "vorren-initial-keys.png",
+        "normalizedSize": [
+          1254,
+          1254
+        ],
+        "normalizedSha256": "6340d0b16099a4a1c31254217b466cdcf403e259e6d02e1a95f1a69d1d226b54",
+        "method": "Alpha connected-component separation only, crop, Lanczos downscale if needed and recenter into transparent quadrant. No synthesized pixels, tracing, recoloring or missing-body reconstruction. Raw master preserved.",
+        "cells": [
+          {
+            "quadrant": 0,
+            "rawAlphaBounds": [
+              35,
+              44,
+              576,
+              619
+            ],
+            "solidBounds": [
+              38,
+              47,
+              573,
+              616
+            ],
+            "packedBounds": [
+              54,
+              38,
+              572,
+              589
+            ],
+            "scale": 0.9582608695652174,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 1,
+            "rawAlphaBounds": [
+              687,
+              25,
+              1163,
+              613
+            ],
+            "solidBounds": [
+              690,
+              28,
+              1160,
+              610
+            ],
+            "packedBounds": [
+              717,
+              38,
+              1163,
+              589
+            ],
+            "scale": 0.9370748299319728,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 2,
+            "rawAlphaBounds": [
+              45,
+              770,
+              517,
+              1245
+            ],
+            "solidBounds": [
+              48,
+              773,
+              514,
+              1242
+            ],
+            "packedBounds": [
+              77,
+              703,
+              549,
+              1178
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 3,
+            "rawAlphaBounds": [
+              582,
+              705,
+              1247,
+              1247
+            ],
+            "solidBounds": [
+              585,
+              708,
+              1244,
+              1244
+            ],
+            "packedBounds": [
+              665,
+              716,
+              1216,
+              1165
+            ],
+            "scale": 0.8285714285714286,
+            "primaryComponents": 1
+          }
+        ],
+        "detachedComponents": []
+      }
+    },
+    "mavira": {
+      "rawMaster": {
+        "filename": "mavira.png",
+        "bytes": 1187604,
+        "sha256": "9b37bd9fc51b93454428461f7879eae22d9696284c28d3c7eaf41205ba33a83f"
+      },
+      "sourceMaster": {
+        "filename": "mavira-keys.png",
+        "bytes": 1070071,
+        "sha256": "2a0e54da270ecab17050e5acb0f05e777a756df6f46314085d0cd6f1504894b4"
+      },
+      "privatePortrait": {
+        "filename": "mavira.webp",
+        "bytes": 23130,
+        "sha256": "639e620d789c5a4771b5f0cda005757dc6a3224531b30e740887eaeaeae440fd"
+      },
+      "normalizationProof": {
+        "raw": "mavira.png",
+        "rawSize": [
+          1254,
+          1254
+        ],
+        "rawSha256": "9b37bd9fc51b93454428461f7879eae22d9696284c28d3c7eaf41205ba33a83f",
+        "normalized": "mavira-keys.png",
+        "normalizedSize": [
+          1254,
+          1254
+        ],
+        "normalizedSha256": "2a0e54da270ecab17050e5acb0f05e777a756df6f46314085d0cd6f1504894b4",
+        "method": "Alpha connected-component separation only, crop, Lanczos downscale if needed and recenter into transparent quadrant. No synthesized pixels, tracing, recoloring or missing-body reconstruction. Raw master preserved.",
+        "cells": [
+          {
+            "quadrant": 0,
+            "rawAlphaBounds": [
+              94,
+              65,
+              546,
+              585
+            ],
+            "solidBounds": [
+              97,
+              68,
+              543,
+              582
+            ],
+            "packedBounds": [
+              87,
+              53,
+              539,
+              573
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 1,
+            "rawAlphaBounds": [
+              780,
+              52,
+              1094,
+              596
+            ],
+            "solidBounds": [
+              783,
+              55,
+              1091,
+              593
+            ],
+            "packedBounds": [
+              783,
+              41,
+              1097,
+              585
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 2,
+            "rawAlphaBounds": [
+              98,
+              720,
+              495,
+              1210
+            ],
+            "solidBounds": [
+              101,
+              722,
+              492,
+              1207
+            ],
+            "packedBounds": [
+              115,
+              695,
+              512,
+              1185
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 3,
+            "rawAlphaBounds": [
+              690,
+              710,
+              1226,
+              1210
+            ],
+            "solidBounds": [
+              692,
+              712,
+              1223,
+              1207
+            ],
+            "packedBounds": [
+              672,
+              690,
+              1208,
+              1190
+            ],
+            "scale": 1.0,
+            "primaryComponents": 2
+          }
+        ],
+        "detachedComponents": [
+          [
+            5,
+            3,
+            7289
+          ]
+        ]
+      }
+    },
+    "terrik": {
+      "rawMaster": {
+        "filename": "terrik.png",
+        "bytes": 1069018,
+        "sha256": "6aeb861fff03a7ba3e390ea3200e88e86ea5f39103857e9cefd20acd0ab79437"
+      },
+      "sourceMaster": {
+        "filename": "terrik-keys.png",
+        "bytes": 1004037,
+        "sha256": "9fec96760fb44dae5ffe901871e00ecd4023014761a32e7d92fbba21ab782d75"
+      },
+      "privatePortrait": {
+        "filename": "terrik.webp",
+        "bytes": 20004,
+        "sha256": "14fa15e0663acdbea0faeed318223bdc17af4a17a116a11b0cbe9fe279aa6952"
+      },
+      "normalizationProof": {
+        "raw": "terrik.png",
+        "rawSize": [
+          1254,
+          1254
+        ],
+        "rawSha256": "6aeb861fff03a7ba3e390ea3200e88e86ea5f39103857e9cefd20acd0ab79437",
+        "normalized": "terrik-keys.png",
+        "normalizedSize": [
+          1254,
+          1254
+        ],
+        "normalizedSha256": "9fec96760fb44dae5ffe901871e00ecd4023014761a32e7d92fbba21ab782d75",
+        "method": "Alpha connected-component separation only, crop, Lanczos downscale if needed and recenter into transparent quadrant. No synthesized pixels, tracing, recoloring or missing-body reconstruction. Raw master preserved.",
+        "cells": [
+          {
+            "quadrant": 0,
+            "rawAlphaBounds": [
+              61,
+              59,
+              566,
+              588
+            ],
+            "solidBounds": [
+              64,
+              61,
+              563,
+              585
+            ],
+            "packedBounds": [
+              61,
+              49,
+              566,
+              578
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 1,
+            "rawAlphaBounds": [
+              778,
+              61,
+              1090,
+              588
+            ],
+            "solidBounds": [
+              781,
+              64,
+              1087,
+              585
+            ],
+            "packedBounds": [
+              784,
+              50,
+              1096,
+              577
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 2,
+            "rawAlphaBounds": [
+              66,
+              735,
+              550,
+              1213
+            ],
+            "solidBounds": [
+              69,
+              738,
+              547,
+              1210
+            ],
+            "packedBounds": [
+              71,
+              701,
+              555,
+              1179
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 3,
+            "rawAlphaBounds": [
+              668,
+              745,
+              1219,
+              1210
+            ],
+            "solidBounds": [
+              671,
+              748,
+              1216,
+              1207
+            ],
+            "packedBounds": [
+              665,
+              708,
+              1216,
+              1173
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          }
+        ],
+        "detachedComponents": []
+      }
+    },
+    "ossin": {
+      "rawMaster": {
+        "filename": "ossin.png",
+        "bytes": 1209489,
+        "sha256": "c4bdb80e51a34dc71126a9650e30b29c3c52cfb1ed22509bf991bf713454d41a"
+      },
+      "sourceMaster": {
+        "filename": "ossin-keys.png",
+        "bytes": 1073210,
+        "sha256": "e697c294c2aa02c7f033bd27d35e9057bcb9250401a2e418d272d1dbdb08db12"
+      },
+      "privatePortrait": {
+        "filename": "ossin.webp",
+        "bytes": 23844,
+        "sha256": "865c5809836bd35d116dea463efab07a9aa857521e752ecd61ceab3be9ef07e5"
+      },
+      "normalizationProof": {
+        "raw": "ossin.png",
+        "rawSize": [
+          1254,
+          1254
+        ],
+        "rawSha256": "c4bdb80e51a34dc71126a9650e30b29c3c52cfb1ed22509bf991bf713454d41a",
+        "normalized": "ossin-keys.png",
+        "normalizedSize": [
+          1254,
+          1254
+        ],
+        "normalizedSha256": "e697c294c2aa02c7f033bd27d35e9057bcb9250401a2e418d272d1dbdb08db12",
+        "method": "Alpha connected-component separation only, crop, Lanczos downscale if needed and recenter into transparent quadrant. No synthesized pixels, tracing, recoloring or missing-body reconstruction. Raw master preserved.",
+        "cells": [
+          {
+            "quadrant": 0,
+            "rawAlphaBounds": [
+              65,
+              74,
+              546,
+              583
+            ],
+            "solidBounds": [
+              68,
+              77,
+              543,
+              580
+            ],
+            "packedBounds": [
+              73,
+              59,
+              554,
+              568
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 1,
+            "rawAlphaBounds": [
+              683,
+              101,
+              1217,
+              580
+            ],
+            "solidBounds": [
+              686,
+              104,
+              1214,
+              577
+            ],
+            "packedBounds": [
+              673,
+              74,
+              1207,
+              553
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 2,
+            "rawAlphaBounds": [
+              63,
+              777,
+              607,
+              1199
+            ],
+            "solidBounds": [
+              65,
+              780,
+              604,
+              1196
+            ],
+            "packedBounds": [
+              41,
+              729,
+              585,
+              1151
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 3,
+            "rawAlphaBounds": [
+              681,
+              715,
+              1196,
+              1206
+            ],
+            "solidBounds": [
+              684,
+              718,
+              1193,
+              1203
+            ],
+            "packedBounds": [
+              683,
+              695,
+              1198,
+              1186
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          }
+        ],
+        "detachedComponents": []
+      }
+    },
+    "lumea": {
+      "rawMaster": {
+        "filename": "lumea.png",
+        "bytes": 1266276,
+        "sha256": "370e2200cbed2482ca4d0824cd01c9ba044d4915dbe49524890bc2d6e704e6ec"
+      },
+      "sourceMaster": {
+        "filename": "lumea-keys.png",
+        "bytes": 1116137,
+        "sha256": "42b4b69b4e3c5a7a96dc28818966116311eef7ccabc991cad893e8616428ba21"
+      },
+      "privatePortrait": {
+        "filename": "lumea.webp",
+        "bytes": 30380,
+        "sha256": "3855bb56ef056b2ed6ee3bbc0a4a93963f9f13401b900219e60c646ee5db77fb"
+      },
+      "normalizationProof": {
+        "raw": "lumea.png",
+        "rawSize": [
+          1254,
+          1254
+        ],
+        "rawSha256": "370e2200cbed2482ca4d0824cd01c9ba044d4915dbe49524890bc2d6e704e6ec",
+        "normalized": "lumea-keys.png",
+        "normalizedSize": [
+          1254,
+          1254
+        ],
+        "normalizedSha256": "42b4b69b4e3c5a7a96dc28818966116311eef7ccabc991cad893e8616428ba21",
+        "method": "Alpha connected-component separation only, crop, Lanczos downscale if needed and recenter into transparent quadrant. No synthesized pixels, tracing, recoloring or missing-body reconstruction. Raw master preserved.",
+        "cells": [
+          {
+            "quadrant": 0,
+            "rawAlphaBounds": [
+              67,
+              44,
+              540,
+              579
+            ],
+            "solidBounds": [
+              70,
+              47,
+              537,
+              576
+            ],
+            "packedBounds": [
+              77,
+              46,
+              550,
+              581
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 1,
+            "rawAlphaBounds": [
+              755,
+              45,
+              1114,
+              598
+            ],
+            "solidBounds": [
+              758,
+              47,
+              1111,
+              595
+            ],
+            "packedBounds": [
+              761,
+              38,
+              1119,
+              589
+            ],
+            "scale": 0.9963833634719711,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 2,
+            "rawAlphaBounds": [
+              115,
+              680,
+              523,
+              1220
+            ],
+            "solidBounds": [
+              118,
+              683,
+              520,
+              1217
+            ],
+            "packedBounds": [
+              109,
+              670,
+              517,
+              1210
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 3,
+            "rawAlphaBounds": [
+              672,
+              701,
+              1206,
+              1208
+            ],
+            "solidBounds": [
+              675,
+              704,
+              1203,
+              1205
+            ],
+            "packedBounds": [
+              673,
+              687,
+              1207,
+              1194
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          }
+        ],
+        "detachedComponents": []
+      }
+    },
+    "radek": {
+      "rawMaster": {
+        "filename": "radek.png",
+        "bytes": 1243786,
+        "sha256": "e4ef242ac73304dd9deddd925692064487f7c57d6cff53e512937e12d07e7021"
+      },
+      "sourceMaster": {
+        "filename": "radek-keys.png",
+        "bytes": 1137970,
+        "sha256": "75498e9d7b80d98c332038236681c859938b952195f79cb42d4a82a38dc73e8b"
+      },
+      "privatePortrait": {
+        "filename": "radek.webp",
+        "bytes": 26088,
+        "sha256": "e515ebbfd05701fcebe9fcddc2d4d52c93515f71baa0dfaf2962c5ccce5a293c"
+      },
+      "normalizationProof": {
+        "raw": "radek.png",
+        "rawSize": [
+          1254,
+          1254
+        ],
+        "rawSha256": "e4ef242ac73304dd9deddd925692064487f7c57d6cff53e512937e12d07e7021",
+        "normalized": "radek-keys.png",
+        "normalizedSize": [
+          1254,
+          1254
+        ],
+        "normalizedSha256": "75498e9d7b80d98c332038236681c859938b952195f79cb42d4a82a38dc73e8b",
+        "method": "Alpha connected-component separation only, crop, Lanczos downscale if needed and recenter into transparent quadrant. No synthesized pixels, tracing, recoloring or missing-body reconstruction. Raw master preserved.",
+        "cells": [
+          {
+            "quadrant": 0,
+            "rawAlphaBounds": [
+              73,
+              64,
+              572,
+              585
+            ],
+            "solidBounds": [
+              76,
+              67,
+              569,
+              582
+            ],
+            "packedBounds": [
+              64,
+              53,
+              563,
+              574
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 1,
+            "rawAlphaBounds": [
+              773,
+              61,
+              1095,
+              581
+            ],
+            "solidBounds": [
+              776,
+              64,
+              1093,
+              578
+            ],
+            "packedBounds": [
+              779,
+              53,
+              1101,
+              573
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 2,
+            "rawAlphaBounds": [
+              81,
+              707,
+              538,
+              1196
+            ],
+            "solidBounds": [
+              84,
+              710,
+              535,
+              1193
+            ],
+            "packedBounds": [
+              85,
+              696,
+              542,
+              1185
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 3,
+            "rawAlphaBounds": [
+              674,
+              750,
+              1175,
+              1194
+            ],
+            "solidBounds": [
+              677,
+              753,
+              1172,
+              1192
+            ],
+            "packedBounds": [
+              690,
+              718,
+              1191,
+              1162
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          }
+        ],
+        "detachedComponents": []
+      }
+    },
+    "tesra": {
+      "rawMaster": {
+        "filename": "tesra.png",
+        "bytes": 1043141,
+        "sha256": "c9607cea7b12d289158b322dd472817ba2873b0126b0b143a25ffd16eed2070b"
+      },
+      "sourceMaster": {
+        "filename": "tesra-keys.png",
+        "bytes": 949747,
+        "sha256": "1b58cdf40a9c4f386558b5fbaa28252f457d8219f59f7a762efba753f471cff5"
+      },
+      "privatePortrait": {
+        "filename": "tesra.webp",
+        "bytes": 20454,
+        "sha256": "86af80caf9d1112b1fde063a3e72b3730c09743b538d262de09874213a8a0654"
+      },
+      "normalizationProof": {
+        "raw": "tesra.png",
+        "rawSize": [
+          1254,
+          1254
+        ],
+        "rawSha256": "c9607cea7b12d289158b322dd472817ba2873b0126b0b143a25ffd16eed2070b",
+        "normalized": "tesra-keys.png",
+        "normalizedSize": [
+          1254,
+          1254
+        ],
+        "normalizedSha256": "1b58cdf40a9c4f386558b5fbaa28252f457d8219f59f7a762efba753f471cff5",
+        "method": "Alpha connected-component separation only, crop, Lanczos downscale if needed and recenter into transparent quadrant. No synthesized pixels, tracing, recoloring or missing-body reconstruction. Raw master preserved.",
+        "cells": [
+          {
+            "quadrant": 0,
+            "rawAlphaBounds": [
+              59,
+              47,
+              566,
+              587
+            ],
+            "solidBounds": [
+              62,
+              50,
+              563,
+              584
+            ],
+            "packedBounds": [
+              60,
+              43,
+              567,
+              583
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 1,
+            "rawAlphaBounds": [
+              761,
+              80,
+              1134,
+              569
+            ],
+            "solidBounds": [
+              764,
+              83,
+              1131,
+              566
+            ],
+            "packedBounds": [
+              754,
+              69,
+              1127,
+              558
+            ],
+            "scale": 1.0,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 2,
+            "rawAlphaBounds": [
+              119,
+              671,
+              516,
+              1232
+            ],
+            "solidBounds": [
+              122,
+              673,
+              514,
+              1229
+            ],
+            "packedBounds": [
+              118,
+              665,
+              508,
+              1216
+            ],
+            "scale": 0.982174688057041,
+            "primaryComponents": 1
+          },
+          {
+            "quadrant": 3,
+            "rawAlphaBounds": [
+              736,
+              657,
+              1136,
+              1232
+            ],
+            "solidBounds": [
+              739,
+              660,
+              1133,
+              1229
+            ],
+            "packedBounds": [
+              749,
+              665,
+              1132,
+              1216
+            ],
+            "scale": 0.9582608695652174,
+            "primaryComponents": 1
+          }
+        ],
+        "detachedComponents": []
+      }
+    }
+  },
+  "manualCastOverrides": {
+    "mavira": {
+      "from": [
+        84,
+        24
+      ],
+      "to": [
+        72,
+        28
+      ],
+      "reason": "End of outstretched ribbon-release hand rather than detached curl; dynamic target from server"
+    },
+    "ossin": {
+      "from": [
+        79,
+        27
+      ],
+      "to": [
+        78,
+        43
+      ],
+      "reason": "Right folded measuring plate edge rather than pointing index finger"
+    },
+    "tesra": {
+      "from": [
+        69,
+        88
+      ],
+      "to": [
+        63,
+        11
+      ],
+      "reason": "Raised closed clamp rather than forward foot"
+    }
+  }
+}

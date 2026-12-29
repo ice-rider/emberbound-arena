@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "pack": "frontier.v1",
+  "facing": "right",
+  "assets": {
+    "heroes": "heroes.webp",
+    "portraits": "portraits.webp"
+  },
+  "heroCell": 96,
+  "portraitCell": 64,
+  "poses": {
+    "idle": 0,
+    "breathe": 1,
+    "windup": 2,
+    "attack": 3,
+    "recover": 4,
+    "hit": 5,
+    "ko": 6
+  },
+  "heroes": {
+    "radek": {
+      "row": 0,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        87,
+        76
+      ],
+      "collectionPortrait": "radek.webp"
+    },
+    "tesra": {
+      "row": 1,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        63,
+        11
+      ],
+      "collectionPortrait": "tesra.webp"
+    }
+  }
+}

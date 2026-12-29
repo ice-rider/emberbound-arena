@@ -221,6 +221,13 @@ jobs:
         env:
           GUEST_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
         run: npx --no-install playwright test -c campaign-ui.config.mjs
+      - name: Play all twenty heroes in two real reward-free Wave2 encounters
+        env:
+          WAVE2_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
+        run: npx --no-install playwright test -c wave2-ui.config.mjs
+      - name: Generate the actual Wave2 Allure report
+        if: "${{ !cancelled() }}"
+        run: npx --no-install allure generate --clean --single-file out/wave2-ui-allure-results -o out/wave2-ui-report
       - name: Hero upgrade UI using real quotes, recovery and profile isolation
         env:
           UPGRADE_TEST_DSN: postgres://fixture:local_fixture_only@127.0.0.1:${{ job.services.guest-db.ports[5432] }}/guest_test?sslmode=disable
@@ -311,6 +318,8 @@ jobs:
             qa/out/daily-report/
             qa/out/campaign-ui-allure-results/
             qa/out/campaign-ui-report/
+            qa/out/wave2-ui-allure-results/
+            qa/out/wave2-ui-report/
             qa/out/upgrade-allure-results/
             qa/out/upgrade-report/
             qa/out/equipment-allure-results/
