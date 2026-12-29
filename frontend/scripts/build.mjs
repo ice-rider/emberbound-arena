@@ -1,3 +1,4 @@
+import { publishWave2 } from "./wave2-release.mjs";
 import { writeAtlasIndex } from "./atlas-index.mjs";
 import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -73,7 +74,12 @@ const shoalArt = path.join(root, "../art/battle/shoal-v1");
   ])
     await cp(path.join(shoalArt, name), path.join(dest, name));
 }
-await writeAtlasIndex(path.join(dist, "art/battle"), ["v1", "shoal-v1"]);
+const wave2dirs = await publishWave2(root, dist);
+await writeAtlasIndex(path.join(dist, "art/battle"), [
+  "v1",
+  "shoal-v1",
+  ...wave2dirs,
+]);
 // Each full-body illustration is requested only when the corresponding hero detail opens.
 const detailDir = path.join(dist, "art/hero-detail");
 await mkdir(detailDir, { recursive: true });
@@ -116,6 +122,16 @@ await writeFile(
 let equipment = 0;
 let details = 0,
   largestDetail = 0;
+let wave2Images = 0,
+  wave2Code = 0,
+  wave2Details = 0;
+const wave2Ids = wave2dirs.length
+  ? new Set(
+      JSON.parse(
+        await readFile(path.join(dist, "content/wave2.json"), "utf8"),
+      ).heroes.map((h) => h.heroId + ".webp"),
+    )
+  : new Set();
 let collection = 0,
   shoalImages = 0,
   starterImages = 0,
@@ -140,9 +156,21 @@ for (const item of entries.filter((e) => e.isFile())) {
   )
     environmentImages += bytes;
   else if (full.startsWith(detailDir + path.sep)) {
-    details += bytes;
+    if (wave2Ids.has(item.name)) wave2Details += bytes;
+    else details += bytes;
     largestDetail = Math.max(largestDetail, bytes);
-  } else if (full.startsWith(path.join(dist, "art/battle/shoal-v1") + path.sep))
+  } else if (
+    wave2dirs.some((d) =>
+      full.startsWith(path.join(dist, "art/battle", d) + path.sep),
+    )
+  )
+    wave2Images += bytes;
+  else if (
+    full.startsWith(path.join(dist, "pages/wave2") + path.sep) ||
+    ["content/wave2.json", "wave2.css"].some((p) => path.join(dist, p) === full)
+  )
+    wave2Code += bytes;
+  else if (full.startsWith(path.join(dist, "art/battle/shoal-v1") + path.sep))
     shoalImages += bytes;
   else if (
     full.startsWith(path.join(dist, "pages/equipment") + path.sep) ||
@@ -177,9 +205,15 @@ for (const item of entries.filter((e) => e.isFile())) {
   else core += bytes;
 }
 console.log(
-  `Deployable frontend: ${core + campaign + upgrade + collection + shoalImages + starterImages + environmentImages + details + equipment} B gzip per-file sum; shared core (including native-party and recruit lookup) ${core}/${coreLimit}, campaign modules (hub imports a subset) ${campaign}/16384, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144; starter art (cold campaign) ${starterImages}/393216, original scenery ${environmentImages}/614400, on-demand selected hero details ${details}/786432 (single largest ${largestDetail}/65536), equipment modules + rules ${equipment}/12288.`,
+  `Deployable frontend: ${core + campaign + upgrade + collection + shoalImages + starterImages + environmentImages + details + equipment + wave2Images + wave2Code + wave2Details} B gzip per-file sum; shared core (including native-party and recruit lookup) ${core}/${coreLimit}, campaign modules (hub imports a subset) ${campaign}/16384, shoal & collection modules ${collection}/12288 + art ${shoalImages}/196608, native formation + on-demand upgrade ${upgrade}/6144; starter art (cold campaign) ${starterImages}/393216, original scenery ${environmentImages}/614400, on-demand selected hero details ${details}/786432 (single largest ${largestDetail}/65536), equipment modules + rules ${equipment}/12288.`,
+);
+console.log(
+  `Wave2 optional art ${wave2Images}/491520, HQ ${wave2Details}/458752, code ${wave2Code}/12288.`,
 );
 if (
+  wave2Images > 491520 ||
+  wave2Details > 458752 ||
+  wave2Code > 12288 ||
   !equipment ||
   equipment > 12288 ||
   starterImages > 393216 ||

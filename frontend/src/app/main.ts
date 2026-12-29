@@ -14,7 +14,11 @@ const entries = {
   campaign: { title: "Походная карта" },
   collection: { title: "Судовая роль" },
 };
+const wave2 =
+  document.documentElement.dataset.wave2 === "ready" &&
+  new URLSearchParams(location.search).get("mode") === "wave2";
 const training =
+  wave2 ||
   document.documentElement.dataset.gameMode === "training" ||
   new URLSearchParams(location.search).get("mode") === "training";
 const campNav = document.querySelector<HTMLAnchorElement>(
@@ -23,6 +27,15 @@ const campNav = document.querySelector<HTMLAnchorElement>(
 if (!training && campNav) {
   campNav.href = "?mode=training#camp";
   campNav.lastChild!.textContent = "Учения";
+}
+if (wave2) {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("nav a")) {
+    if (a.hash === "#campaign" || a.hash === "#collection") a.remove();
+    else if (a.hash === "#camp") {
+      a.href = "?mode=training#camp";
+      a.lastChild!.textContent = "Учения";
+    }
+  }
 }
 if (training) {
   document.querySelector('nav a[href="#collection"]')?.remove();
@@ -63,6 +76,23 @@ async function draw(focusHeading: boolean) {
   }
   document.title = entries[route].title + " · Emberbound";
   document.body.dataset.route = route;
+  if (wave2) {
+    try {
+      const { renderWave2 } = await import("../pages/wave2/index.js");
+      if (signal.aborted) return;
+      const field = await renderWave2(stage, route === "battle", signal);
+      if (field) {
+        if (signal.aborted) field.dispose();
+        else mountedBattle = field;
+      }
+    } catch (e) {
+      if (!signal.aborted)
+        errorScreen(e instanceof Error ? e.message : "Учения недоступны");
+    }
+    if (focusHeading && !signal.aborted)
+      stage.querySelector<HTMLElement>("#screen-title")?.focus();
+    return;
+  }
   if (route === "equipment") {
     if (training) {
       stage.innerHTML =
@@ -127,6 +157,13 @@ async function draw(focusHeading: boolean) {
           '<section class="eb-loading"><h1 id="screen-title" tabindex="-1">Учебный лагерь</h1><p>В этом режиме кампании, кошелька и наград нет.</p><a href="#camp">В лагерь</a></section>';
       } else if (route === "camp") {
         renderCamp(stage, state.squad, state.catalog, frames);
+        if (document.documentElement.dataset.wave2 === "ready") {
+          const a = document.createElement("a");
+          a.href = "?mode=wave2#formation";
+          a.textContent = "20 героев";
+          a.setAttribute("aria-label", "Учебный плац: 20 героев");
+          stage.querySelector(".squadhead")?.prepend(a);
+        }
       } else if (!training && route === "formation") {
         const { nativeFormation } = await import("./formation-native.js");
         if (signal.aborted) return;

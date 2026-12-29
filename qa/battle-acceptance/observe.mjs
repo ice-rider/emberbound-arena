@@ -40,6 +40,7 @@ export async function inspectSpritePaint(page) {
               y: a[5] + a[7] / 2,
             });
             draws.push({
+              pack: new URL(source.src).pathname.split("/").at(-2),
               row: a[1] / a[3],
               pose: a[0] / a[2],
               x: Math.round(p.x),

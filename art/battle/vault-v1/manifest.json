@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "pack": "vault.v1",
+  "facing": "right",
+  "assets": {
+    "heroes": "heroes.webp",
+    "portraits": "portraits.webp"
+  },
+  "heroCell": 96,
+  "portraitCell": 64,
+  "poses": {
+    "idle": 0,
+    "breathe": 1,
+    "windup": 2,
+    "attack": 3,
+    "recover": 4,
+    "hit": 5,
+    "ko": 6
+  },
+  "heroes": {
+    "vorren": {
+      "row": 0,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        88,
+        49
+      ],
+      "collectionPortrait": "vorren.webp"
+    },
+    "mavira": {
+      "row": 1,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        72,
+        28
+      ],
+      "collectionPortrait": "mavira.webp"
+    },
+    "terrik": {
+      "row": 2,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        85,
+        40
+      ],
+      "collectionPortrait": "terrik.webp"
+    },
+    "ossin": {
+      "row": 3,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        78,
+        43
+      ],
+      "collectionPortrait": "ossin.webp"
+    },
+    "lumea": {
+      "row": 4,
+      "pivot": [
+        48,
+        92
+      ],
+      "cast": [
+        88,
+        41
+      ],
+      "collectionPortrait": "lumea.webp"
+    }
+  }
+}
