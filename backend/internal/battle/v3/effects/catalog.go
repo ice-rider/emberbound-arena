@@ -120,6 +120,22 @@ type Catalog struct {
 	roster map[string]School
 }
 
+// snapshot owns all compiled containers for one battle. The public Catalog
+// pointer can be replaced by its caller; no such assignment can change an
+// existing battle or its target plan provenance. Element types are values.
+func (c *Catalog) snapshot() *Catalog {
+	out := &Catalog{
+		groups:  slices.Clone(c.groups),
+		effects: maps.Clone(c.effects),
+		owners:  make(map[string][]Binding, len(c.owners)),
+		roster:  maps.Clone(c.roster),
+	}
+	for hero, bindings := range c.owners {
+		out.owners[hero] = slices.Clone(bindings)
+	}
+	return out
+}
+
 var idPattern = regexp.MustCompile("^[a-z][a-z0-9-]{0,47}$")
 
 func validSchool(s School) bool { return s == Kiln || s == Tide || s == Fold || s == Vault }
