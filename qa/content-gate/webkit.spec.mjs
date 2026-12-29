@@ -10,7 +10,18 @@ test("WebKit phone smoke: all seven new heroes in real expanded battle",async({p
  const endpoint="/api/v1/battles/wave2/simulate",path=r=>new URL(r.url()).pathname,errors=[],posts=[];
  page.on("pageerror",e=>errors.push(e.message));
  page.on("request",r=>{if(r.method()==="POST"&&path(r)===endpoint)posts.push(r.postDataJSON())});
+ const sessionResponse=page.waitForResponse(r=>path(r)==="/api/v1/session/guest"&&r.request().method()==="POST");
+ const campaignResponse=page.waitForResponse(r=>path(r)==="/api/v1/campaign"&&r.request().method()==="GET");
  await page.goto("/");
+ const session=await sessionResponse,campaign=await campaignResponse;
+ expect(new URL(page.url()).protocol).toBe("https:");
+ expect(session.status()).toBe(201);
+ expect(campaign.status()).toBe(200);
+ const cookie=(await page.context().cookies(page.url())).find(c=>c.name==="__Host-ember_guest");
+ expect(Boolean(cookie?.secure&&cookie?.httpOnly&&cookie.sameSite==="Lax")).toBe(true);
+ // Assert presence without logging the actual transient authentication token.
+ const sent=(await campaign.request().allHeaders()).cookie??"";
+ expect(/(?:^|;\s*)__Host-ember_guest=/.test(sent)).toBe(true);
  await expect(page.locator(".exp-wallet")).toHaveText("Кошелёк: 0 мон.");
  const profile=(await(await page.request.get("/api/v1/profile")).json()).id;
  expect(profile).toMatch(/^[a-f0-9-]{36}$/);
@@ -46,5 +57,5 @@ test("WebKit phone smoke: all seven new heroes in real expanded battle",async({p
  expect((await end.textContent()).includes("Первая победа:")).toBe(false);
  await info.attach("webkit-real-result",{body:await page.screenshot(),contentType:"image/png"});
  expect(posts).toHaveLength(1);expect(await native("profile/wallet")).toEqual(beforeWallet);expect(await native("campaign")).toEqual(beforeCampaign);expect(errors).toEqual([]);
- await info.attach("webkit-summary",{body:JSON.stringify({browser:browser.version(),viewport:page.viewportSize(),battleId:r.battleId,actors,painted:rendered,events:r.events.length,postCount:posts.length,nativeUnchanged:true,networkEmulation:false}),contentType:"application/json"});
+ await info.attach("webkit-summary",{body:JSON.stringify({browser:browser.version(),viewport:page.viewportSize(),battleId:r.battleId,actors,painted:rendered,events:r.events.length,postCount:posts.length,nativeUnchanged:true,networkEmulation:false,transport:"https-loopback",nativeSession:{sessionStatus:session.status(),campaignStatus:campaign.status(),secureCookieSent:true}}),contentType:"application/json"});
 });

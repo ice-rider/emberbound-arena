@@ -84,6 +84,7 @@ export function assertContentEvidence(root=dir,report="out/content-gate-report/i
   if(project==="phone-webkit"){
    const data=JSON.parse(getAttachment(r,root,"webkit-summary","application/json",used));
    assert.equal(Object.keys(data.actors).length,10);assert.equal(data.painted.length,10);assert(data.events>0);assert.equal(data.postCount,1);assert.equal(data.networkEmulation,false);assert.equal(data.nativeUnchanged,true);
+   assert.equal(data.transport,"https-loopback");assert.deepEqual(data.nativeSession,{sessionStatus:201,campaignStatus:200,secureCookieSent:true});
    const castsObserved=verifyWebKitAttachments(r,root,data,used);
    console.log(project,JSON.stringify({participatingHeroes:10,heroesObservedCasting:castsObserved}));
    continue;
