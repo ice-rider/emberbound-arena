@@ -55,9 +55,13 @@ included in this PR.
    cooldown starts at declaration (80 ticks); secondary uses its configured
    first-ready/windup/recovery/cooldown, with validity from authored binding
    targets. Already released/declared actions are not canceled by new
-   control or energy drain. The opaque per-battle `SkillTargetPlan`
-   captures all per-binding authored targets at declaration; it rejects
-   wrong actor/skill/ordinal/release tick or foreign battle usage.
+   control or energy drain. The opaque `SkillTargetPlan` captures
+   all per-binding authored targets at declaration and is registered in
+   that exact frame. Release must present the same accepted plan, not one
+   originating in a different battle or divergent branch. The lifecycle
+   keeps at most one pending plan per actor, pruned at release, KO or end;
+   missing valid due releases are errors. The compiled catalogue is
+   detached from its caller at battle construction.
 3. Compute every movement proposal against the **same** occupied snapshot
    on the 13×7 field, bounded BFS, mirrored horizontal neighbors. No move
    enters an initially occupied cell. Resolve contested free cells separately

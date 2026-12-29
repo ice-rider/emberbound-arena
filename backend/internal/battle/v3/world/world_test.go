@@ -1,6 +1,7 @@
 package world
 
 import (
+	"encoding/json"
 	"fmt"
 	"reflect"
 	"slices"
@@ -106,6 +107,9 @@ func TestAnchoredBasicLostRangeNeverRetargets(t *testing.T) {
 	}
 	if !cancelled {
 		t.Fatal("out-of-range cancellation absent")
+	}
+	if next.units[0].pending != nil || next.units[0].readyAction != 4 {
+		t.Fatal("cancelled cast did not clear its pending state or retain recovery")
 	}
 	for _, h := range r1.Effects.Damage.Hits {
 		if h.SourceID == source {
@@ -353,4 +357,93 @@ func TestRealSecondaryReleaseConsumesNoSignatureCost(t *testing.T) {
 		}
 	}
 	t.Fatal("authored secondary not actually executed by resolver")
+}
+
+// Exercise actual declaration and release through the world, not copied
+// presentation objects alone. Save independent encoded witnesses before
+// mutation so an alias shared by both branches cannot make them agree.
+func TestWorldBranchPresentationIsDetached(t *testing.T) {
+	c, loads := synthetic(t, false)
+	start := startWorld(t, c, loads)
+	start.units[0].pos = Position{5, 3}
+	start.units[5].pos = Position{6, 3}
+	encode := func(v any) string {
+		t.Helper()
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	startView := encode(start.View())
+	left, leftCast := tick(t, start)
+	right, rightCast := tick(t, start)
+	expectedCast := encode(rightCast)
+	if encode(leftCast) != expectedCast {
+		t.Fatal("forks diverged at declaration")
+	}
+	afterRight, rightRelease := tick(t, right)
+	expectedRelease, expectedAfter := encode(rightRelease), encode(afterRight.View())
+	_, following := tick(t, afterRight)
+	expectedFollowing := encode(following)
+
+	mutatedCast := false
+	for i := range leftCast.Actions {
+		e := &leftCast.Actions[i]
+		if e.Kind == Cast && e.ActorID == loads[0].Actor.ID && len(e.Targets) > 0 {
+			e.Targets[0] = "invalid-target"
+			mutatedCast = true
+		}
+	}
+	if !mutatedCast {
+		t.Fatal("fixture did not emit a mutable target witness")
+	}
+	view := left.View()
+	view[0].Actor.HP = 0
+	view[0].Position = Position{-1, -1}
+	if encode(start.View()) != startView || encode(rightCast) != expectedCast {
+		t.Fatal("cast mutation leaked to predecessor or sibling")
+	}
+	replay, replayCast := tick(t, start)
+	if encode(replayCast) != expectedCast || encode(replay.View()) != encode(right.View()) {
+		t.Fatal("predecessor no longer re-resolves identically")
+	}
+
+	afterLeft, leftRelease := tick(t, left)
+	if encode(leftRelease) != expectedRelease || encode(afterLeft.View()) != expectedAfter {
+		t.Fatal("cast presentation mutated pending target")
+	}
+	mutatedRelease, mutatedKey := false, false
+	for i := range leftRelease.Actions {
+		e := &leftRelease.Actions[i]
+		if e.Kind == Release && e.ActorID == loads[0].Actor.ID && e.Root != nil && len(e.Targets) > 0 {
+			e.Targets[0] = "another-invalid-target"
+			e.Root.Ordinal++
+			mutatedRelease = true
+		}
+	}
+	for i := range leftRelease.Effects.Energy {
+		for j := range leftRelease.Effects.Energy[i].Intrinsic {
+			k := leftRelease.Effects.Energy[i].Intrinsic[j].Key
+			if k != nil && k.PathLen > 0 {
+				k.Root.Ordinal++
+				k.Path[0].EffectID = "corrupted"
+				mutatedKey = true
+			}
+		}
+	}
+	if !mutatedRelease || !mutatedKey {
+		t.Fatal("fixture did not emit a root and intrinsic causal key")
+	}
+	if encode(rightRelease) != expectedRelease || encode(afterLeft.View()) != expectedAfter {
+		t.Fatal("release evidence mutation leaked to state or sibling")
+	}
+	fresh, freshRelease := tick(t, left)
+	if encode(freshRelease) != expectedRelease || encode(fresh.View()) != expectedAfter {
+		t.Fatal("release could not be re-resolved after result mutation")
+	}
+	_, followLeft := tick(t, afterLeft)
+	if encode(followLeft) != expectedFollowing {
+		t.Fatal("mutated evidence changed future branch")
+	}
 }

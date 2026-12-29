@@ -100,7 +100,7 @@ func TestPlanRetainsTargetsAndRejectsWrongRelease(t *testing.T) {
 		t.Fatal("wrong initial target")
 	}
 	targets[0] = "o" // external copy cannot reassign private plan
-	s, _, err = f.Resolve(Declarations{Direct: []DirectAction{basic("d", "b", 1)}})
+	s, _, err = f.Resolve(Declarations{TargetPlans: []SkillTargetPlan{plan}, Direct: []DirectAction{basic("d", "b", 1)}})
 	if err != nil {
 		t.Fatal(err)
 	}

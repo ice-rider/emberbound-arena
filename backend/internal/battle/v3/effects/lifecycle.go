@@ -22,6 +22,7 @@ type State struct {
 	active, pending []Status
 	dispels         []DispelRecord
 	queue           []Reaction
+	plans           map[string]SkillTargetPlan
 	consumed        *consumption
 	total           int
 	terminal        bool
@@ -31,6 +32,7 @@ func NewState(c *Catalog, actors []Actor) (*State, error) {
 	if c == nil || len(actors) < 2 || len(actors) > 10 {
 		return nil, fmt.Errorf("invalid battle participants")
 	}
+	c = c.snapshot()
 	s := &State{catalog: c, identity: &battleIdentity{}, actors: make(map[string]Actor, len(actors))}
 	var sides [2]int
 	for _, a := range actors {
@@ -89,6 +91,7 @@ type ReactionExecution struct {
 }
 type Frame struct {
 	previous        *State
+	planFrame       *frameIdentity
 	tick            uint32
 	actors          map[string]Actor
 	active          []Status
@@ -124,7 +127,11 @@ func (s *State) BeginTick() (*Frame, error) {
 		return nil, fmt.Errorf("battle ended")
 	}
 	actors, regen := boundaryEnergy(s.tick, s.actors)
-	f := &Frame{previous: s, tick: s.tick, actors: actors, boundaryEnergy: regen}
+	// The frame itself owns its predecessor shell. All shared private
+	// containers are immutable; replacing a caller's State value must not
+	// rewrite an already prepared frame.
+	previous := *s
+	f := &Frame{previous: &previous, planFrame: &frameIdentity{}, tick: s.tick, actors: actors, boundaryEnergy: regen}
 	old, events := cleanup(s.tick, f.actors, s.active)
 	f.events = append(f.events, events...)
 	removals := slices.Clone(s.dispels)
@@ -239,6 +246,7 @@ type DirectAction struct {
 }
 type Declarations struct {
 	SignatureStarts []SignatureStart
+	TargetPlans     []SkillTargetPlan
 	Releases        []SkillRelease
 	Direct          []DirectAction
 }
@@ -252,9 +260,6 @@ func (f *Frame) declarations(input Declarations) ([]emission, error) {
 			return nil, fmt.Errorf("invalid skill release")
 		}
 		root := damage.RootAction{Owner: owner.Slot, Kind: damage.Cast, Tick: f.tick, SkillID: r.SkillID, Ordinal: r.Ordinal}
-		if err := f.validatePlan(r); err != nil {
-			return nil, err
-		}
 		if roots[root] {
 			return nil, fmt.Errorf("duplicate skill release")
 		}
@@ -372,11 +377,15 @@ func (f *Frame) Resolve(input Declarations) (*State, TickResult, error) {
 	if f == nil || f.previous == nil {
 		return nil, TickResult{}, fmt.Errorf("missing frame")
 	}
+	plans, err := f.advancePlans(input)
+	if err != nil {
+		return nil, TickResult{}, err
+	}
 	p, err := f.declarations(input)
 	if err != nil {
 		return nil, TickResult{}, err
 	}
-	next := &State{catalog: f.previous.catalog, identity: f.previous.identity, tick: f.tick + 1, actors: maps.Clone(f.actors), active: f.active}
+	next := &State{catalog: f.previous.catalog, identity: f.previous.identity, tick: f.tick + 1, actors: maps.Clone(f.actors), active: f.active, plans: plans}
 	out := TickResult{Tick: f.tick, StatusEvents: slices.Clone(f.events), Executed: slices.Clone(f.executed)}
 	for _, e := range f.boundaryEnergy {
 		e.Intrinsic = slices.Clone(e.Intrinsic)
@@ -477,7 +486,13 @@ func (f *Frame) Resolve(input Declarations) (*State, TickResult, error) {
 	out.ScheduledDispels = slices.Clone(next.dispels)
 	next.terminal = endBattle(next.actors, f.tick)
 	out.Terminal = next.terminal
+	for id := range next.plans {
+		if next.actors[id].HP == 0 {
+			delete(next.plans, id)
+		}
+	}
 	if next.terminal {
+		next.plans = nil
 		for _, st := range next.active {
 			out.StatusEvents = append(out.StatusEvents, statusEvent(f.tick, "ended", "battle-end", st))
 		}

@@ -67,6 +67,7 @@ func (s *State) proposeCasts(next *State, f *effects.Frame, actors []effects.Act
 						return effects.Declarations{}, nil, nil, fmt.Errorf("primary authored target plan differs from baseline")
 					}
 					p.plan = plan
+					input.TargetPlans = append(input.TargetPlans, plan)
 				}
 				casts = append(casts, startCast(u, tick, p))
 				input.SignatureStarts = append(input.SignatureStarts, effects.SignatureStart{ActorID: owner.ID, SkillID: sig.ID, Ordinal: ord, ReleaseTick: p.release})
@@ -87,6 +88,7 @@ func (s *State) proposeCasts(next *State, f *effects.Frame, actors []effects.Act
 				p := &pendingCast{kind: secondaryCast, skillID: second.ID, ordinal: ord, windup: second.Windup, recovery: second.Recovery, release: tick + second.Windup,
 					targets: sortedTargets(plan.TargetIDs(), views), plan: plan, lockedEnemy: locked}
 				casts = append(casts, startCast(u, tick, p))
+				input.TargetPlans = append(input.TargetPlans, plan)
 				continue
 			}
 		}
