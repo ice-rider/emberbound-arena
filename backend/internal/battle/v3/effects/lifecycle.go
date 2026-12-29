@@ -12,7 +12,10 @@ import (
 // State is immutable. A virtual tick prepares a boundary and resolves only
 // server-issued declarations for that tick, returning an independent state.
 // The caller discards all battle results on any error.
+type battleIdentity struct{ _ byte }
+
 type State struct {
+	identity        *battleIdentity
 	catalog         *Catalog
 	tick            uint32
 	actors          map[string]Actor
@@ -28,7 +31,7 @@ func NewState(c *Catalog, actors []Actor) (*State, error) {
 	if c == nil || len(actors) < 2 || len(actors) > 10 {
 		return nil, fmt.Errorf("invalid battle participants")
 	}
-	s := &State{catalog: c, actors: make(map[string]Actor, len(actors))}
+	s := &State{catalog: c, identity: &battleIdentity{}, actors: make(map[string]Actor, len(actors))}
 	var sides [2]int
 	for _, a := range actors {
 		school, ok := c.roster[a.HeroID]
@@ -95,6 +98,7 @@ type Frame struct {
 	periodic        []damage.DamageIntent
 	executed        []ReactionExecution
 	boundaryDispels []DispelRecord
+	boundaryEnergy  []EnergyDelta
 }
 
 // Actors and SignatureBlocked give an immutable boundary view for the server
@@ -119,8 +123,9 @@ func (s *State) BeginTick() (*Frame, error) {
 	if s == nil || s.terminal || s.tick > damage.MaxTick {
 		return nil, fmt.Errorf("battle ended")
 	}
-	f := &Frame{previous: s, tick: s.tick, actors: s.actors}
-	old, events := cleanup(s.tick, s.actors, s.active)
+	actors, regen := boundaryEnergy(s.tick, s.actors)
+	f := &Frame{previous: s, tick: s.tick, actors: actors, boundaryEnergy: regen}
+	old, events := cleanup(s.tick, f.actors, s.active)
 	f.events = append(f.events, events...)
 	removals := slices.Clone(s.dispels)
 	for _, r := range removals {
@@ -133,7 +138,7 @@ func (s *State) BeginTick() (*Frame, error) {
 		if r.Due != s.tick {
 			return nil, fmt.Errorf("reaction due tick mismatch")
 		}
-		owner, ok := s.actors[r.OwnerID]
+		owner, ok := f.actors[r.OwnerID]
 		if !ok {
 			return nil, fmt.Errorf("unknown reaction owner")
 		}
@@ -148,7 +153,7 @@ func (s *State) BeginTick() (*Frame, error) {
 			return nil, fmt.Errorf("unbound admitted reaction")
 		}
 		e := s.catalog.effects[binding.Effect]
-		for _, target := range selectTargets(s.actors, owner, e.Selector, r.LockedEnemyID) {
+		for _, target := range selectTargets(f.actors, owner, e.Selector, r.LockedEnemyID) {
 			p, err := emit(r.ParentKey, owner, target, binding.ID, e, damage.ActionToken{Kind: damage.Binding, BindingID: binding.ID}, r.ParentEventID, r.Depth)
 			if err != nil {
 				return nil, err
@@ -169,7 +174,7 @@ func (s *State) BeginTick() (*Frame, error) {
 		f.executed = append(f.executed, ex)
 	}
 	slices.SortFunc(removals, func(a, b DispelRecord) int {
-		return cmp.Or(actorOrder(s.actors[a.Origin.TargetID], s.actors[b.Origin.TargetID]), effectRank(a.Origin, s.actors).Compare(effectRank(b.Origin, s.actors)))
+		return cmp.Or(actorOrder(f.actors[a.Origin.TargetID], f.actors[b.Origin.TargetID]), effectRank(a.Origin, f.actors).Compare(effectRank(b.Origin, f.actors)))
 	})
 	f.boundaryDispels = removals
 	old, events = dispelOld(s.tick, old, removals)
@@ -181,7 +186,7 @@ func (s *State) BeginTick() (*Frame, error) {
 		// simultaneous newly activated status effects cannot change it.
 		if p.def.Op == Dot && releaseSnapshot == nil {
 			var err error
-			releaseSnapshot, err = makeDamageSnapshot(s.tick, s.catalog, s.actors, old)
+			releaseSnapshot, err = makeDamageSnapshot(s.tick, s.catalog, f.actors, old)
 			if err != nil {
 				return nil, err
 			}
@@ -197,18 +202,18 @@ func (s *State) BeginTick() (*Frame, error) {
 			return nil, fmt.Errorf("status due tick mismatch")
 		}
 	}
-	active, events, err := arbitrate(s.tick, s.actors, old, newStatuses)
+	active, events, err := arbitrate(s.tick, f.actors, old, newStatuses)
 	if err != nil {
 		return nil, err
 	}
 	f.events = append(f.events, events...)
-	f.damage, err = makeDamageSnapshot(s.tick, s.catalog, s.actors, active)
+	f.damage, err = makeDamageSnapshot(s.tick, s.catalog, f.actors, active)
 	if err != nil {
 		return nil, err
 	}
 	f.active, events = removeShields(s.tick, active, f.damage.ReplacedShields(), "replaced")
 	f.events = append(f.events, events...)
-	f.active, events = markSelected(s.tick, s.actors, f.active, f.damage)
+	f.active, events = markSelected(s.tick, f.actors, f.active, f.damage)
 	f.events = append(f.events, events...)
 	f.periodic = periodicIntents(s.tick, f.active)
 	return f, nil
@@ -217,6 +222,7 @@ func (s *State) BeginTick() (*Frame, error) {
 // SkillRelease is an already authorized release; selectors run against this
 // frame, not a mutable world. The adapter assigns per-skill ordinal.
 type SkillRelease struct {
+	Plan                            SkillTargetPlan
 	ActorID, SkillID, LockedEnemyID string
 	When                            Trigger
 	Ordinal                         uint32
@@ -232,8 +238,9 @@ type DirectAction struct {
 	Effect                      Definition
 }
 type Declarations struct {
-	Releases []SkillRelease
-	Direct   []DirectAction
+	SignatureStarts []SignatureStart
+	Releases        []SkillRelease
+	Direct          []DirectAction
 }
 
 func (f *Frame) declarations(input Declarations) ([]emission, error) {
@@ -245,6 +252,9 @@ func (f *Frame) declarations(input Declarations) ([]emission, error) {
 			return nil, fmt.Errorf("invalid skill release")
 		}
 		root := damage.RootAction{Owner: owner.Slot, Kind: damage.Cast, Tick: f.tick, SkillID: r.SkillID, Ordinal: r.Ordinal}
+		if err := f.validatePlan(r); err != nil {
+			return nil, err
+		}
 		if roots[root] {
 			return nil, fmt.Errorf("duplicate skill release")
 		}
@@ -257,7 +267,7 @@ func (f *Frame) declarations(input Declarations) ([]emission, error) {
 				continue
 			}
 			e := f.previous.catalog.effects[b.Effect]
-			for _, target := range selectTargets(f.actors, owner, e.Selector, r.LockedEnemyID) {
+			for _, target := range f.releaseTargets(r, b, owner, e) {
 				p, err := emit(damage.ActionKey{Root: root}, owner, target, r.SkillID, e, damage.ActionToken{Kind: damage.Binding, BindingID: b.ID}, "", 0)
 				if err != nil {
 					return nil, err
@@ -317,6 +327,8 @@ type EnergyContribution struct {
 }
 
 type EnergyDelta struct {
+	Stage         EnergyStage
+	Intrinsic     []IntrinsicContribution
 	Contributions []EnergyContribution
 	ActorID       string
 	Before, After int64
@@ -364,8 +376,17 @@ func (f *Frame) Resolve(input Declarations) (*State, TickResult, error) {
 	if err != nil {
 		return nil, TickResult{}, err
 	}
-	next := &State{catalog: f.previous.catalog, tick: f.tick + 1, actors: maps.Clone(f.actors), active: f.active}
+	next := &State{catalog: f.previous.catalog, identity: f.previous.identity, tick: f.tick + 1, actors: maps.Clone(f.actors), active: f.active}
 	out := TickResult{Tick: f.tick, StatusEvents: slices.Clone(f.events), Executed: slices.Clone(f.executed)}
+	for _, e := range f.boundaryEnergy {
+		e.Intrinsic = slices.Clone(e.Intrinsic)
+		out.Energy = append(out.Energy, e)
+	}
+	costs, err := f.paySignatures(next.actors, input.SignatureStarts)
+	if err != nil {
+		return nil, TickResult{}, err
+	}
+	out.Energy = append(out.Energy, costs...)
 	for i := range out.Executed {
 		out.Executed[i].Targets = slices.Clone(out.Executed[i].Targets)
 	}
@@ -409,7 +430,17 @@ func (f *Frame) Resolve(input Declarations) (*State, TickResult, error) {
 		a.HP = delta.AfterHP
 		next.actors[a.ID] = a
 	}
-	for id, contributions := range energy {
+	intrinsic := resolutionIntrinsic(out.Damage)
+	targets := make(map[string]bool, len(energy)+len(intrinsic))
+	for id := range energy {
+		targets[id] = true
+	}
+	for id := range intrinsic {
+		targets[id] = true
+	}
+	var settlement []EnergyDelta
+	for id := range targets {
+		contributions := energy[id]
 		slices.SortFunc(contributions, func(a, b EnergyContribution) int {
 			return effectRank(a.Origin, next.actors).Compare(effectRank(b.Origin, next.actors))
 		})
@@ -417,13 +448,17 @@ func (f *Frame) Resolve(input Declarations) (*State, TickResult, error) {
 		for _, c := range contributions {
 			points += c.Points
 		}
+		for _, c := range intrinsic[id] {
+			points += c.Points
+		}
 		a := next.actors[id]
 		before := a.Energy
-		a.Energy = min(int64(100), max(int64(0), a.Energy+points))
+		a.Energy = min(EnergyCap, max(int64(0), a.Energy+points))
 		next.actors[id] = a
-		out.Energy = append(out.Energy, EnergyDelta{ActorID: id, Before: before, After: a.Energy, Contributions: contributions})
+		settlement = append(settlement, EnergyDelta{Stage: SettlementEnergy, ActorID: id, Before: before, After: a.Energy, Contributions: contributions, Intrinsic: intrinsic[id]})
 	}
-	slices.SortFunc(out.Energy, func(a, b EnergyDelta) int { return actorOrder(next.actors[a.ActorID], next.actors[b.ActorID]) })
+	slices.SortFunc(settlement, func(a, b EnergyDelta) int { return actorOrder(next.actors[a.ActorID], next.actors[b.ActorID]) })
+	out.Energy = append(out.Energy, settlement...)
 	var events []StatusEvent
 	next.active, events = removeShields(f.tick, next.active, out.Damage.ConsumedShields, "depleted")
 	out.StatusEvents = append(out.StatusEvents, events...)
